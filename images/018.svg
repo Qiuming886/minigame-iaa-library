@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640" width="360" height="640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fefce8"/>
+      <stop offset="100%" stop-color="#fce7f3"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="360" height="640" fill="url(#bg)"/>
+  <!-- Top HUD -->
+  <g transform="translate(0, 14)">
+    <rect x="14" y="0" width="112" height="30" rx="15" fill="#ffffff" fill-opacity="0.88" filter="url(#shadow)"/>
+    <text x="70" y="20" text-anchor="middle" font-size="12" font-weight="800" fill="#1e293b">🧋 订单 4/5</text>
+    <rect x="266" y="0" width="80" height="30" rx="15" fill="#0f172a" fill-opacity="0.22"/>
+    <circle cx="288" cy="15" r="4" fill="#fff"/>
+    <circle cx="300" cy="15" r="2.5" fill="#fff"/>
+    <circle cx="312" cy="15" r="4" fill="#fff"/>
+    <line x1="322" y1="6" x2="322" y2="24" stroke="#fff" stroke-opacity="0.4" stroke-width="1.2"/>
+    <circle cx="334" cy="15" r="6" fill="none" stroke="#fff" stroke-width="1.8"/>
+    <circle cx="334" cy="15" r="2" fill="#fff"/>
+  </g>
+  <!-- Title Banner -->
+  <g transform="translate(180, 74)">
+    <rect x="-126" y="-20" width="252" height="38" rx="19" fill="#ec4899" stroke="#ffffff" stroke-width="3" filter="url(#shadow)"/>
+    <rect x="-120" y="-17" width="240" height="16" rx="8" fill="url(#gloss)"/>
+    <text x="0" y="6" text-anchor="middle" font-size="16" font-weight="900" fill="#ffffff" letter-spacing="0.5">茶颜奶茶塔：摇摇乐合成</text>
+  </g>
+  
+    <!-- Giant Milk Tea Cup Container -->
+    <path d="M56 142 L304 142 L278 498 Q275 512 258 512 L102 512 Q85 512 82 498 Z" fill="#fffbeb" stroke="#f59e0b" stroke-width="5" filter="url(#shadow)"/>
+    <rect x="44" y="128" width="272" height="22" rx="11" fill="#f472b6" stroke="#fff" stroke-width="3"/>
+    <!-- Straw -->
+    <rect x="218" y="96" width="16" height="54" rx="6" fill="#10b981" transform="rotate(10 226 120)"/>
+    <!-- Merging Boba, Pudding, Milk Tea Items -->
+    <circle cx="132" cy="452" r="40" fill="#fde68a" stroke="#f59e0b" stroke-width="3"/><text x="132" y="466" text-anchor="middle" font-size="38">🍮</text>
+    <circle cx="222" cy="456" r="36" fill="#fbcfe8" stroke="#ec4899" stroke-width="3"/><text x="222" y="468" text-anchor="middle" font-size="34">🍓</text>
+    <circle cx="176" cy="380" r="46" fill="#fed7aa" stroke="#ea580c" stroke-width="3"/><text x="176" y="396" text-anchor="middle" font-size="44">🧋</text>
+    <circle cx="112" cy="364" r="24" fill="#451a03" stroke="#fff" stroke-width="2.5"/>
+    <circle cx="246" cy="378" r="28" fill="#d9f99d" stroke="#65a30d" stroke-width="3"/><text x="246" y="388" text-anchor="middle" font-size="24">🍵</text>
+    <circle cx="180" cy="272" r="32" fill="#fce7f3" stroke="#ec4899" stroke-width="3"/><text x="180" y="284" text-anchor="middle" font-size="30">🍨</text>
+    <text x="180" y="212" text-anchor="middle" font-size="14" font-weight="900" fill="#db2777">✨ 合成招牌芝士莓莓！</text>
+    
+  <!-- Bottom Booster Bar -->
+  <rect x="18" y="534" width="324" height="86" rx="22" fill="#ffffff" fill-opacity="0.45"/>
+  
+        <g transform="translate(82, 575)">
+          <circle cx="0" cy="0" r="28" fill="#ffffff" fill-opacity="0.95" stroke="#ec4899" stroke-width="3" filter="url(#shadow)"/>
+          <text x="0" y="6" text-anchor="middle" font-size="22">🥤</text>
+          <rect x="-26" y="18" width="52" height="17" rx="8.5" fill="#ec4899"/>
+          <text x="0" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">吸走珍珠</text>
+          <circle cx="20" cy="-20" r="10" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+          <text x="20" y="-17" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">▶</text>
+        </g>
+        
+        <g transform="translate(180, 575)">
+          <circle cx="0" cy="0" r="28" fill="#ffffff" fill-opacity="0.95" stroke="#ec4899" stroke-width="3" filter="url(#shadow)"/>
+          <text x="0" y="6" text-anchor="middle" font-size="22">🍦</text>
+          <rect x="-26" y="18" width="52" height="17" rx="8.5" fill="#ec4899"/>
+          <text x="0" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">万能奶盖</text>
+          <circle cx="20" cy="-20" r="10" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+          <text x="20" y="-17" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">▶</text>
+        </g>
+        
+        <g transform="translate(278, 575)">
+          <circle cx="0" cy="0" r="28" fill="#ffffff" fill-opacity="0.95" stroke="#ec4899" stroke-width="3" filter="url(#shadow)"/>
+          <text x="0" y="6" text-anchor="middle" font-size="22">🪙</text>
+          <rect x="-26" y="18" width="52" height="17" rx="8.5" fill="#ec4899"/>
+          <text x="0" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">小费×2</text>
+          <circle cx="20" cy="-20" r="10" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+          <text x="20" y="-17" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">▶</text>
+        </g>
+        
+</svg>

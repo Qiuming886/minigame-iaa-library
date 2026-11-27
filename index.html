@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小游戏 IAA 变现案库 · 2025–2026 自研立项选品雷达</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="brand" id="brandHome">
+      <div class="brand-icon">游</div>
+      <div class="brand-text">
+        <div class="brand-title" id="brandTitle">小游戏 IAA 变现案库</div>
+        <div class="brand-sub" id="brandSub">2025–2026 非暗黑治愈 × 高变现选品 · 24 款精研方案</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" id="navTabs">
+      <button class="nav-tab active" data-tab="catalog">精研方案库</button>
+      <button class="nav-tab" data-tab="top10">Top 10 立项</button>
+      <button class="nav-tab" data-tab="gallery">精选视觉</button>
+      <button class="nav-tab" data-tab="research">IAA 变现调研</button>
+    </nav>
+
+    <div class="topbar-right">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input type="text" id="searchInput" class="search-input" placeholder="搜索编号、游戏名、玩法、竞品..." />
+      </div>
+      <button class="icon-btn" id="topFavBtn" title="查看我的立项收藏">
+        <span>★</span>
+        <span id="topFavCount">0</span>
+      </button>
+      <button class="icon-btn square" id="themeToggleBtn" title="切换深色/浅色主题">
+        <span id="themeIcon">☀</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="shell" id="appRoot"></main>
+
+  <!-- Proposal Detail Modal -->
+  <div class="modal-overlay" id="detailModal" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="modal-header-left" id="modalHeaderLeft"></div>
+        <div class="modal-actions">
+          <button class="icon-btn" id="modalFavBtn">☆ 收藏立项</button>
+          <button class="modal-close" id="modalCloseBtn" title="关闭">×</button>
+        </div>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

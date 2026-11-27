@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640" width="360" height="640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ecfdf5"/>
+      <stop offset="100%" stop-color="#e0e7ff"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="360" height="640" fill="url(#bg)"/>
+  <!-- Top HUD -->
+  <g transform="translate(0, 14)">
+    <rect x="14" y="0" width="112" height="30" rx="15" fill="#ffffff" fill-opacity="0.88" filter="url(#shadow)"/>
+    <text x="70" y="20" text-anchor="middle" font-size="12" font-weight="800" fill="#1e293b">🔩 第 2 关 · 难</text>
+    <rect x="266" y="0" width="80" height="30" rx="15" fill="#0f172a" fill-opacity="0.22"/>
+    <circle cx="288" cy="15" r="4" fill="#fff"/>
+    <circle cx="300" cy="15" r="2.5" fill="#fff"/>
+    <circle cx="312" cy="15" r="4" fill="#fff"/>
+    <line x1="322" y1="6" x2="322" y2="24" stroke="#fff" stroke-opacity="0.4" stroke-width="1.2"/>
+    <circle cx="334" cy="15" r="6" fill="none" stroke="#fff" stroke-width="1.8"/>
+    <circle cx="334" cy="15" r="2" fill="#fff"/>
+  </g>
+  <!-- Title Banner -->
+  <g transform="translate(180, 74)">
+    <rect x="-126" y="-20" width="252" height="38" rx="19" fill="#10b981" stroke="#ffffff" stroke-width="3" filter="url(#shadow)"/>
+    <rect x="-120" y="-17" width="240" height="16" rx="8" fill="url(#gloss)"/>
+    <text x="0" y="6" text-anchor="middle" font-size="16" font-weight="900" fill="#ffffff" letter-spacing="0.5">亚克力螺丝工坊：拆解大师</text>
+  </g>
+  
+    <!-- Top Color Screw Boxes -->
+    <g transform="translate(38, 114)">
+      <rect x="0" y="0" width="84" height="44" rx="12" fill="#fb7185" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="22" cy="22" r="9" fill="#ffe4e6"/><circle cx="42" cy="22" r="9" fill="#ffe4e6"/><circle cx="62" cy="22" r="9" fill="#9f1239" fill-opacity="0.35"/>
+      <rect x="100" y="0" width="84" height="44" rx="12" fill="#38bdf8" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="122" cy="22" r="9" fill="#e0f2fe"/><circle cx="142" cy="22" r="9" fill="#075985" fill-opacity="0.35"/><circle cx="162" cy="22" r="9" fill="#075985" fill-opacity="0.35"/>
+      <rect x="200" y="0" width="84" height="44" rx="12" fill="#facc15" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="222" cy="22" r="9" fill="#fef9c3"/><circle cx="242" cy="22" r="9" fill="#fef9c3"/><circle cx="262" cy="22" r="9" fill="#854d0e" fill-opacity="0.35"/>
+    </g>
+    <!-- 5 Spare Holes -->
+    <rect x="52" y="172" width="256" height="32" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+    <circle cx="88" cy="188" r="10" fill="#a78bfa"/><circle cx="134" cy="188" r="10" fill="#34d399"/>
+    <circle cx="180" cy="188" r="10" fill="#e2e8f0"/><circle cx="226" cy="188" r="10" fill="#e2e8f0"/>
+    <circle cx="272" cy="188" r="10" fill="#e2e8f0"/>
+    <!-- Translucent Acrylic Handheld Game Console Plates -->
+    <g transform="translate(180, 360)" filter="url(#shadow)">
+      <rect x="-106" y="-128" width="212" height="256" rx="34" fill="#f472b6" fill-opacity="0.58" stroke="#ffffff" stroke-width="4"/>
+      <rect x="-80" y="-96" width="160" height="106" rx="16" fill="#38bdf8" fill-opacity="0.55" stroke="#fff" stroke-width="3"/>
+      <text x="0" y="-32" text-anchor="middle" font-size="38">🐱</text>
+      <rect x="-78" y="28" width="156" height="72" rx="16" fill="#fde047" fill-opacity="0.65" stroke="#fff" stroke-width="3"/>
+      <!-- Colorful Screws -->
+      <circle cx="-82" cy="-104" r="12" fill="#fb7185" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="82" cy="-104" r="12" fill="#38bdf8" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="-60" cy="4" r="12" fill="#facc15" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="60" cy="4" r="12" fill="#fb7185" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="-54" cy="64" r="12" fill="#38bdf8" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="0" cy="64" r="12" fill="#34d399" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="54" cy="64" r="12" fill="#facc15" stroke="#fff" stroke-width="2.5"/>
+    </g>
+    
+  <!-- Bottom Booster Bar -->
+  <rect x="18" y="534" width="324" height="86" rx="22" fill="#ffffff" fill-opacity="0.45"/>
+  
+        <g transform="translate(82, 575)">
+          <circle cx="0" cy="0" r="28" fill="#ffffff" fill-opacity="0.95" stroke="#10b981" stroke-width="3" filter="url(#shadow)"/>
+          <text x="0" y="6" text-anchor="middle" font-size="22">➕</text>
+          <rect x="-26" y="18" width="52" height="17" rx="8.5" fill="#10b981"/>
+          <text x="0" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">加备用孔</text>
+          <circle cx="20" cy="-20" r="10" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+          <text x="20" y="-17" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">▶</text>
+        </g>
+        
+        <g transform="translate(180, 575)">
+          <circle cx="0" cy="0" r="28" fill="#ffffff" fill-opacity="0.95" stroke="#10b981" stroke-width="3" filter="url(#shadow)"/>
+          <text x="0" y="6" text-anchor="middle" font-size="22">🪛</text>
+          <rect x="-26" y="18" width="52" height="17" rx="8.5" fill="#10b981"/>
+          <text x="0" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">电钻</text>
+          <circle cx="20" cy="-20" r="10" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+          <text x="20" y="-17" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">▶</text>
+        </g>
+        
+        <g transform="translate(278, 575)">
+          <circle cx="0" cy="0" r="28" fill="#ffffff" fill-opacity="0.95" stroke="#10b981" stroke-width="3" filter="url(#shadow)"/>
+          <text x="0" y="6" text-anchor="middle" font-size="22">🔨</text>
+          <rect x="-26" y="18" width="52" height="17" rx="8.5" fill="#10b981"/>
+          <text x="0" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">磁铁锤</text>
+          <circle cx="20" cy="-20" r="10" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+          <text x="20" y="-17" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">▶</text>
+        </g>
+        
+</svg>
