@@ -70,18 +70,20 @@ export class WxUI {
   }
   title(){
     const a=this.a,w=a.width,h=a.bottom-a.safeTop,y=a.safeTop,copy=titleCopy(a.model.state),c=this.c;
-    c.fillStyle='#fcf5e3';c.fillRect(0,0,w,a.height);
+    const paper=c.createRadialGradient?.(w*.5,a.height*.34,0,w*.5,a.height*.34,Math.hypot(w*.5,a.height*.66));
+    paper?.addColorStop(0,'#fffaf0');paper?.addColorStop(.58,'#faf0d7');paper?.addColorStop(1,'#f1e1bc');
+    c.fillStyle=paper||'#faf0d7';c.fillRect(0,0,w,a.height);
+    c.fillStyle='rgba(156,130,102,0.08)';for(let row=27;row<a.height;row+=28)c.fillRect(0,row,w,1);
     this.text(copy.badge,16,y+22,12,'#674d38','left',w-125);
     this.button('title-music','',w-106,y,44,44,()=>a.toggleMusic());this.text('8+',w-33,y+23,13,P.ink,'center');
     const logoWidth=Math.min(w-20,350),logoY=y+48;
     drawTitleLogo(c,(w-logoWidth)/2,logoY,logoWidth,a.elapsed,a.reducedMotion);
-    const scale=w/TITLE_ART.width,artY=logoY+logoWidth*126/340-28,artX=0;
+    const playY=a.bottom-162,artY=logoY+logoWidth*126/340-28;
+    const scale=Math.min(w/TITLE_ART.width,Math.max(0,playY-48-artY)/360),artX=(w-TITLE_ART.width*scale)/2;
     c.save();c.translate(artX,artY);c.scale(scale,scale);drawTitleArt(c,a.elapsed,a.reducedMotion,a.titlePokes,TITLE_ART.width);c.restore();
-    c.fillStyle='#cfe3be';c.fillRect(0,artY+TITLE_ART.height*scale-1,w,a.height);
-    const playY=a.bottom-162;
-    const meadow=c.createLinearGradient?.(0,playY-68,0,playY);
-    meadow?.addColorStop(0,'#cfe3be00');meadow?.addColorStop(1,'#cfe3be');
-    c.fillStyle=meadow||'#cfe3be';c.fillRect(0,playY-68,w,a.height-playY+68);
+    const desk=c.createLinearGradient?.(0,playY-68,0,playY+99+55);
+    desk?.addColorStop(0,'#f1e1bc00');desk?.addColorStop(.26,'#f1e1bc');desk?.addColorStop(1,'#f1e1bc');
+    c.fillStyle=desk||'#f1e1bc';c.fillRect(0,playY-68,w,a.height-playY+68);
     for(const runner of TITLE_CAST){const p=titleRunnerPose(runner,a.elapsed,a.reducedMotion,a.titlePokes),size=Math.max(44,p.r*1.6*scale);a.hits.push({id:'title-poke-'+p.kind,x:artX+p.x*scale-size/2,y:artY+p.y*scale-size/2,w:size,h:size,action:()=>a.pokeTitle(p.kind)});}
     const pressed=a.pointer?.hit?.id==='title-play'&&!a.pointer.cancelled,pulse=a.reducedMotion||pressed?1:1+Math.sin(a.elapsed*2.4)*.018;
     // Independent paper ticket: outside the button and its breathing transform.
@@ -104,7 +106,7 @@ export class WxUI {
     const bw=(w-60)/3;
     [['home','涂鸦小屋','home'],['album','小猪图鉴','book'],['checkin','福利任务','gift']].forEach(([id,label,icon],i)=>{
       const x=22+i*(bw+8),by=playY+99;
-      this.rounded(x,by+3,bw,55,12,'#b4c69e');this.rounded(x,by,bw,55,12,[P.pale,'#fff2cf','#f9e4df'][i],'#9c8266',1.5);
+      this.rounded(x,by+3,bw,55,12,'#c5b18b');this.rounded(x,by,bw,55,12,[P.pale,'#fff2cf','#f9e4df'][i],'#9c8266',1.5);
       drawIcon(c,icon,x+bw/2-11,by+5,22);this.text(label,x+bw/2,by+41,12,'#67482f','center',bw-6);
       a.hits.push({id:'title-'+id,x,y:by,w:bw,h:55,action:()=>{a.audio.play('uiClick');a.titleShortcut(id);}});
     });

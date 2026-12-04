@@ -62,7 +62,7 @@ test('V13 H5 title music button persists and synchronizes both switches; keyboar
 });
 test('V13 native cover uses all three hit targets and independent music switch',t=>{
   const f=native(t);for(const kind of ['pink','gold','hamster']){f.click('title-poke-'+kind);assert.equal(f.app.screen,'title');assert.ok(Object.hasOwn(f.app.titlePokes,kind));}
-  assert.deepEqual(f.sounds.map(s=>s[0]),['oink','oink','poke']);f.click('title-music');assert.equal(f.audio.muted,true);assert.equal(f.app.model.state.stamina,5);
+  assert.deepEqual(f.sounds.map(s=>s[0]),['hit','oink','oink','poke']);f.click('title-music');assert.equal(f.audio.muted,true);assert.equal(f.app.model.state.stamina,5);
 });
 test('V13 coin batches bounce then follow arcs to exact HUD center, arrive once and make gold stars',()=>{
   const fx=new VFX2D(canvasMock(),{width:390,height:844,dpr:1}),arrivals=[];fx.coinFlight(230,500,28,24,8,i=>arrivals.push(i));

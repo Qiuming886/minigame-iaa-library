@@ -69,7 +69,7 @@ export class WxGameApp {
     this.handle([this.model.settle(this.now())]);
   }
   toggleMusic(){this.audio.setMuted(!this.audio.muted);this.storage.write(this.audio.muted,'piggy-wx-muted');}
-  pokeTitle(kind){if(this.screen!=='title')return;this.audio.unlock();this.audio.play(kind==='hamster'?'poke':'oink',kind);this.titlePokes[kind]=this.elapsed;this.render();}
+  pokeTitle(kind){if(this.screen!=='title')return;this.audio.unlock();if(kind==='pink')this.audio.play('hit');this.audio.play(kind==='hamster'?'poke':'oink',kind);this.titlePokes[kind]=this.elapsed;this.render();}
   walletArrival(index=0){this.walletBump=this.elapsed;this.audio.play('coinLand',index);}
   syncResidents(){
     const specs=this.model.state.home.nest.map((level,index)=>({id:`pig-${index}-${level}`,kind:'pig',level,index})).filter(r=>r.level).slice(0,3);

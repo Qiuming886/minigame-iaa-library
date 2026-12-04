@@ -17,17 +17,17 @@ const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`);
 const NOW=new Date(2026,11,4,12).getTime();
 
 for(const [platform,draw] of [['H5',drawTitleArt],['WeChat',wxTitleArt]]){
-  test(`V14 ${platform} rotating globe, complete cast, finite geometry and balanced Canvas`,()=>{
+  test(`V14 ${platform} taped paper desk, complete cast, finite geometry and balanced Canvas`,()=>{
     const a=canvasMock().ctx,b=canvasMock().ctx,colors=[];
     Object.defineProperty(a,'fillStyle',{set:v=>colors.push(v),get:()=>colors.at(-1)});
     draw(a,0,false,{},TITLE_ART.width);draw(b,2,false,{},TITLE_ART.width);
-    assert.ok(colors.includes('#b8dce8'));assert.ok(colors.includes('#c4dca8'));
+    assert.ok(colors.includes('#fffdf5'));assert.ok(colors.includes('#f2d896'));assert.ok(colors.includes('#e85a4a'));
     for(const color of ['#f295a8','#f4cd58','#f2c98a'])assert.ok(colors.includes(color));
-    assert.notDeepEqual(a.calls,b.calls);assert.ok(b.calls.some(([k,v])=>k==='rotate'&&v===-.15),'earth rotates counterclockwise');
+    assert.notDeepEqual(a.calls,b.calls);assert.ok(b.calls.some(([k,v])=>k==='rotate'&&v===-.05),'bill rests at a hand-drawn tilt');
     assert.equal(a.depth,0);assert.equal(b.depth,0);assert.ok(a.calls.some(([k,v])=>k==='fillText'&&v==='¥'));
     const legacy=canvasMock().ctx;draw(legacy);assert.ok(legacy.calls.some(([k,x,y])=>k==='scale'&&x===300/360&&y===300/360));
   });
-  test(`V14 ${platform} reduced motion freezes globe, landmarks, legs and boiling strokes`,()=>{
+  test(`V14 ${platform} reduced motion freezes desk, mallet, coin and boiling strokes`,()=>{
     const a=canvasMock().ctx,b=canvasMock().ctx;draw(a,0,true);draw(b,123,true);
     assert.deepEqual(a.calls,b.calls);assert.equal(a.depth,0);assert.equal(b.depth,0);
   });
@@ -119,7 +119,7 @@ for(const reducedMotion of [false,true])test(`V14 native touch play/next uses ${
   a.update(.24);assert.equal(a.model.state.stage,2);assert.equal(a.modal,'perks');a.update(.31);assert.equal(a.vfx.transitioning,false);assert.ok(a.hits.some(h=>h.id.startsWith('perk-')));assert.equal(a.c.depth,0);
 });
 test('V14 native navigation and tab buttons play one uiClick while title animals keep their own voice',t=>{
-  const {app:a,sounds,click}=native(t);click('title-poke-pink');assert.deepEqual(sounds,['oink']);click('title-checkin');assert.equal(sounds.at(-1),'uiClick');
+  const {app:a,sounds,click}=native(t);click('title-poke-pink');assert.deepEqual(sounds,['hit','oink']);click('title-checkin');assert.equal(sounds.at(-1),'uiClick');
   const tab=a.hits.find(h=>h.id.includes('daily'));assert.ok(tab);click(tab.id);assert.equal(sounds.at(-1),'uiClick');click('close');assert.equal(sounds.at(-1),'uiClick');
 });
 test('V14 shared source stays byte-identical across platforms',()=>{

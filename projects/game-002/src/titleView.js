@@ -25,12 +25,22 @@ export class TitleView {
     this.canvas.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.poke(TITLE_CAST[(this.keyPoke??0)%3].kind);this.keyPoke=(this.keyPoke??0)+1;}});
     const dpr=Math.min(2,globalThis.devicePixelRatio||1);this.dpr=dpr;
     this.canvas.width=TITLE_ART.width*dpr;this.canvas.height=TITLE_ART.height*dpr;this.c=this.canvas.getContext('2d');
+    // Keep the desk above the controls even on short screens; preserve the hit-map ratio.
+    const fitArt=()=>{
+      const screen=this.screen.getBoundingClientRect(),art=this.canvas.getBoundingClientRect(),ground=this.screen.querySelector('.title-ground').getBoundingClientRect();
+      if(screen.width&&ground.top>art.top)this.canvas.style.width=`${Math.min(screen.width,ground.top-art.top+16)}px`;
+    };
+    if(globalThis.ResizeObserver){
+      this.layoutObserver=new globalThis.ResizeObserver(fitArt);
+      for(const el of [this.screen,$('title-heading'),this.screen.querySelector('.title-ground')])this.layoutObserver.observe(el);
+      fitArt();
+    }
     this.update(0);this.playButton.focus();
   }
   get visible(){return !!this.screen&&!this.screen.hidden;}
   poke(kind){
     if(!this.visible||!kind)return false;
-    this.audio?.unlock();this.audio?.play(kind==='hamster'?'poke':'oink',kind);
+    this.audio?.unlock();if(kind==='pink')this.audio?.play('hit');this.audio?.play(kind==='hamster'?'poke':'oink',kind);
     this.pokes[kind]=performance.now()/1000;this.frame=-1;this.update(performance.now());return true;
   }
   updateMusic(){if(!this.music||this.musicReady&&this.lastMuted===this.audio?.muted)return;this.musicReady=true;this.lastMuted=this.audio?.muted;this.music.innerHTML=iconSVG(this.audio?.muted?'muted':'music');this.music.setAttribute('aria-label',this.audio?.muted?'开启声音':'关闭声音');this.music.setAttribute('aria-pressed',String(!this.audio?.muted));}
