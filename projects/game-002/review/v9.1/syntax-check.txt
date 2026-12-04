@@ -1,0 +1,30 @@
+src/audio.js: PASS
+src/config.js: PASS
+src/doodleStage.js: PASS
+src/eventView.js: PASS
+src/homeArt.js: PASS
+src/homeView.js: PASS
+src/iaa.js: PASS
+src/main.js: PASS
+src/model.js: PASS
+src/panorama.js: PASS
+src/progression.js: PASS
+src/roadmapView.js: PASS
+src/vfx2d.js: PASS
+test/audio.test.js: PASS
+test/care-ui.test.js: PASS
+test/care.test.js: PASS
+test/helpers/home.js: PASS
+test/iaa.test.js: PASS
+test/launch.test.js: PASS
+test/main.test.js: PASS
+test/model.test.js: PASS
+test/panorama.test.js: PASS
+test/v7-ui.test.js: PASS
+test/v7.test.js: PASS
+test/v8.test.js: PASS
+test/v8_1.test.js: PASS
+doodle-concepts.html inline script 1: PASS
+jungle-concepts.html inline script 1: PASS
+visual-concepts.html inline script 1: PASS
+TOTAL: 26 JS files + 3 inline scripts; failures: 0

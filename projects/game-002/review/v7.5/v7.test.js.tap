@@ -1,0 +1,165 @@
+TAP version 13
+# Subtest: scratch awards coins once and persists its unrevealed prize
+ok 1 - scratch awards coins once and persists its unrevealed prize
+  ---
+  duration_ms: 2.080875
+  ...
+# Subtest: scratch awards fury once and persists its unrevealed prize
+ok 2 - scratch awards fury once and persists its unrevealed prize
+  ---
+  duration_ms: 0.54675
+  ...
+# Subtest: scratch awards stamina once and persists its unrevealed prize
+ok 3 - scratch awards stamina once and persists its unrevealed prize
+  ---
+  duration_ms: 0.20275
+  ...
+# Subtest: scratch awards baby once and persists its unrevealed prize
+ok 4 - scratch awards baby once and persists its unrevealed prize
+  ---
+  duration_ms: 0.451417
+  ...
+# Subtest: scratch stamina respects 5/5 cap and baby prize pays exact subsidy for a full nest
+ok 5 - scratch stamina respects 5/5 cap and baby prize pays exact subsidy for a full nest
+  ---
+  duration_ms: 0.2395
+  ...
+# Subtest: money rain creates 12–16 cash and 2–3 fake bombs, cash awards exact amount once
+ok 6 - money rain creates 12–16 cash and 2–3 fake bombs, cash awards exact amount once
+  ---
+  duration_ms: 0.635
+  ...
+# Subtest: fake bomb only removes one rain second, never any wallet, bill earnings or stamina
+ok 7 - fake bomb only removes one rain second, never any wallet, bill earnings or stamina
+  ---
+  duration_ms: 0.487292
+  ...
+# Subtest: rain swipe detects fast segments and excludes unreleased, missed and collected items
+ok 8 - rain swipe detects fast segments and excludes unreleased, missed and collected items
+  ---
+  duration_ms: 0.122209
+  ...
+# Subtest: midpoint and rare break triggers stay unique, exclusive, bounded and reset per round
+ok 9 - midpoint and rare break triggers stay unique, exclusive, bounded and reset per round
+  ---
+  duration_ms: 0.592042
+  ...
+# Subtest: one occasional baby spawns alive and remains inside panorama and eight-pig cap
+ok 10 - one occasional baby spawns alive and remains inside panorama and eight-pig cap
+  ---
+  duration_ms: 0.435458
+  ...
+# Subtest: tapping baby captures alive into six slots without break or smashing album changes
+ok 11 - tapping baby captures alive into six slots without break or smashing album changes
+  ---
+  duration_ms: 0.257709
+  ...
+# Subtest: full nest converts capture to exact ¥60 subsidy and blast preserves babies alive
+ok 12 - full nest converts capture to exact ¥60 subsidy and blast preserves babies alive
+  ---
+  duration_ms: 0.175208
+  ...
+# Subtest: all five merge tiers pay specified rates, same-level merges upgrade one slot and free one
+ok 13 - all five merge tiers pay specified rates, same-level merges upgrade one slot and free one
+  ---
+  duration_ms: 0.2705
+  ...
+# Subtest: different-level, empty, same slot, invalid slot and capped Lv.5 merges are refused without mutation
+ok 14 - different-level, empty, same slot, invalid slot and capped Lv.5 merges are refused without mutation
+  ---
+  duration_ms: 0.251833
+  ...
+# Subtest: adoption cost slowly increases, insufficient funds/full nest never charge money
+ok 15 - adoption cost slowly increases, insufficient funds/full nest never charge money
+  ---
+  duration_ms: 0.085459
+  ...
+# Subtest: furniture purchases deduct once, unlock immediately and accrue old rate before new rate
+ok 16 - furniture purchases deduct once, unlock immediately and accrue old rate before new rate
+  ---
+  duration_ms: 0.205958
+  ...
+# Subtest: real-time idle accrual uses changed nest rate only from merge timestamp and caps combined online/offline at 2h
+ok 17 - real-time idle accrual uses changed nest rate only from merge timestamp and caps combined online/offline at 2h
+  ---
+  duration_ms: 0.319292
+  ...
+# Subtest: regular/double idle claims clear bank and cannot replay or advance current bill progress
+ok 18 - regular/double idle claims clear bank and cannot replay or advance current bill progress
+  ---
+  duration_ms: 0.409042
+  ...
+# Subtest: V5 migration preserves wallet, skills, album, stamina and challenge; V7 is durable and resettable
+ok 19 - V5 migration preserves wallet, skills, album, stamina and challenge; V7 is durable and resettable
+  ---
+  duration_ms: 0.34175
+  ...
+# Subtest: V6 migration preserves wallet, skills, album, stamina and challenge; V7 is durable and resettable
+ok 20 - V6 migration preserves wallet, skills, album, stamina and challenge; V7 is durable and resettable
+  ---
+  duration_ms: 0.298292
+  ...
+# Subtest: malformed V7 home state is sanitized and future timestamps cannot mint phantom offline earnings
+ok 21 - malformed V7 home state is sanitized and future timestamps cannot mint phantom offline earnings
+  ---
+  duration_ms: 0.18375
+  ...
+# Subtest: V7.5 catalog has exactly three themes, six unique slots per theme and the specified economy
+ok 22 - V7.5 catalog has exactly three themes, six unique slots per theme and the specified economy
+  ---
+  duration_ms: 0.115291
+  ...
+# Subtest: buying and freely switching mixed themes settle old rent, charge once and only equipped items produce
+ok 23 - buying and freely switching mixed themes settle old rent, charge once and only equipped items produce
+  ---
+  duration_ms: 0.302667
+  ...
+# Subtest: 奶油森林 bond unlocks at 6/6 ownership and updates both idle rent and real pig payouts
+ok 24 - 奶油森林 bond unlocks at 6/6 ownership and updates both idle rent and real pig payouts
+  ---
+  duration_ms: 0.116417
+  ...
+# Subtest: 吸猫电竞 bond unlocks at 6/6 ownership and updates both idle rent and real pig payouts
+ok 25 - 吸猫电竞 bond unlocks at 6/6 ownership and updates both idle rent and real pig payouts
+  ---
+  duration_ms: 0.090625
+  ...
+# Subtest: 暴富豪宅 bond unlocks at 6/6 ownership and updates both idle rent and real pig payouts
+ok 26 - 暴富豪宅 bond unlocks at 6/6 ownership and updates both idle rent and real pig payouts
+  ---
+  duration_ms: 0.083667
+  ...
+# Subtest: multiple owned bonds multiply rent and add smash bonuses even with a cross-theme loadout
+ok 27 - multiple owned bonds multiply rent and add smash bonuses even with a cross-theme loadout
+  ---
+  duration_ms: 0.253333
+  ...
+# Subtest: all six V7 IDs migrate without losing ownership, money, pigs or old-rate offline rent
+ok 28 - all six V7 IDs migrate without losing ownership, money, pigs or old-rate offline rent
+  ---
+  duration_ms: 0.272958
+  ...
+# Subtest: V7 migration respects the old two-hour cap and migrates each old item independently
+ok 29 - V7 migration respects the old two-hour cap and migrates each old item independently
+  ---
+  duration_ms: 1.30425
+  ...
+# Subtest: V7.5 sanitizes inventory and invalid loadouts while preserving already-earned savings at zero rate
+ok 30 - V7.5 sanitizes inventory and invalid loadouts while preserving already-earned savings at zero rate
+  ---
+  duration_ms: 0.306708
+  ...
+# Subtest: formal game entry remains local Canvas with no CDN, Three.js, image stickers or remote font requests
+ok 31 - formal game entry remains local Canvas with no CDN, Three.js, image stickers or remote font requests
+  ---
+  duration_ms: 2.025458
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67.293375

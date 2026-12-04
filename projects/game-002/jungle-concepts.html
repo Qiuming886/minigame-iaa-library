@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>#002《丛林找猪狂敲》— 3 套 3D 涂鸦丛林商业效果图选品墙</title>
+  <style>
+    :root {
+      --bg: #f4ecdb;
+      --ink: #2b2420;
+      --muted: #6c5f53;
+      --card: #fbf6ea;
+      --accent: #d8524e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      background: radial-gradient(circle at top, #fbf6ea, #e5d8bf);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 22px 20px 36px;
+    }
+    .wrap { max-width: 1460px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 2px dashed rgba(43, 36, 32, 0.25);
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 2.6vw, 28px);
+      letter-spacing: 0.5px;
+    }
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #2b2420;
+      color: #fbf6ea;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; }
+    }
+    .card {
+      background: var(--card);
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 6px 8px 0 rgba(43, 36, 32, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 8px 12px 0 rgba(43, 36, 32, 0.22);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+    }
+    .pill {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      white-space: nowrap;
+    }
+    .pill-a { background: #f6d78a; }
+    .pill-b { background: #9ae7e0; }
+    .pill-c { background: #f7c2cc; }
+    .shot-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--ink);
+      background: #eee4cf;
+      cursor: zoom-in;
+    }
+    .shot-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .zoom-hint {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      background: rgba(43, 36, 32, 0.78);
+      color: #fff;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tag {
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(43, 36, 32, 0.08);
+      font-weight: 600;
+    }
+    .desc {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 19, 16, 0.86);
+      display: none;
+      place-items: center;
+      padding: 20px;
+      z-index: 100;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: grid; }
+    .lightbox img {
+      max-height: 92vh;
+      max-width: 92vw;
+      border-radius: 14px;
+      border: 3px solid #fbf6ea;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>#002《丛林找猪狂敲》— 3 套 3D 涂鸦丛林商业效果图选品墙</h1>
+        <p class="subtitle">先定颜值与主角造型 → 选定后用「图生 3D / Blender 建真 .glb 模型 + Three.js GLTFLoader 滑板同款三渲二」落地（点击任意图可放大细看）</p>
+      </div>
+      <div class="badge">真·滑板游戏同款 .glb + 三渲二管线</div>
+    </header>
+
+    <main class="grid">
+      <article class="card">
+        <div class="card-head">
+          <h2 class="card-title">方案 1 · 奶油速写本 3D 涂鸦丛林</h2>
+          <span class="pill pill-a">延续方案 A 松弛感</span>
+        </div>
+        <div class="shot-box" data-src="./assets/jungle_kv_a.jpg">
+          <img src="./assets/jungle_kv_a.jpg" alt="方案 1 奶油速写本 3D 涂鸦丛林" />
+          <span class="zoom-hint">点击放大</span>
+        </div>
+        <div class="tags">
+          <span class="tag">草丛贱笑探头</span>
+          <span class="tag">细腿狂奔喊话</span>
+          <span class="tag">撕边牛皮纸按键</span>
+          <span class="tag">蜡笔进度条</span>
+        </div>
+        <p class="desc">把你最喜欢的「蜡笔速写本」升级成 3D 微缩丛林：暖米黄阳光沙地 + 棕榈树投影 + 蘑菇后躲着皇冠金猪 + 撕纸蜡笔按钮。辨识度高、极度耐看，后续换办公室/沙滩场景也很统一。</p>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2 class="card-title">方案 2 · 滑板同款 3D 撞色涂鸦丛林</h2>
+          <span class="pill pill-b">最像 Shopify Skate</span>
+        </div>
+        <div class="shot-box" data-src="./assets/jungle_kv_b.jpg">
+          <img src="./assets/jungle_kv_b.jpg" alt="方案 2 滑板同款 3D 撞色涂鸦丛林" />
+          <span class="zoom-hint">点击放大</span>
+        </div>
+        <div class="tags">
+          <span class="tag">冷紫投影三渲二</span>
+          <span class="tag">条纹丑萌涂鸦猪</span>
+          <span class="tag">巨型发光粉猫爪</span>
+          <span class="tag">霓虹流星大爆屏</span>
+        </div>
+        <p class="desc">1:1 复刻滑板游戏的「高饱和冷紫投影 + 锐利黑描边」3D 三渲二质感：蓝绿灌木、木板小桥、飙汗躲草丛的条纹丑萌猪 + 巨型猫爪猛拍炸出流星与皇冠，短视频吸睛力最强！</p>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2 class="card-title">方案 3 · 油画棒立体绘本 3D 寻猪奇境</h2>
+          <span class="pill pill-c">独立精品大作感</span>
+        </div>
+        <div class="shot-box" data-src="./assets/jungle_kv_c.jpg">
+          <img src="./assets/jungle_kv_c.jpg" alt="方案 3 油画棒立体绘本 3D 寻猪奇境" />
+          <span class="zoom-hint">点击放大</span>
+        </div>
+        <div class="tags">
+          <span class="tag">空心树洞藏猪</span>
+          <span class="tag">厚涂油画棒笔触</span>
+          <span class="tag">卷角手撕水彩按钮</span>
+          <span class="tag">温暖斑驳阳光</span>
+        </div>
+        <p class="desc">类似《耀西的手工世界》× 高级绘本油画棒：空心青苔树洞探头粉猪、蘑菇草丛薄荷猪、斑驳林间阳光与手撕卷角水彩纸按键，画面温润高级、自带口碑爆款气质。</p>
+      </article>
+    </main>
+  </div>
+
+  <div class="lightbox" id="lightbox">
+    <img id="lightboxImg" src="" alt="放大预览" />
+  </div>
+  <script>
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightboxImg');
+    document.querySelectorAll('.shot-box').forEach(box => {
+      box.addEventListener('click', () => {
+        lbImg.src = box.dataset.src;
+        lb.classList.add('open');
+      });
+    });
+    lb.addEventListener('click', () => lb.classList.remove('open'));
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+  </script>
+</body>
+</html>

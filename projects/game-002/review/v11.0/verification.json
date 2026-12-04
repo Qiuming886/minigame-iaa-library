@@ -1,0 +1,43 @@
+{
+  "brief": "V11_WECHAT_BRIEF.md",
+  "node": "v20.20.2",
+  "build": {
+    "command": "node scripts/build-wechat.mjs",
+    "sharedModules": 10,
+    "result": "pass"
+  },
+  "syntax": {
+    "command": "node --input-type=module --check < each-file",
+    "directories": [
+      "src",
+      "scripts",
+      "wechat-minigame"
+    ],
+    "files": 28,
+    "pass": 28,
+    "fail": 0
+  },
+  "tests": {
+    "command": "node --test test/*.test.js",
+    "existing": 305,
+    "newWechat": 40,
+    "total": 345,
+    "pass": 345,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "nativeRuntimeTest": {
+    "document": "undefined",
+    "window": "undefined",
+    "touchEvents": true,
+    "webAudioMock": true,
+    "storageRestart": true,
+    "realRewardedAd": false,
+    "wechatDevicePreview": false
+  },
+  "visualInspection": {
+    "status": "not_run",
+    "reason": "Browser access host unavailable; local HTTP server bind denied by sandbox."
+  }
+}

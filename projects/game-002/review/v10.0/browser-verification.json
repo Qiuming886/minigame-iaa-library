@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-02",
+  "realBrowserVerified": false,
+  "realAudioListened": false,
+  "mobileDeviceVerified": false,
+  "attempts": [
+    {"action": "Start local Python HTTP server on 127.0.0.1:8022", "result": "PermissionError: [Errno 1] Operation not permitted"},
+    {"action": "Open existing local workbench game preview through CUA", "result": "The browser access host is unavailable"}
+  ],
+  "boundary": "Geometry, DOM handlers, hit timing, timer/input continuity and audio graphs are verified by automated fixtures; no browser screenshot or real listening claim."
+}

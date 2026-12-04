@@ -1,0 +1,30 @@
+TAP version 13
+# Subtest: 650px panorama starts centred and inertia and guided travel stay within edges
+ok 1 - 650px panorama starts centred and inertia and guided travel stay within edges
+  ---
+  duration_ms: 0.828208
+  ...
+# Subtest: near and far creatures and all cover tiers share one continuous perspective
+ok 2 - near and far creatures and all cover tiers share one continuous perspective
+  ---
+  duration_ms: 0.190833
+  ...
+# Subtest: screen picking follows camera and depth, with foreground covers occluding pigs
+ok 3 - screen picking follows camera and depth, with foreground covers occluding pigs
+  ---
+  duration_ms: 0.83675
+  ...
+# Subtest: offscreen hidden and rare pigs yield usable direction navigation without starting a round
+ok 4 - offscreen hidden and rare pigs yield usable direction navigation without starting a round
+  ---
+  duration_ms: 0.153625
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48.493166

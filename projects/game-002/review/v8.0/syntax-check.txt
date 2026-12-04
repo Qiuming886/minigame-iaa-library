@@ -1,0 +1,21 @@
+PASS node --input-type=module --check < src/audio.js
+PASS node --input-type=module --check < src/config.js
+PASS node --input-type=module --check < src/doodleStage.js
+PASS node --input-type=module --check < src/eventView.js
+PASS node --input-type=module --check < src/homeArt.js
+PASS node --input-type=module --check < src/homeView.js
+PASS node --input-type=module --check < src/iaa.js
+PASS node --input-type=module --check < src/main.js
+PASS node --input-type=module --check < src/model.js
+PASS node --input-type=module --check < src/panorama.js
+PASS node --input-type=module --check < src/progression.js
+PASS node --input-type=module --check < src/roadmapView.js
+PASS node --input-type=module --check < src/vfx2d.js
+PASS node --input-type=module --check < test/iaa.test.js
+PASS node --input-type=module --check < test/main.test.js
+PASS node --input-type=module --check < test/model.test.js
+PASS node --input-type=module --check < test/panorama.test.js
+PASS node --input-type=module --check < test/v7-ui.test.js
+PASS node --input-type=module --check < test/v7.test.js
+PASS node --input-type=module --check < test/v8.test.js
+PASS 20 JavaScript files

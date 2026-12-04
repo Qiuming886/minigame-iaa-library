@@ -1,0 +1,6 @@
+{
+  "compileType": "game",
+  "appid": "touristappid",
+  "setting": { "es6": true, "minified": true, "urlCheck": true },
+  "projectname": "piggy-smash-002"
+}

@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-03",
+  "realBrowserVerified": false,
+  "mobileDeviceVerified": false,
+  "offlineCanvasPreviewInspected": true,
+  "offlinePreviewStages": [
+    1,
+    2,
+    7,
+    12,
+    13
+  ],
+  "attempts": [
+    {
+      "action": "Start Python HTTP server at 127.0.0.1:8022",
+      "result": "PermissionError: [Errno 1] Operation not permitted"
+    },
+    {
+      "action": "Discover browser preview through CUA",
+      "result": "The browser access host is unavailable"
+    }
+  ],
+  "boundary": "PNG previews replay real drawRoadmapMap Canvas commands with Pillow and substitute local fonts. They verify composition only; they are not browser screenshots or mobile layout evidence."
+}

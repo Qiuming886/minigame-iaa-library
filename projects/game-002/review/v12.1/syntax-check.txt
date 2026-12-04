@@ -1,0 +1,56 @@
+PASS scripts/build-wechat.mjs
+PASS src/audio.js
+PASS src/config.js
+PASS src/doodleStage.js
+PASS src/eventView.js
+PASS src/homeArt.js
+PASS src/homeView.js
+PASS src/iaa.js
+PASS src/main.js
+PASS src/model.js
+PASS src/panorama.js
+PASS src/progression.js
+PASS src/rewardsView.js
+PASS src/roadmapView.js
+PASS src/vfx2d.js
+PASS test/audio.test.js
+PASS test/care-ui.test.js
+PASS test/care.test.js
+PASS test/helpers/audio.js
+PASS test/helpers/h5.js
+PASS test/helpers/home.js
+PASS test/helpers/wechat.js
+PASS test/iaa.test.js
+PASS test/launch.test.js
+PASS test/main.test.js
+PASS test/model.test.js
+PASS test/obstacles.test.js
+PASS test/panorama.test.js
+PASS test/roadmap.test.js
+PASS test/v10.test.js
+PASS test/v10_1.test.js
+PASS test/v12.test.js
+PASS test/v12_1.test.js
+PASS test/v7-ui.test.js
+PASS test/v7.test.js
+PASS test/v8.test.js
+PASS test/v8_1.test.js
+PASS test/wechat.test.js
+PASS wechat-minigame/game.js
+PASS wechat-minigame/src/audio.js
+PASS wechat-minigame/src/config.js
+PASS wechat-minigame/src/doodleStage.js
+PASS wechat-minigame/src/homeArt.js
+PASS wechat-minigame/src/iaa.js
+PASS wechat-minigame/src/model.js
+PASS wechat-minigame/src/panorama.js
+PASS wechat-minigame/src/progression.js
+PASS wechat-minigame/src/roadmapView.js
+PASS wechat-minigame/src/vfx2d.js
+PASS wechat-minigame/wxApp.js
+PASS wechat-minigame/wxStorage.js
+PASS wechat-minigame/wxUI.js
+PASS doodle-concepts.html inline #1
+PASS jungle-concepts.html inline #1
+PASS visual-concepts.html inline #1
+PASS: 52 JavaScript/module files + 3 inline scripts; every file checked with node --input-type=module --check.

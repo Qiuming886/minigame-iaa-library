@@ -1,0 +1,2230 @@
+TAP version 13
+# Subtest: unsupported Web Audio and rejected resume remain silent and retry on a later gesture
+ok 1 - unsupported Web Audio and rejected resume remain silent and retry on a later gesture
+  ---
+  duration_ms: 2.365833
+  ...
+# Subtest: first unlock builds one protected graph and repeated gestures use one scheduler and one cached noise buffer
+ok 2 - first unlock builds one protected graph and repeated gestures use one scheduler and one cached noise buffer
+  ---
+  duration_ms: 1.52325
+  ...
+# Subtest: ASMR hit: finite layered envelopes, protected SFX routing and cleanup
+ok 3 - ASMR hit: finite layered envelopes, protected SFX routing and cleanup
+  ---
+  duration_ms: 0.777125
+  ...
+# Subtest: ASMR paw: finite layered envelopes, protected SFX routing and cleanup
+ok 4 - ASMR paw: finite layered envelopes, protected SFX routing and cleanup
+  ---
+  duration_ms: 0.420417
+  ...
+# Subtest: ASMR crit: finite layered envelopes, protected SFX routing and cleanup
+ok 5 - ASMR crit: finite layered envelopes, protected SFX routing and cleanup
+  ---
+  duration_ms: 0.365084
+  ...
+# Subtest: ASMR break: finite layered envelopes, protected SFX routing and cleanup
+ok 6 - ASMR break: finite layered envelopes, protected SFX routing and cleanup
+  ---
+  duration_ms: 0.352542
+  ...
+# Subtest: ASMR coin: finite layered envelopes, protected SFX routing and cleanup
+ok 7 - ASMR coin: finite layered envelopes, protected SFX routing and cleanup
+  ---
+  duration_ms: 0.791584
+  ...
+# Subtest: ASMR coinLand: finite layered envelopes, protected SFX routing and cleanup
+ok 8 - ASMR coinLand: finite layered envelopes, protected SFX routing and cleanup
+  ---
+  duration_ms: 0.364208
+  ...
+# Subtest: ASMR miss: finite layered envelopes, protected SFX routing and cleanup
+ok 9 - ASMR miss: finite layered envelopes, protected SFX routing and cleanup
+  ---
+  duration_ms: 0.532625
+  ...
+# Subtest: ASMR rustle: finite layered envelopes, protected SFX routing and cleanup
+ok 10 - ASMR rustle: finite layered envelopes, protected SFX routing and cleanup
+  ---
+  duration_ms: 0.427791
+  ...
+# Subtest: ASMR flush: finite layered envelopes, protected SFX routing and cleanup
+ok 11 - ASMR flush: finite layered envelopes, protected SFX routing and cleanup
+  ---
+  duration_ms: 1.05725
+  ...
+# Subtest: ASMR bomb: finite layered envelopes, protected SFX routing and cleanup
+ok 12 - ASMR bomb: finite layered envelopes, protected SFX routing and cleanup
+  ---
+  duration_ms: 0.35175
+  ...
+# Subtest: ASMR stamp: finite layered envelopes, protected SFX routing and cleanup
+ok 13 - ASMR stamp: finite layered envelopes, protected SFX routing and cleanup
+  ---
+  duration_ms: 0.397333
+  ...
+# Subtest: ASMR win: finite layered envelopes, protected SFX routing and cleanup
+ok 14 - ASMR win: finite layered envelopes, protected SFX routing and cleanup
+  ---
+  duration_ms: 0.385792
+  ...
+# Subtest: ASMR lose: finite layered envelopes, protected SFX routing and cleanup
+ok 15 - ASMR lose: finite layered envelopes, protected SFX routing and cleanup
+  ---
+  duration_ms: 1.728375
+  ...
+# Subtest: ASMR scratch: finite layered envelopes, protected SFX routing and cleanup
+ok 16 - ASMR scratch: finite layered envelopes, protected SFX routing and cleanup
+  ---
+  duration_ms: 0.383375
+  ...
+# Subtest: ASMR jackpot: finite layered envelopes, protected SFX routing and cleanup
+ok 17 - ASMR jackpot: finite layered envelopes, protected SFX routing and cleanup
+  ---
+  duration_ms: 0.362917
+  ...
+# Subtest: ASMR capture: finite layered envelopes, protected SFX routing and cleanup
+ok 18 - ASMR capture: finite layered envelopes, protected SFX routing and cleanup
+  ---
+  duration_ms: 0.39975
+  ...
+# Subtest: ASMR merge: finite layered envelopes, protected SFX routing and cleanup
+ok 19 - ASMR merge: finite layered envelopes, protected SFX routing and cleanup
+  ---
+  duration_ms: 1.073208
+  ...
+# Subtest: ASMR upgrade: finite layered envelopes, protected SFX routing and cleanup
+ok 20 - ASMR upgrade: finite layered envelopes, protected SFX routing and cleanup
+  ---
+  duration_ms: 0.531833
+  ...
+# Subtest: ASMR poke: finite layered envelopes, protected SFX routing and cleanup
+ok 21 - ASMR poke: finite layered envelopes, protected SFX routing and cleanup
+  ---
+  duration_ms: 0.282583
+  ...
+# Subtest: ASMR bubble: finite layered envelopes, protected SFX routing and cleanup
+ok 22 - ASMR bubble: finite layered envelopes, protected SFX routing and cleanup
+  ---
+  duration_ms: 0.26925
+  ...
+# Subtest: ASMR scoop: finite layered envelopes, protected SFX routing and cleanup
+ok 23 - ASMR scoop: finite layered envelopes, protected SFX routing and cleanup
+  ---
+  duration_ms: 0.394416
+  ...
+# Subtest: ASMR eat: finite layered envelopes, protected SFX routing and cleanup
+ok 24 - ASMR eat: finite layered envelopes, protected SFX routing and cleanup
+  ---
+  duration_ms: 0.931208
+  ...
+# Subtest: ASMR clang: finite layered envelopes, protected SFX routing and cleanup
+ok 25 - ASMR clang: finite layered envelopes, protected SFX routing and cleanup
+  ---
+  duration_ms: 0.321125
+  ...
+# Subtest: ASMR trap: finite layered envelopes, protected SFX routing and cleanup
+ok 26 - ASMR trap: finite layered envelopes, protected SFX routing and cleanup
+  ---
+  duration_ms: 0.293
+  ...
+# Subtest: play: eight-bar clocked phrase at 112 BPM with no timer/frame dependency
+ok 27 - play: eight-bar clocked phrase at 112 BPM with no timer/frame dependency
+  ---
+  duration_ms: 16.067292
+  ...
+# Subtest: rush: eight-bar clocked phrase at 120 BPM with no timer/frame dependency
+ok 28 - rush: eight-bar clocked phrase at 120 BPM with no timer/frame dependency
+  ---
+  duration_ms: 7.989917
+  ...
+# Subtest: chill: eight-bar clocked phrase at 84 BPM with no timer/frame dependency
+ok 29 - chill: eight-bar clocked phrase at 84 BPM with no timer/frame dependency
+  ---
+  duration_ms: 12.614958
+  ...
+# Subtest: mode changes preserve phrase position, crossfade old tails and never stack timers
+ok 30 - mode changes preserve phrase position, crossfade old tails and never stack timers
+  ---
+  duration_ms: 0.329541
+  ...
+# Subtest: rush adds quiet rounded weak-beat bass; every mode has no cymbals or noise
+ok 31 - rush adds quiet rounded weak-beat bass; every mode has no cymbals or noise
+  ---
+  duration_ms: 0.181042
+  ...
+# Subtest: a stalled scheduler skips stale beats without a past-time burst or unbounded work
+ok 32 - a stalled scheduler skips stale beats without a past-time burst or unbounded work
+  ---
+  duration_ms: 0.189958
+  ...
+# Subtest: coin climbs the pentatonic scale across tiers and hit has slight pitch variation
+ok 33 - coin climbs the pentatonic scale across tiers and hit has slight pitch variation
+  ---
+  duration_ms: 0.334875
+  ...
+# Subtest: coinLand throttles repeated input using the audio clock
+ok 34 - coinLand throttles repeated input using the audio clock
+  ---
+  duration_ms: 0.418709
+  ...
+# Subtest: scratch throttles repeated input using the audio clock
+ok 35 - scratch throttles repeated input using the audio clock
+  ---
+  duration_ms: 0.261917
+  ...
+# Subtest: poke throttles repeated input using the audio clock
+ok 36 - poke throttles repeated input using the audio clock
+  ---
+  duration_ms: 1.359583
+  ...
+# Subtest: twenty simultaneous pig breaks keep bounded polyphony, one noise buffer and complete mute
+ok 37 - twenty simultaneous pig breaks keep bounded polyphony, one noise buffer and complete mute
+  ---
+  duration_ms: 0.973417
+  ...
+# Subtest: visibility, pagehide and pageshow suspend every sound, preserve mute and recover only in foreground
+ok 38 - visibility, pagehide and pageshow suspend every sound, preserve mute and recover only in foreground
+  ---
+  duration_ms: 0.618792
+  ...
+# Subtest: resume resolving after backgrounding cannot restart music or leak audio
+ok 39 - resume resolving after backgrounding cannot restart music or leak audio
+  ---
+  duration_ms: 0.342375
+  ...
+# Subtest: rewarded ad pause survives foreground events, then resumes the selected mode once
+ok 40 - rewarded ad pause survives foreground events, then resumes the selected mode once
+  ---
+  duration_ms: 0.31275
+  ...
+# Subtest: care buttons and capsules expose default status, count and immediate happy multiplier
+ok 41 - care buttons and capsules expose default status, count and immediate happy multiplier
+  ---
+  duration_ms: 45.923667
+  ...
+# Subtest: direct poop taps use scaled canvas coordinates and precede both resident pokes and bath mode
+ok 42 - direct poop taps use scaled canvas coordinates and precede both resident pokes and bath mode
+  ---
+  duration_ms: 48.3455
+  ...
+# Subtest: bath mode closes drawer, toggles pressed state, supports keyboard and exits for management tools
+ok 43 - bath mode closes drawer, toggles pressed state, supports keyboard and exits for management tools
+  ---
+  duration_ms: 19.714875
+  ...
+# Subtest: held pointer scrubs pig and hamster every 180ms, with no duplicate synthetic-click reward
+ok 44 - held pointer scrubs pig and hamster every 180ms, with no duplicate synthetic-click reward
+  ---
+  duration_ms: 16.451291
+  ...
+# Subtest: bath ignores blank room, unrelated pointers and canceled gestures, and bounds bubble effects
+ok 45 - bath ignores blank room, unrelated pointers and canceled gestures, and bounds bubble effects
+  ---
+  duration_ms: 21.450834
+  ...
+# Subtest: feeding rotates apple, melon, tea, gathers every resident and eats the snack in 2.4s
+ok 46 - feeding rotates apple, melon, tea, gathers every resident and eats the snack in 2.4s
+  ---
+  duration_ms: 35.110709
+  ...
+# Subtest: reduced motion still completes snacks and fades care effects while resident routines stay still
+ok 47 - reduced motion still completes snacks and fades care effects while resident routines stay still
+  ---
+  duration_ms: 28.124375
+  ...
+# Subtest: closing, reset and switching to bath cancel food and pointer state without deferred rewards
+ok 48 - closing, reset and switching to bath cancel food and pointer state without deferred rewards
+  ---
+  duration_ms: 21.237208
+  ...
+# Subtest: all care art and snack bite stages draw finite, different doodles with a balanced canvas stack
+ok 49 - all care art and snack bite stages draw finite, different doodles with a balanced canvas stack
+  ---
+  duration_ms: 2.547042
+  ...
+# Subtest: dirty residents lose their mud after washing; care overlays render and expire without stack leaks
+ok 50 - dirty residents lose their mud after washing; care overlays render and expire without stack leaks
+  ---
+  duration_ms: 41.161417
+  ...
+# Subtest: care markup provides button and keyboard alternatives, readable labels and at least 46px targets
+ok 51 - care markup provides button and keyboard alternatives, readable labels and at least 46px targets
+  ---
+  duration_ms: 0.574375
+  ...
+# Subtest: care defaults include an immediately scoopable poop and independent per-save state
+ok 52 - care defaults include an immediately scoopable poop and independent per-save state
+  ---
+  duration_ms: 1.418292
+  ...
+# Subtest: clean, full residents activate x1.3 immediately after scooping, on top of furniture bonds
+ok 53 - clean, full residents activate x1.3 immediately after scooping, on top of furniture bonds
+  ---
+  duration_ms: 0.406667
+  ...
+# Subtest: scoop removes a specified ID, caps cleanliness and grants exactly 15 to wallet and total
+ok 54 - scoop removes a specified ID, caps cleanliness and grants exactly 15 to wallet and total
+  ---
+  duration_ms: 0.243917
+  ...
+# Subtest: empty floor and stale poop IDs cannot change cleanliness, counters or rewards
+ok 55 - empty floor and stale poop IDs cannot change cleanliness, counters or rewards
+  ---
+  duration_ms: 0.219459
+  ...
+# Subtest: bath restores 34 by default and tips only when crossing full from below 95
+ok 56 - bath restores 34 by default and tips only when crossing full from below 95
+  ---
+  duration_ms: 0.419791
+  ...
+# Subtest: bath accepts incremental scrubbing and rejects negative or non-finite amounts
+ok 57 - bath accepts incremental scrubbing and rejects negative or non-finite amounts
+  ---
+  duration_ms: 0.172334
+  ...
+# Subtest: food restores 28, rotates snack IDs, and full bellies give no repeated gifts
+ok 58 - food restores 28, rotates snack IDs, and full bellies give no repeated gifts
+  ---
+  duration_ms: 0.170709
+  ...
+# Subtest: care decays at the specified per-minute rates and produces a poop after 300 seconds
+ok 59 - care decays at the specified per-minute rates and produces a poop after 300 seconds
+  ---
+  duration_ms: 0.149625
+  ...
+# Subtest: offline care caps decay at two hours, production at 600 seconds and floor at three
+ok 60 - offline care caps decay at two hours, production at 600 seconds and floor at three
+  ---
+  duration_ms: 0.227083
+  ...
+# Subtest: care continues when the rent bank is full or the room earns no rent
+ok 61 - care continues when the rent bank is full or the room earns no rent
+  ---
+  duration_ms: 0.182583
+  ...
+# Subtest: generated poops stay on safe floor, separated by 36, uniquely numbered, with no gameplay RNG use
+ok 62 - generated poops stay on safe floor, separated by 36, uniquely numbered, with no gameplay RNG use
+  ---
+  duration_ms: 0.784625
+  ...
+# Subtest: full floor consumes production intervals, so scooping does not release a poop backlog
+ok 63 - full floor consumes production intervals, so scooping does not release a poop backlog
+  ---
+  duration_ms: 0.091292
+  ...
+# Subtest: each care action first accrues elapsed time and pending poop production
+ok 64 - each care action first accrues elapsed time and pending poop production
+  ---
+  duration_ms: 0.134792
+  ...
+# Subtest: settlement leaves life traces and adds a poop every 3-4 rounds, capped at three poops and zero stats
+ok 65 - settlement leaves life traces and adds a poop every 3-4 rounds, capped at three poops and zero stats
+  ---
+  duration_ms: 0.860917
+  ...
+# Subtest: care needs drive home attention even without affordable items, merges or bank balance
+ok 66 - care needs drive home attention even without affordable items, merges or bank balance
+  ---
+  duration_ms: 0.26975
+  ...
+# Subtest: save/load preserves care, monotonic IDs, counters, bank and care reward currency
+ok 67 - save/load preserves care, monotonic IDs, counters, bank and care reward currency
+  ---
+  duration_ms: 1.184083
+  ...
+# Subtest: all supported legacy save versions get the default care without changing their default rate
+ok 68 - all supported legacy save versions get the default care without changing their default rate
+  ---
+  duration_ms: 2.749375
+  ...
+# Subtest: care deserialization sanitizes NaN, infinities, counters, timestamps, IDs and unsafe poop geometry
+ok 69 - care deserialization sanitizes NaN, infinities, counters, timestamps, IDs and unsafe poop geometry
+  ---
+  duration_ms: 0.391083
+  ...
+# Subtest: care load clamps future clocks and fractional IDs without losing a valid empty floor
+ok 70 - care load clamps future clocks and fractional IDs without losing a valid empty floor
+  ---
+  duration_ms: 0.100959
+  ...
+# Subtest: new care ASMR works without audio support and has distinct local synthesis
+ok 71 - new care ASMR works without audio support and has distinct local synthesis
+  ---
+  duration_ms: 0.343541
+  ...
+# Subtest: native rewarded video completion=true gates payout and removes listeners
+ok 72 - native rewarded video completion=true gates payout and removes listeners
+  ---
+  duration_ms: 0.825959
+  ...
+# Subtest: native rewarded video completion=false gates payout and removes listeners
+ok 73 - native rewarded video completion=false gates payout and removes listeners
+  ---
+  duration_ms: 0.078042
+  ...
+# Subtest: native rewarded video errors or absent unit id grant no reward
+ok 74 - native rewarded video errors or absent unit id grant no reward
+  ---
+  duration_ms: 0.096916
+  ...
+# Subtest: browser IAA demo waits three seconds before explicit claim
+ok 75 - browser IAA demo waits three seconds before explicit claim
+  ---
+  duration_ms: 0.347041
+  ...
+# Subtest: browser IAA demo cancels without reward
+ok 76 - browser IAA demo cancels without reward
+  ---
+  duration_ms: 0.100625
+  ...
+# Subtest: wx requires explicit completion: undefined
+ok 77 - wx requires explicit completion: undefined
+  ---
+  duration_ms: 0.106333
+  ...
+# Subtest: wx requires explicit completion: {}
+ok 78 - wx requires explicit completion: {}
+  ---
+  duration_ms: 0.617875
+  ...
+# Subtest: wx requires explicit completion: {"isEnded":false}
+ok 79 - wx requires explicit completion: {"isEnded":false}
+  ---
+  duration_ms: 0.127583
+  ...
+# Subtest: wx requires explicit completion: {"isEnded":true}
+ok 80 - wx requires explicit completion: {"isEnded":true}
+  ---
+  duration_ms: 0.124667
+  ...
+# Subtest: tt requires explicit completion: undefined
+ok 81 - tt requires explicit completion: undefined
+  ---
+  duration_ms: 0.128958
+  ...
+# Subtest: tt requires explicit completion: {}
+ok 82 - tt requires explicit completion: {}
+  ---
+  duration_ms: 0.065958
+  ...
+# Subtest: tt requires explicit completion: {"isEnded":false}
+ok 83 - tt requires explicit completion: {"isEnded":false}
+  ---
+  duration_ms: 0.056208
+  ...
+# Subtest: tt requires explicit completion: {"isEnded":true}
+ok 84 - tt requires explicit completion: {"isEnded":true}
+  ---
+  duration_ms: 0.104541
+  ...
+# Subtest: production Web never simulates ad rewards; missing native capability never falls back to demo
+ok 85 - production Web never simulates ad rewards; missing native capability never falls back to demo
+  ---
+  duration_ms: 0.112125
+  ...
+# Subtest: native show failure retries load safely (load failure=false)
+ok 86 - native show failure retries load safely (load failure=false)
+  ---
+  duration_ms: 5.808167
+  ...
+# Subtest: native show failure retries load safely (load failure=true)
+ok 87 - native show failure retries load safely (load failure=true)
+  ---
+  duration_ms: 0.491792
+  ...
+# Subtest: production entry graph is entirely local and contains no media, CDN or runtime network dependencies
+ok 88 - production entry graph is entirely local and contains no media, CDN or runtime network dependencies
+  ---
+  duration_ms: 3.756709
+  ...
+# Subtest: HTML IDs are unique and every literal DOM lookup resolves
+ok 89 - HTML IDs are unique and every literal DOM lookup resolves
+  ---
+  duration_ms: 1.751916
+  ...
+# Subtest: mobile viewport and action, room and overlay safe areas remain configured
+ok 90 - mobile viewport and action, room and overlay safe areas remain configured
+  ---
+  duration_ms: 0.452458
+  ...
+# Subtest: failed result offers upgrades and +8 seconds, then retries stage one with the upgrade
+ok 91 - failed result offers upgrades and +8 seconds, then retries stage one with the upgrade
+  ---
+  duration_ms: 41.147459
+  ...
+# Subtest: paid result unlocks the next bill and switches jungle to office
+ok 92 - paid result unlocks the next bill and switches jungle to office
+  ---
+  duration_ms: 24.118667
+  ...
+# Subtest: empty-ground drag owns camera and does not hit pigs moving under the pointer
+ok 93 - empty-ground drag owns camera and does not hit pigs moving under the pointer
+  ---
+  duration_ms: 9.121791
+  ...
+# Subtest: pig-started swipe hits immediately and never drags the camera
+ok 94 - pig-started swipe hits immediately and never drags the camera
+  ---
+  duration_ms: 8.723417
+  ...
+# Subtest: direction hint and panorama range navigate without spending stamina or hitting
+ok 95 - direction hint and panorama range navigate without spending stamina or hitting
+  ---
+  duration_ms: 9.894792
+  ...
+# Subtest: home card pauses active bill and supports return from result without losing round state
+ok 96 - home card pauses active bill and supports return from result without losing round state
+  ---
+  duration_ms: 17.638042
+  ...
+# Subtest: scratch remains paused during reveal feedback, shortcut pays once and closing resumes bill
+ok 97 - scratch remains paused during reveal feedback, shortcut pays once and closing resumes bill
+  ---
+  duration_ms: 18.060834
+  ...
+# Subtest: rain gesture catches cash without smashing pigs, panning or spending another stamina
+ok 98 - rain gesture catches cash without smashing pigs, panning or spending another stamina
+  ---
+  duration_ms: 11.852
+  ...
+# Subtest: net button captures baby to nest and leaves six original smashing album entries intact
+ok 99 - net button captures baby to nest and leaves six original smashing album entries intact
+  ---
+  duration_ms: 6.561
+  ...
+# Subtest: home Escape from outside the drawer collapses it first, then returns to the game
+ok 100 - home Escape from outside the drawer collapses it first, then returns to the game
+  ---
+  duration_ms: 8.834459
+  ...
+# Subtest: roadmap pauses a live bill, renders twelve states per chapter and returns focus on Escape or close
+ok 101 - roadmap pauses a live bill, renders twelve states per chapter and returns focus on Escape or close
+  ---
+  duration_ms: 19.010375
+  ...
+# Subtest: roadmap reveals reached milestones, keeps highest-stage progress and reads current data on every open
+ok 102 - roadmap reveals reached milestones, keeps highest-stage progress and reads current data on every open
+  ---
+  duration_ms: 10.21125
+  ...
+# Subtest: result next-goal strip stays visible on wins and retries and opens the full roadmap
+ok 103 - result next-goal strip stays visible on wins and retries and opens the full roadmap
+  ---
+  duration_ms: 17.458791
+  ...
+# Subtest: roadmap overlay blocks skills and capture gestures, ignores card clicks and closes on its backdrop
+ok 104 - roadmap overlay blocks skills and capture gestures, ignores card clicks and closes on its backdrop
+  ---
+  duration_ms: 10.056625
+  ...
+# Subtest: roadmap keyboard focus stays inside its close control when tabbing in either direction
+ok 105 - roadmap keyboard focus stays inside its close control when tabbing in either direction
+  ---
+  duration_ms: 10.941417
+  ...
+# Subtest: empty-ground short tap (0px) whiffs once without changing gameplay or camera
+ok 106 - empty-ground short tap (0px) whiffs once without changing gameplay or camera
+  ---
+  duration_ms: 9.415666
+  ...
+# Subtest: empty-ground short tap (10px) whiffs once without changing gameplay or camera
+ok 107 - empty-ground short tap (10px) whiffs once without changing gameplay or camera
+  ---
+  duration_ms: 11.117042
+  ...
+# Subtest: empty-ground drag -11px pans with no whiff, even after returning to its start
+ok 108 - empty-ground drag -11px pans with no whiff, even after returning to its start
+  ---
+  duration_ms: 8.001833
+  ...
+# Subtest: empty-ground drag 11px pans with no whiff, even after returning to its start
+ok 109 - empty-ground drag 11px pans with no whiff, even after returning to its start
+  ---
+  duration_ms: 7.6085
+  ...
+# Subtest: empty-ground drag -100px pans with no whiff, even after returning to its start
+ok 110 - empty-ground drag -100px pans with no whiff, even after returning to its start
+  ---
+  duration_ms: 8.5155
+  ...
+# Subtest: empty-ground drag 100px pans with no whiff, even after returning to its start
+ok 111 - empty-ground drag 100px pans with no whiff, even after returning to its start
+  ---
+  duration_ms: 6.458
+  ...
+# Subtest: pointercancel never produces a whiff and stops inertia
+ok 112 - pointercancel never produces a whiff and stops inertia
+  ---
+  duration_ms: 5.878458
+  ...
+# Subtest: lostpointercapture never produces a whiff and stops inertia
+ok 113 - lostpointercapture never produces a whiff and stops inertia
+  ---
+  duration_ms: 7.310583
+  ...
+# Subtest: release-only displacement greater than 10px pans rather than whiffing
+ok 114 - release-only displacement greater than 10px pans rather than whiffing
+  ---
+  duration_ms: 5.661208
+  ...
+# Subtest: empty-ground hold, pig moving onto release, and overlays suppress whiff
+ok 115 - empty-ground hold, pig moving onto release, and overlays suppress whiff
+  ---
+  duration_ms: 7.314667
+  ...
+# Subtest: pig, cover and baby gestures keep their own feedback and use the finger coordinate for a swing
+ok 116 - pig, cover and baby gestures keep their own feedback and use the finger coordinate for a swing
+  ---
+  duration_ms: 9.925625
+  ...
+# Subtest: ceramic break keeps instant model damage, presents stars, shards, coins and sound on the same input
+ok 117 - ceramic break keeps instant model damage, presents stars, shards, coins and sound on the same input
+  ---
+  duration_ms: 9.107666
+  ...
+# Subtest: release-only horizontal displacement still pans, while a long stationary press never whiffs
+ok 118 - release-only horizontal displacement still pans, while a long stationary press never whiffs
+  ---
+  duration_ms: 5.680583
+  ...
+# Subtest: BGM follows combo, fury, final six seconds and overlays, then returns to play
+ok 119 - BGM follows combo, fury, final six seconds and overlays, then returns to play
+  ---
+  duration_ms: 21.058708
+  ...
+# Subtest: first touch/keyboard unlock and mute button control the shared audio system
+ok 120 - first touch/keyboard unlock and mute button control the shared audio system
+  ---
+  duration_ms: 5.904667
+  ...
+# Subtest: hidden/pagehide checkpoint immediately saves wallet, nest and event state; BFCache returns without timer catch-up
+ok 121 - hidden/pagehide checkpoint immediately saves wallet, nest and event state; BFCache returns without timer catch-up
+  ---
+  duration_ms: 10.906959
+  ...
+# Subtest: scratch input plays friction; reveal pays and plays jackpot once while all competing overlays stay closed
+ok 122 - scratch input plays friction; reveal pays and plays jackpot once while all competing overlays stay closed
+  ---
+  duration_ms: 11.491167
+  ...
+# Subtest: money rain blocks competing overlays and wallet landing emits coinLand at arrival
+ok 123 - money rain blocks competing overlays and wallet landing emits coinLand at arrival
+  ---
+  duration_ms: 6.070375
+  ...
+# Subtest: settlement emits win once and switches BGM to chill
+ok 124 - settlement emits win once and switches BGM to chill
+  ---
+  duration_ms: 8.734292
+  ...
+# Subtest: settlement emits lose once and switches BGM to chill
+ok 125 - settlement emits lose once and switches BGM to chill
+  ---
+  duration_ms: 8.7645
+  ...
+# Subtest: home blocks stamina, capture, skill and next actions without timer penetration
+ok 126 - home blocks stamina, capture, skill and next actions without timer penetration
+  ---
+  duration_ms: 7.516916
+  ...
+# Subtest: rewarded skill pauses audio and timer, prevents competing claims and resumes once
+ok 127 - rewarded skill pauses audio and timer, prevents competing claims and resumes once
+  ---
+  duration_ms: 7.888875
+  ...
+# Subtest: V11.2 H5 pointer hits a pan and takes the penalty with audio and feedback
+ok 128 - V11.2 H5 pointer hits a pan and takes the penalty with audio and feedback
+  ---
+  duration_ms: 5.77675
+  ...
+# Subtest: V11.2 H5 pointer hits a pan and deflects with audio and feedback
+ok 129 - V11.2 H5 pointer hits a pan and deflects with audio and feedback
+  ---
+  duration_ms: 5.4065
+  ...
+# Subtest: V11.2 H5 normal armor contact swings, plays clang and throws the helmet without losing HP
+ok 130 - V11.2 H5 normal armor contact swings, plays clang and throws the helmet without losing HP
+  ---
+  duration_ms: 7.795666
+  ...
+# Subtest: V11.2 H5 pan penalty opens settlement immediately when time reaches zero
+ok 131 - V11.2 H5 pan penalty opens settlement immediately when time reaches zero
+  ---
+  duration_ms: 5.603166
+  ...
+# Subtest: V10 minimal settlement renders two-line skill buttons, compact album and working secondary routes
+ok 132 - V10 minimal settlement renders two-line skill buttons, compact album and working secondary routes
+  ---
+  duration_ms: 13.8895
+  ...
+# Subtest: V10 28ms visual hit-stop advances the bill timer and accepts repeated hits without waiting for animation
+ok 133 - V10 28ms visual hit-stop advances the bill timer and accepts repeated hits without waiting for animation
+  ---
+  duration_ms: 7.121541
+  ...
+# Subtest: V12 H5 rank transition highlights the new title on settlement and introduces the next special once
+ok 134 - V12 H5 rank transition highlights the new title on settlement and introduces the next special once
+  ---
+  duration_ms: 7.813958
+  ...
+# Subtest: V12 H5 rename form saves the selected pig nickname and Escape returns focus without closing the home
+ok 135 - V12 H5 rename form saves the selected pig nickname and Escape returns focus without closing the home
+  ---
+  duration_ms: 6.900084
+  ...
+# Subtest: first hit starts 25 second bill and consumes one of five stamina
+ok 136 - first hit starts 25 second bill and consumes one of five stamina
+  ---
+  duration_ms: 0.998833
+  ...
+# Subtest: bill settlement records paid or unpaid without deducting wallet
+ok 137 - bill settlement records paid or unpaid without deducting wallet
+  ---
+  duration_ms: 0.849625
+  ...
+# Subtest: paid bill refunds one stamina once and never exceeds cap
+ok 138 - paid bill refunds one stamina once and never exceeds cap
+  ---
+  duration_ms: 0.14475
+  ...
+# Subtest: failed bill retains coins but does not refund stamina
+ok 139 - failed bill retains coins but does not refund stamina
+  ---
+  duration_ms: 0.082583
+  ...
+# Subtest: zero stamina blocks both first hit and next challenge without mutation
+ok 140 - zero stamina blocks both first hit and next challenge without mutation
+  ---
+  duration_ms: 0.927791
+  ...
+# Subtest: stamina regenerates each 180 seconds with carryover and restores from save
+ok 141 - stamina regenerates each 180 seconds with carryover and restores from save
+  ---
+  duration_ms: 0.924042
+  ...
+# Subtest: completed rewarded ad refills stamina and arms opening catpaw frenzy
+ok 142 - completed rewarded ad refills stamina and arms opening catpaw frenzy
+  ---
+  duration_ms: 0.459208
+  ...
+# Subtest: six skills obey price, cap, and visible time and weapon growth
+ok 143 - six skills obey price, cap, and visible time and weapon growth
+  ---
+  duration_ms: 0.160167
+  ...
+# Subtest: combo grows inside window and resets outside window; crit and fury amplify damage
+ok 144 - combo grows inside window and resets outside window; crit and fury amplify damage
+  ---
+  duration_ms: 0.270083
+  ...
+# Subtest: reward extension only once after an unpaid bill
+ok 145 - reward extension only once after an unpaid bill
+  ---
+  duration_ms: 0.231667
+  ...
+# Subtest: blast clears table and awards coins, resonance chains to nearby pigs
+ok 146 - blast clears table and awards coins, resonance chains to nearby pigs
+  ---
+  duration_ms: 0.38275
+  ...
+# Subtest: save, load, malformed data and reset retain valid boundaries
+ok 147 - save, load, malformed data and reset retain valid boundaries
+  ---
+  duration_ms: 0.308125
+  ...
+# Subtest: eight pigs run autonomously and turn back at paper edges
+ok 148 - eight pigs run autonomously and turn back at paper edges
+  ---
+  duration_ms: 0.607875
+  ...
+# Subtest: hit scares nearby pigs into faster escape and gold pig tumbles on heavy hit
+ok 149 - hit scares nearby pigs into faster escape and gold pig tumbles on heavy hit
+  ---
+  duration_ms: 0.253125
+  ...
+# Subtest: table shock launches every pig and freezes movement for 1.5 seconds
+ok 150 - table shock launches every pig and freezes movement for 1.5 seconds
+  ---
+  duration_ms: 0.290791
+  ...
+# Subtest: twelve themes have nine matching covers and three layouts
+ok 151 - twelve themes have nine matching covers and three layouts
+  ---
+  duration_ms: 0.523041
+  ...
+# Subtest: new table has visible pigs and pigs hiding behind identified covers
+ok 152 - new table has visible pigs and pigs hiding behind identified covers
+  ---
+  duration_ms: 0.124584
+  ...
+# Subtest: tapping a hiding cover gives scare coins and combo, then pig escapes unharmed for pursuit
+ok 153 - tapping a hiding cover gives scare coins and combo, then pig escapes unharmed for pursuit
+  ---
+  duration_ms: 0.401
+  ...
+# Subtest: shock flushes every hidden pig and stuns all for 1.5 seconds
+ok 154 - shock flushes every hidden pig and stuns all for 1.5 seconds
+  ---
+  duration_ms: 0.360416
+  ...
+# Subtest: disguise pig carries its cover on tiny stealth steps and reveals for double cash
+ok 155 - disguise pig carries its cover on tiny stealth steps and reveals for double cash
+  ---
+  duration_ms: 0.828417
+  ...
+# Subtest: empty cover shakes and may release a themed hand drawn creature
+ok 156 - empty cover shakes and may release a themed hand drawn creature
+  ---
+  duration_ms: 0.151333
+  ...
+# Subtest: fury can one shot a hidden pig, while regular cover taps cannot
+ok 157 - fury can one shot a hidden pig, while regular cover taps cannot
+  ---
+  duration_ms: 0.147666
+  ...
+# Subtest: ten pig album unlocks once, adds five percent per kind, persists and resets
+ok 158 - ten pig album unlocks once, adds five percent per kind, persists and resets
+  ---
+  duration_ms: 0.901583
+  ...
+# Subtest: upgraded hamster pulls a hiding pig out and chases it for a separate hit
+ok 159 - upgraded hamster pulls a hiding pig out and chases it for a separate hit
+  ---
+  duration_ms: 0.575375
+  ...
+# Subtest: unpaid retry never unlocks a bill and preserves earnings wallet, upgrades and album
+ok 160 - unpaid retry never unlocks a bill and preserves earnings wallet, upgrades and album
+  ---
+  duration_ms: 0.273334
+  ...
+# Subtest: exact target unlocks stage two and office only after a paid settlement
+ok 161 - exact target unlocks stage two and office only after a paid settlement
+  ---
+  duration_ms: 0.111
+  ...
+# Subtest: panorama covers have three size tiers and spread through all nine depth regions
+ok 162 - panorama covers have three size tiers and spread through all nine depth regions
+  ---
+  duration_ms: 0.428458
+  ...
+# Subtest: pigs bounce at every expanded world boundary
+ok 163 - pigs bounce at every expanded world boundary
+  ---
+  duration_ms: 0.359375
+  ...
+# Subtest: V5 save migrates to nine panorama covers without losing wallet, skills, album or stamina
+ok 164 - V5 save migrates to nine panorama covers without losing wallet, skills, album or stamina
+  ---
+  duration_ms: 0.466458
+  ...
+# Subtest: stage 1 stays free of traps and helmets throughout a round, including low RNG
+ok 165 - stage 1 stays free of traps and helmets throughout a round, including low RNG
+  ---
+  duration_ms: 36.369709
+  ...
+# Subtest: stage 2: timed pans appear in 4.2–5.5 seconds with the correct cap
+ok 166 - stage 2: timed pans appear in 4.2–5.5 seconds with the correct cap
+  ---
+  duration_ms: 8.69925
+  ...
+# Subtest: stage 3: timed pans appear in 4.2–5.5 seconds with the correct cap
+ok 167 - stage 3: timed pans appear in 4.2–5.5 seconds with the correct cap
+  ---
+  duration_ms: 4.053166
+  ...
+# Subtest: stage 4: timed pans appear in 4.2–5.5 seconds with the correct cap
+ok 168 - stage 4: timed pans appear in 4.2–5.5 seconds with the correct cap
+  ---
+  duration_ms: 4.77025
+  ...
+# Subtest: stage 5: timed pans appear in 4.2–5.5 seconds with the correct cap
+ok 169 - stage 5: timed pans appear in 4.2–5.5 seconds with the correct cap
+  ---
+  duration_ms: 3.788625
+  ...
+# Subtest: pan spawning avoids real cover silhouettes, edges and other pans for every chapter
+ok 170 - pan spawning avoids real cover silhouettes, edges and other pans for every chapter
+  ---
+  duration_ms: 4.120042
+  ...
+# Subtest: pans disappear at 3.8 seconds without rewards or penalties
+ok 171 - pans disappear at 3.8 seconds without rewards or penalties
+  ---
+  duration_ms: 0.501542
+  ...
+# Subtest: ready, settled and blocking events cannot spawn, age or hit pans
+ok 172 - ready, settled and blocking events cannot spawn, age or hit pans
+  ---
+  duration_ms: 0.569416
+  ...
+# Subtest: normal pan hit deducts exactly 2 seconds, clears combo and is idempotent
+ok 173 - normal pan hit deducts exactly 2 seconds, clears combo and is idempotent
+  ---
+  duration_ms: 0.214708
+  ...
+# Subtest: pan penalty at 0.5 seconds settles immediately once
+ok 174 - pan penalty at 0.5 seconds settles immediately once
+  ---
+  duration_ms: 0.426625
+  ...
+# Subtest: pan penalty at 2 seconds settles immediately once
+ok 175 - pan penalty at 2 seconds settles immediately once
+  ---
+  duration_ms: 0.649166
+  ...
+# Subtest: fury deflect pays the exact stage-scaled amount without combo, charge or time loss
+ok 176 - fury deflect pays the exact stage-scaled amount without combo, charge or time loss
+  ---
+  duration_ms: 0.269875
+  ...
+# Subtest: blast clears every pan without punishment, including when not in fury
+ok 177 - blast clears every pan without punishment, including when not in fury
+  ---
+  duration_ms: 0.174625
+  ...
+# Subtest: hamsters break armor and hit pigs without ever triggering a pan
+ok 178 - hamsters break armor and hit pigs without ever triggering a pan
+  ---
+  duration_ms: 9.12375
+  ...
+# Subtest: hitPoint prefers a cover, then a visible pig, then a pan
+ok 179 - hitPoint prefers a cover, then a visible pig, then a pan
+  ---
+  duration_ms: 0.404625
+  ...
+# Subtest: helmet eligibility, stage thresholds and probability cap match the brief
+ok 180 - helmet eligibility, stage thresholds and probability cap match the brief
+  ---
+  duration_ms: 5.887542
+  ...
+# Subtest: normal armor hit removes only the shield, scares pig and preserves HP and combo
+ok 181 - normal armor hit removes only the shield, scares pig and preserves HP and combo
+  ---
+  duration_ms: 0.3545
+  ...
+# Subtest: crit shatters a helmet and penetrates in the same hit
+ok 182 - crit shatters a helmet and penetrates in the same hit
+  ---
+  duration_ms: 0.392958
+  ...
+# Subtest: upgradedCrit shatters a helmet and penetrates in the same hit
+ok 183 - upgradedCrit shatters a helmet and penetrates in the same hit
+  ---
+  duration_ms: 0.115583
+  ...
+# Subtest: fury shatters a helmet and penetrates in the same hit
+ok 184 - fury shatters a helmet and penetrates in the same hit
+  ---
+  duration_ms: 0.127791
+  ...
+# Subtest: forceKill shatters a helmet and penetrates in the same hit
+ok 185 - forceKill shatters a helmet and penetrates in the same hit
+  ---
+  duration_ms: 0.106
+  ...
+# Subtest: hidden and freshly flushed pigs retain armor until an eligible hit
+ok 186 - hidden and freshly flushed pigs retain armor until an eligible hit
+  ---
+  duration_ms: 0.118708
+  ...
+# Subtest: fury flush destroys armor before the normal hit and kill events
+ok 187 - fury flush destroys armor before the normal hit and kill events
+  ---
+  duration_ms: 0.486958
+  ...
+# Subtest: all legacy save versions migrate absent obstacle fields to safe defaults
+ok 188 - all legacy save versions migrate absent obstacle fields to safe defaults
+  ---
+  duration_ms: 2.1685
+  ...
+# Subtest: obstacles survive save/reload, reject corrupt fields and keep IDs unique
+ok 189 - obstacles survive save/reload, reject corrupt fields and keep IDs unique
+  ---
+  duration_ms: 0.578833
+  ...
+# Subtest: settlement, next round and reset clear obstacle timers and pans
+ok 190 - settlement, next round and reset clear obstacle timers and pans
+  ---
+  duration_ms: 0.236709
+  ...
+# Subtest: Canvas picking finds pans across camera/depth and always prefers nearby visible pigs
+ok 191 - Canvas picking finds pans across camera/depth and always prefers nearby visible pigs
+  ---
+  duration_ms: 3.675834
+  ...
+# Subtest: Canvas draws warnings, helmets and spinning debris with finite coordinates and balanced saves
+ok 192 - Canvas draws warnings, helmets and spinning debris with finite coordinates and balanced saves
+  ---
+  duration_ms: 144.8495
+  ...
+# Subtest: shieldBreak uses distinct doodle particles and keeps its label visible through a kill cascade
+ok 193 - shieldBreak uses distinct doodle particles and keeps its label visible through a kill cascade
+  ---
+  duration_ms: 12.010041
+  ...
+# Subtest: trapHit uses distinct doodle particles and keeps its label visible through a kill cascade
+ok 194 - trapHit uses distinct doodle particles and keeps its label visible through a kill cascade
+  ---
+  duration_ms: 1.710417
+  ...
+# Subtest: trapDeflect uses distinct doodle particles and keeps its label visible through a kill cascade
+ok 195 - trapDeflect uses distinct doodle particles and keeps its label visible through a kill cascade
+  ---
+  duration_ms: 2.0195
+  ...
+# Subtest: clang audio has finite layered envelopes, mute/pause gates and cleanup
+ok 196 - clang audio has finite layered envelopes, mute/pause gates and cleanup
+  ---
+  duration_ms: 3.2955
+  ...
+# Subtest: trap audio has finite layered envelopes, mute/pause gates and cleanup
+ok 197 - trap audio has finite layered envelopes, mute/pause gates and cleanup
+  ---
+  duration_ms: 0.568125
+  ...
+# Subtest: 650px panorama starts centred and inertia and guided travel stay within edges
+ok 198 - 650px panorama starts centred and inertia and guided travel stay within edges
+  ---
+  duration_ms: 0.779375
+  ...
+# Subtest: near and far creatures and all cover tiers share one continuous perspective
+ok 199 - near and far creatures and all cover tiers share one continuous perspective
+  ---
+  duration_ms: 0.108041
+  ...
+# Subtest: screen picking follows camera and depth, with foreground covers occluding pigs
+ok 200 - screen picking follows camera and depth, with foreground covers occluding pigs
+  ---
+  duration_ms: 0.876625
+  ...
+# Subtest: offscreen hidden and rare pigs yield usable direction navigation without starting a round
+ok 201 - offscreen hidden and rare pigs yield usable direction navigation without starting a round
+  ---
+  duration_ms: 0.177708
+  ...
+# Subtest: roadmap stage 1: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+ok 202 - roadmap stage 1: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+  ---
+  duration_ms: 26.34525
+  ...
+# Subtest: roadmap stage 2: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+ok 203 - roadmap stage 2: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+  ---
+  duration_ms: 16.299
+  ...
+# Subtest: roadmap stage 3: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+ok 204 - roadmap stage 3: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+  ---
+  duration_ms: 10.25075
+  ...
+# Subtest: roadmap stage 4: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+ok 205 - roadmap stage 4: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+  ---
+  duration_ms: 11.872042
+  ...
+# Subtest: roadmap stage 5: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+ok 206 - roadmap stage 5: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+  ---
+  duration_ms: 15.679416
+  ...
+# Subtest: roadmap stage 6: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+ok 207 - roadmap stage 6: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+  ---
+  duration_ms: 24.859125
+  ...
+# Subtest: roadmap stage 7: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+ok 208 - roadmap stage 7: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+  ---
+  duration_ms: 13.563958
+  ...
+# Subtest: roadmap stage 8: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+ok 209 - roadmap stage 8: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+  ---
+  duration_ms: 12.620666
+  ...
+# Subtest: roadmap stage 9: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+ok 210 - roadmap stage 9: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+  ---
+  duration_ms: 9.773625
+  ...
+# Subtest: roadmap stage 10: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+ok 211 - roadmap stage 10: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+  ---
+  duration_ms: 9.709
+  ...
+# Subtest: roadmap stage 11: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+ok 212 - roadmap stage 11: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+  ---
+  duration_ms: 8.863292
+  ...
+# Subtest: roadmap stage 12: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+ok 213 - roadmap stage 12: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+  ---
+  duration_ms: 8.928709
+  ...
+# Subtest: roadmap stage 13: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+ok 214 - roadmap stage 13: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+  ---
+  duration_ms: 10.009209
+  ...
+# Subtest: roadmap stage 14: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+ok 215 - roadmap stage 14: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+  ---
+  duration_ms: 10.069166
+  ...
+# Subtest: roadmap stage 15: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+ok 216 - roadmap stage 15: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+  ---
+  duration_ms: 9.754
+  ...
+# Subtest: roadmap stage 16: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+ok 217 - roadmap stage 16: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+  ---
+  duration_ms: 11.601583
+  ...
+# Subtest: roadmap stage 17: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+ok 218 - roadmap stage 17: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+  ---
+  duration_ms: 8.548625
+  ...
+# Subtest: roadmap stage 18: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+ok 219 - roadmap stage 18: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+  ---
+  duration_ms: 9.617833
+  ...
+# Subtest: roadmap stage 19: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+ok 220 - roadmap stage 19: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+  ---
+  duration_ms: 16.069792
+  ...
+# Subtest: roadmap stage 20: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+ok 221 - roadmap stage 20: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+  ---
+  duration_ms: 9.247625
+  ...
+# Subtest: roadmap stage 21: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+ok 222 - roadmap stage 21: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+  ---
+  duration_ms: 8.181667
+  ...
+# Subtest: roadmap stage 22: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+ok 223 - roadmap stage 22: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+  ---
+  duration_ms: 8.696084
+  ...
+# Subtest: roadmap stage 23: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+ok 224 - roadmap stage 23: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+  ---
+  duration_ms: 8.611833
+  ...
+# Subtest: roadmap stage 24: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+ok 225 - roadmap stage 24: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig
+  ---
+  duration_ms: 9.193083
+  ...
+# Subtest: roadmap is steady across boil frames, redraws all terrain, and changes its drawing signature with progress
+ok 226 - roadmap is steady across boil frames, redraws all terrain, and changes its drawing signature with progress
+  ---
+  duration_ms: 132.17925
+  ...
+# Subtest: first-chapter settlement retains twelve paid stamps; infinity activates only on entry, gifts stay at 3/5/7/9/11
+ok 227 - first-chapter settlement retains twelve paid stamps; infinity activates only on entry, gifts stay at 3/5/7/9/11
+  ---
+  duration_ms: 13.67925
+  ...
+# Subtest: roadmap scales all twelve labels consistently at 2x and restores caller state even when drawing throws
+ok 228 - roadmap scales all twelve labels consistently at 2x and restores caller state even when drawing throws
+  ---
+  duration_ms: 13.743333
+  ...
+# Subtest: roadmap markup places local Canvas above a compact semantic index with no external resources
+ok 229 - roadmap markup places local Canvas above a compact semantic index with no external resources
+  ---
+  duration_ms: 0.991666
+  ...
+# Subtest: opening redraws current progress, resets map scroll, keeps twelve single-line entries and restores focus
+ok 230 - opening redraws current progress, resets map scroll, keeps twelve single-line entries and restores focus
+  ---
+  duration_ms: 24.074041
+  ...
+# Subtest: V10 bathhouse: exact nine props survive round-trip saves and render distinct finite shapes
+ok 231 - V10 bathhouse: exact nine props survive round-trip saves and render distinct finite shapes
+  ---
+  duration_ms: 67.049666
+  ...
+# Subtest: V10 mahjong: exact nine props survive round-trip saves and render distinct finite shapes
+ok 232 - V10 mahjong: exact nine props survive round-trip saves and render distinct finite shapes
+  ---
+  duration_ms: 50.098083
+  ...
+# Subtest: V10 gym: exact nine props survive round-trip saves and render distinct finite shapes
+ok 233 - V10 gym: exact nine props survive round-trip saves and render distinct finite shapes
+  ---
+  duration_ms: 24.079458
+  ...
+# Subtest: V10 hotpot: exact nine props survive round-trip saves and render distinct finite shapes
+ok 234 - V10 hotpot: exact nine props survive round-trip saves and render distinct finite shapes
+  ---
+  duration_ms: 23.720208
+  ...
+# Subtest: V10 twelve bills finish at 2.6M, then enter the second chapter and loop scenery
+ok 235 - V10 twelve bills finish at 2.6M, then enter the second chapter and loop scenery
+  ---
+  duration_ms: 0.590459
+  ...
+# Subtest: V10 cyber: six distinct steady furniture, exact unlock, full-set bonus and persistent loadout
+ok 236 - V10 cyber: six distinct steady furniture, exact unlock, full-set bonus and persistent loadout
+  ---
+  duration_ms: 3.121167
+  ...
+# Subtest: V10 bath: six distinct steady furniture, exact unlock, full-set bonus and persistent loadout
+ok 237 - V10 bath: six distinct steady furniture, exact unlock, full-set bonus and persistent loadout
+  ---
+  duration_ms: 7.650708
+  ...
+# Subtest: V10 abstract: six distinct steady furniture, exact unlock, full-set bonus and persistent loadout
+ok 238 - V10 abstract: six distinct steady furniture, exact unlock, full-set bonus and persistent loadout
+  ---
+  duration_ms: 4.127375
+  ...
+# Subtest: V10 empty nest shows a free Lv.1 starter and hamster without altering ownership, save or minute income
+ok 239 - V10 empty nest shows a free Lv.1 starter and hamster without altering ownership, save or minute income
+  ---
+  duration_ms: 13.796083
+  ...
+# Subtest: V10 starter pig joins feeding, bubble baths, play and sleep through the ordinary resident path
+ok 240 - V10 starter pig joins feeding, bubble baths, play and sleep through the ordinary resident path
+  ---
+  duration_ms: 23.531125
+  ...
+# Subtest: V10 hamster draws squishy mochi body after rear ears, cream mask, sparkling eyes, rosy cheeks and sunflower seed
+ok 241 - V10 hamster draws squishy mochi body after rear ears, cream mask, sparkling eyes, rosy cheeks and sunflower seed
+  ---
+  duration_ms: 0.642125
+  ...
+# Subtest: V10 settlement markup has a small route capsule, one-line album and a primary plus two-column secondary actions
+ok 242 - V10 settlement markup has a small route capsule, one-line album and a primary plus two-column secondary actions
+  ---
+  duration_ms: 0.5365
+  ...
+# Subtest: V10 45ms enlarged hammer keeps exact contact, independent of the 28ms scene pause
+ok 243 - V10 45ms enlarged hammer keeps exact contact, independent of the 28ms scene pause
+  ---
+  duration_ms: 45.714292
+  ...
+# Subtest: V10 hit star has six points plus three speed lines; rustle and empty ground stay separate
+ok 244 - V10 hit star has six points plus three speed lines; rustle and empty ground stay separate
+  ---
+  duration_ms: 0.797792
+  ...
+# Subtest: V10 Piggy Trot: exact tempo, C-major motif, bass walk, local synthesis and gentle instrument envelopes
+ok 245 - V10 Piggy Trot: exact tempo, C-major motif, bass walk, local synthesis and gentle instrument envelopes
+  ---
+  duration_ms: 0.334041
+  ...
+# Subtest: V10 actual audio graph filters every BGM oscillator, has no noise/harsh waves and whispers one snort every two bars
+ok 246 - V10 actual audio graph filters every BGM oscillator, has no noise/harsh waves and whispers one snort every two bars
+  ---
+  duration_ms: 2.534458
+  ...
+# Subtest: V10 all six owned bonds multiply rent and add exact smash percentages across a mixed-theme room
+ok 247 - V10 all six owned bonds multiply rent and add exact smash percentages across a mixed-theme room
+  ---
+  duration_ms: 0.875084
+  ...
+# Subtest: V10.1 static entry copy uses the brief labels and preserves accessible Canvas and controls
+ok 248 - V10.1 static entry copy uses the brief labels and preserves accessible Canvas and controls
+  ---
+  duration_ms: 1.339792
+  ...
+# Subtest: V10.1 savings displays the real minute rate, switches exactly at two hours and resets to the short defaults
+ok 249 - V10.1 savings displays the real minute rate, switches exactly at two hours and resets to the short defaults
+  ---
+  duration_ms: 59.65575
+  ...
+# Subtest: V10.1 all eight nest tiers fit two short lines while accessible labels keep full names and exact income
+ok 250 - V10.1 all eight nest tiers fit two short lines while accessible labels keep full names and exact income
+  ---
+  duration_ms: 32.692875
+  ...
+# Subtest: V10.1 theme labels show real configured bonuses, current unlock gates and total owned-set bonuses
+ok 251 - V10.1 theme labels show real configured bonuses, current unlock gates and total owned-set bonuses
+  ---
+  duration_ms: 19.163125
+  ...
+# Subtest: V10.1 furniture retains all four short states and exact price/rent; equipped items remain removable
+ok 252 - V10.1 furniture retains all four short states and exact price/rent; equipped items remain removable
+  ---
+  duration_ms: 14.189042
+  ...
+# Subtest: V12 preserves twelve original targets and adds twelve named bills at 1.45–1.50 growth; infinity starts at 25
+ok 253 - V12 preserves twelve original targets and adds twelve named bills at 1.45–1.50 growth; infinity starts at 25
+  ---
+  duration_ms: 3.524667
+  ...
+# Subtest: V12 six rank titles cover every boundary and remain at the final rank in endless play
+ok 254 - V12 six rank titles cover every boundary and remain at the final rank in endless play
+  ---
+  duration_ms: 0.341583
+  ...
+# Subtest: V12 roadmap auto-selects two pages of exactly twelve S-route nodes; 24/24 never resets in endless play
+ok 255 - V12 roadmap auto-selects two pages of exactly twelve S-route nodes; 24/24 never resets in endless play
+  ---
+  duration_ms: 141.50825
+  ...
+# Subtest: V12 H5: rank promotions survive settlement/reload and never repeat on retries
+ok 256 - V12 H5: rank promotions survive settlement/reload and never repeat on retries
+  ---
+  duration_ms: 3.095375
+  ...
+# Subtest: V12 H5: exact species stats, hard unlock gates (including forced spawn and forged saves), one boss
+ok 257 - V12 H5: exact species stats, hard unlock gates (including forced spawn and forged saves), one boss
+  ---
+  duration_ms: 1.488333
+  ...
+# Subtest: V12 H5: first four stages retain original species, every special is sampled only after unlocking
+ok 258 - V12 H5: first four stages retain original species, every special is sampled only after unlocking
+  ---
+  duration_ms: 18.983875
+  ...
+# Subtest: V12 H5: debut pig and one-time introduction at stages 5/8/11/15; save/retry cannot replay it
+ok 259 - V12 H5: debut pig and one-time introduction at stages 5/8/11/15; save/retry cannot replay it
+  ---
+  duration_ms: 1.202334
+  ...
+# Subtest: V12 H5: freezer refunds precisely 2.5 seconds once, including a blast
+ok 260 - V12 H5: freezer refunds precisely 2.5 seconds once, including a blast
+  ---
+  duration_ms: 0.92025
+  ...
+# Subtest: V12 H5: magnet reveals every distant hidden pig and credits the exact scaled extra burst
+ok 261 - V12 H5: magnet reveals every distant hidden pig and credits the exact scaled extra burst
+  ---
+  duration_ms: 0.311292
+  ...
+# Subtest: V12 H5: ghost cycles 1.6s visible / 0.8s phased, misses do no damage, fury bypasses
+ok 262 - V12 H5: ghost cycles 1.6s visible / 0.8s phased, misses do no damage, fury bypasses
+  ---
+  duration_ms: 0.547709
+  ...
+# Subtest: V12 H5: visible ghost destruction pays triple base coins plus normal album bonus
+ok 263 - V12 H5: visible ghost destruction pays triple base coins plus normal album bonus
+  ---
+  duration_ms: 0.150041
+  ...
+# Subtest: V12 H5: boss pays piñata coins on every direct hit and a single large final reward
+ok 264 - V12 H5: boss pays piñata coins on every direct hit and a single large final reward
+  ---
+  duration_ms: 0.398333
+  ...
+# Subtest: V12 H5: nickname trims/truncates by Unicode characters, rejects invalid slots/empty names, survives save
+ok 265 - V12 H5: nickname trims/truncates by Unicode characters, rejects invalid slots/empty names, survives save
+  ---
+  duration_ms: 0.552458
+  ...
+# Subtest: V12 H5: merge prioritizes target nickname, falls back to source, clears source identity before reuse
+ok 266 - V12 H5: merge prioritizes target nickname, falls back to source, clears source identity before reuse
+  ---
+  duration_ms: 0.265125
+  ...
+# Subtest: V12 H5: adoption and merging use strict 10% threshold; either shiny parent guarantees inheritance
+ok 267 - V12 H5: adoption and merging use strict 10% threshold; either shiny parent guarantees inheritance
+  ---
+  duration_ms: 0.458792
+  ...
+# Subtest: V12 H5: shiny rent is exactly 1.5x per pig; merge accrues prior rate and offline reload preserves it
+ok 268 - V12 H5: shiny rent is exactly 1.5x per pig; merge accrues prior rate and offline reload preserves it
+  ---
+  duration_ms: 0.320834
+  ...
+# Subtest: V12 H5: legacy saves migrate fixed-length name/shiny arrays without losing progress or inventing shinies
+ok 269 - V12 H5: legacy saves migrate fixed-length name/shiny arrays without losing progress or inventing shinies
+  ---
+  duration_ms: 1.034
+  ...
+# Subtest: V12 WeChat: rank promotions survive settlement/reload and never repeat on retries
+ok 270 - V12 WeChat: rank promotions survive settlement/reload and never repeat on retries
+  ---
+  duration_ms: 3.737542
+  ...
+# Subtest: V12 WeChat: exact species stats, hard unlock gates (including forced spawn and forged saves), one boss
+ok 271 - V12 WeChat: exact species stats, hard unlock gates (including forced spawn and forged saves), one boss
+  ---
+  duration_ms: 1.342
+  ...
+# Subtest: V12 WeChat: first four stages retain original species, every special is sampled only after unlocking
+ok 272 - V12 WeChat: first four stages retain original species, every special is sampled only after unlocking
+  ---
+  duration_ms: 15.525583
+  ...
+# Subtest: V12 WeChat: debut pig and one-time introduction at stages 5/8/11/15; save/retry cannot replay it
+ok 273 - V12 WeChat: debut pig and one-time introduction at stages 5/8/11/15; save/retry cannot replay it
+  ---
+  duration_ms: 1.938833
+  ...
+# Subtest: V12 WeChat: freezer refunds precisely 2.5 seconds once, including a blast
+ok 274 - V12 WeChat: freezer refunds precisely 2.5 seconds once, including a blast
+  ---
+  duration_ms: 0.474042
+  ...
+# Subtest: V12 WeChat: magnet reveals every distant hidden pig and credits the exact scaled extra burst
+ok 275 - V12 WeChat: magnet reveals every distant hidden pig and credits the exact scaled extra burst
+  ---
+  duration_ms: 0.122
+  ...
+# Subtest: V12 WeChat: ghost cycles 1.6s visible / 0.8s phased, misses do no damage, fury bypasses
+ok 276 - V12 WeChat: ghost cycles 1.6s visible / 0.8s phased, misses do no damage, fury bypasses
+  ---
+  duration_ms: 0.376459
+  ...
+# Subtest: V12 WeChat: visible ghost destruction pays triple base coins plus normal album bonus
+ok 277 - V12 WeChat: visible ghost destruction pays triple base coins plus normal album bonus
+  ---
+  duration_ms: 0.095209
+  ...
+# Subtest: V12 WeChat: boss pays piñata coins on every direct hit and a single large final reward
+ok 278 - V12 WeChat: boss pays piñata coins on every direct hit and a single large final reward
+  ---
+  duration_ms: 0.476333
+  ...
+# Subtest: V12 WeChat: nickname trims/truncates by Unicode characters, rejects invalid slots/empty names, survives save
+ok 279 - V12 WeChat: nickname trims/truncates by Unicode characters, rejects invalid slots/empty names, survives save
+  ---
+  duration_ms: 0.5195
+  ...
+# Subtest: V12 WeChat: merge prioritizes target nickname, falls back to source, clears source identity before reuse
+ok 280 - V12 WeChat: merge prioritizes target nickname, falls back to source, clears source identity before reuse
+  ---
+  duration_ms: 0.3725
+  ...
+# Subtest: V12 WeChat: adoption and merging use strict 10% threshold; either shiny parent guarantees inheritance
+ok 281 - V12 WeChat: adoption and merging use strict 10% threshold; either shiny parent guarantees inheritance
+  ---
+  duration_ms: 0.680667
+  ...
+# Subtest: V12 WeChat: shiny rent is exactly 1.5x per pig; merge accrues prior rate and offline reload preserves it
+ok 282 - V12 WeChat: shiny rent is exactly 1.5x per pig; merge accrues prior rate and offline reload preserves it
+  ---
+  duration_ms: 0.200125
+  ...
+# Subtest: V12 WeChat: legacy saves migrate fixed-length name/shiny arrays without losing progress or inventing shinies
+ok 283 - V12 WeChat: legacy saves migrate fixed-length name/shiny arrays without losing progress or inventing shinies
+  ---
+  duration_ms: 0.906333
+  ...
+# Subtest: V12 complete 24-stage run, seed 1: earned upgrades and five taps/sec, no ad rewards or forced kills
+ok 284 - V12 complete 24-stage run, seed 1: earned upgrades and five taps/sec, no ad rewards or forced kills
+  ---
+  duration_ms: 6.882167
+  ...
+# Subtest: V12 complete 24-stage run, seed 2: earned upgrades and five taps/sec, no ad rewards or forced kills
+ok 285 - V12 complete 24-stage run, seed 2: earned upgrades and five taps/sec, no ad rewards or forced kills
+  ---
+  duration_ms: 6.7755
+  ...
+# Subtest: V12 complete 24-stage run, seed 3: earned upgrades and five taps/sec, no ad rewards or forced kills
+ok 286 - V12 complete 24-stage run, seed 3: earned upgrades and five taps/sec, no ad rewards or forced kills
+  ---
+  duration_ms: 6.854334
+  ...
+# Subtest: V12 H5 pencil opens an independent form, validation/random/save/cancel work; nickname follows actual slot in room and bubble
+ok 287 - V12 H5 pencil opens an independent form, validation/random/save/cancel work; nickname follows actual slot in room and bubble
+  ---
+  duration_ms: 30.988709
+  ...
+# Subtest: V12 H5 shiny adoption/merge shows celebration, rate and golden halo on both nest and resident
+ok 288 - V12 H5 shiny adoption/merge shows celebration, rate and golden halo on both nest and resident
+  ---
+  duration_ms: 14.22525
+  ...
+# Subtest: V12 native roadmap auto-locates current chapter, switches both ways, and displays rank and 10-species album
+ok 289 - V12 native roadmap auto-locates current chapter, switches both ways, and displays rank and 10-species album
+  ---
+  duration_ms: 78.528959
+  ...
+# Subtest: V12 native 320×568: pencil/presets/editable modal cancel and custom save; no DOM or out-of-safe-area controls
+ok 290 - V12 native 320×568: pencil/presets/editable modal cancel and custom save; no DOM or out-of-safe-area controls
+  ---
+  duration_ms: 97.954917
+  ...
+# Subtest: V12 native 375×812: pencil/presets/editable modal cancel and custom save; no DOM or out-of-safe-area controls
+ok 291 - V12 native 375×812: pencil/presets/editable modal cancel and custom save; no DOM or out-of-safe-area controls
+  ---
+  duration_ms: 109.446791
+  ...
+# Subtest: V12 native 430×932: pencil/presets/editable modal cancel and custom save; no DOM or out-of-safe-area controls
+ok 292 - V12 native 430×932: pencil/presets/editable modal cancel and custom save; no DOM or out-of-safe-area controls
+  ---
+  duration_ms: 92.114042
+  ...
+# Subtest: V12 all special silhouettes have finite drawing/picking geometry and 1.45x boss body, phase translucency restores Canvas state
+ok 293 - V12 all special silhouettes have finite drawing/picking geometry and 1.45x boss body, phase translucency restores Canvas state
+  ---
+  duration_ms: 7.998625
+  ...
+# Subtest: V12 native effect handlers render all special feedback and synchronize first-arrival notices
+ok 294 - V12 native effect handlers render all special feedback and synchronize first-arrival notices
+  ---
+  duration_ms: 3.177542
+  ...
+# Subtest: V12 both entry points bind model rank, introductions, special effects and ten-species album without external assets
+ok 295 - V12 both entry points bind model rank, introductions, special effects and ten-species album without external assets
+  ---
+  duration_ms: 0.54675
+  ...
+# Subtest: eight nest buttons support sequential tap merge and pointer drag merge, with max-level rejection feedback
+ok 296 - eight nest buttons support sequential tap merge and pointer drag merge, with max-level rejection feedback
+  ---
+  duration_ms: 61.469833
+  ...
+# Subtest: shop tab buys visible furniture immediately, updates wallet and marks the active item and updates equipment
+ok 297 - shop tab buys visible furniture immediately, updates wallet and marks the active item and updates equipment
+  ---
+  duration_ms: 31.131458
+  ...
+# Subtest: room renders six furniture and all five pig tiers with finite coordinates and balanced Canvas state at 7fps
+ok 298 - room renders six furniture and all five pig tiers with finite coordinates and balanced Canvas state at 7fps
+  ---
+  duration_ms: 28.723
+  ...
+# Subtest: drawer opens collapsed, toggles either label, switches tabs in place and collapses on room, close, Escape or reopen
+ok 299 - drawer opens collapsed, toggles either label, switches tabs in place and collapses on room, close, Escape or reopen
+  ---
+  duration_ms: 11.547
+  ...
+# Subtest: six shop sublabels show six items, prices, slots, 6/6 progress and allow owned cross-theme re-equips
+ok 300 - six shop sublabels show six items, prices, slots, 6/6 progress and allow owned cross-theme re-equips
+  ---
+  duration_ms: 9.555416
+  ...
+# Subtest: every theme and all 36 local furniture draw finite, distinct steady lines across boil frames
+ok 301 - every theme and all 36 local furniture draw finite, distinct steady lines across boil frames
+  ---
+  duration_ms: 77.913458
+  ...
+# Subtest: forest bond repairs every crack and mansion bond adds drawn stars while reduced motion freezes living residents
+ok 302 - forest bond repairs every crack and mansion bond adds drawn stars while reduced motion freezes living residents
+  ---
+  duration_ms: 33.365458
+  ...
+# Subtest: double claim waits for completed existing IAA adapter and rejects concurrent claim attempts
+ok 303 - double claim waits for completed existing IAA adapter and rejects concurrent claim attempts
+  ---
+  duration_ms: 9.889375
+  ...
+# Subtest: cancelled or failed rewarded ad leaves bank intact and regular collection still works
+ok 304 - cancelled or failed rewarded ad leaves bank intact and regular collection still works
+  ---
+  duration_ms: 8.060583
+  ...
+# Subtest: scratch uses destination-out, waits below 45%, reveals once at threshold and supports all-scratch shortcut
+ok 305 - scratch uses destination-out, waits below 45%, reveals once at threshold and supports all-scratch shortcut
+  ---
+  duration_ms: 3.044958
+  ...
+# Subtest: rain tap/swipe and accessible cash button share model payout; reset clears overlays
+ok 306 - rain tap/swipe and accessible cash button share model payout; reset clears overlays
+  ---
+  duration_ms: 0.514042
+  ...
+# Subtest: shop cards cycle purchase, uninstall and free re-equip while preserving bonds and restoring the bare shell
+ok 307 - shop cards cycle purchase, uninstall and free re-equip while preserving bonds and restoring the bare shell
+  ---
+  duration_ms: 9.684542
+  ...
+# Subtest: locked themes can be previewed, show the correct gate and become purchasable at bill three/five
+ok 308 - locked themes can be previewed, show the correct gate and become purchasable at bill three/five
+  ---
+  duration_ms: 7.843542
+  ...
+# Subtest: each resident cycles sleep / idle / play / walk with bounded dwell times and always rests after a walk
+ok 309 - each resident cycles sleep / idle / play / walk with bounded dwell times and always rests after a walk
+  ---
+  duration_ms: 2.270292
+  ...
+# Subtest: room residents are independent, capped at three pigs and one hamster, with sleep and play drawing effects
+ok 310 - room residents are independent, capped at three pigs and one hamster, with sleep and play drawing effects
+  ---
+  duration_ms: 14.470666
+  ...
+# Subtest: scaled canvas pokes pig/hamster while collapsed or open, emits a heart and speech, and blank clicks still close drawer
+ok 311 - scaled canvas pokes pig/hamster while collapsed or open, emits a heart and speech, and blank clicks still close drawer
+  ---
+  duration_ms: 15.167834
+  ...
+# Subtest: reduced motion freezes resident routines while poke feedback and keyboard interaction remain usable
+ok 312 - reduced motion freezes resident routines while poke feedback and keyboard interaction remain usable
+  ---
+  duration_ms: 14.269083
+  ...
+# Subtest: scratch awards coins once and persists its unrevealed prize
+ok 313 - scratch awards coins once and persists its unrevealed prize
+  ---
+  duration_ms: 2.976167
+  ...
+# Subtest: scratch awards fury once and persists its unrevealed prize
+ok 314 - scratch awards fury once and persists its unrevealed prize
+  ---
+  duration_ms: 0.647291
+  ...
+# Subtest: scratch awards stamina once and persists its unrevealed prize
+ok 315 - scratch awards stamina once and persists its unrevealed prize
+  ---
+  duration_ms: 0.298167
+  ...
+# Subtest: scratch awards baby once and persists its unrevealed prize
+ok 316 - scratch awards baby once and persists its unrevealed prize
+  ---
+  duration_ms: 0.684334
+  ...
+# Subtest: scratch stamina respects 5/5 cap and baby prize pays exact subsidy for a full nest
+ok 317 - scratch stamina respects 5/5 cap and baby prize pays exact subsidy for a full nest
+  ---
+  duration_ms: 0.333292
+  ...
+# Subtest: money rain creates 12–16 cash and 2–3 fake bombs, cash awards exact amount once
+ok 318 - money rain creates 12–16 cash and 2–3 fake bombs, cash awards exact amount once
+  ---
+  duration_ms: 0.390792
+  ...
+# Subtest: fake bomb only removes one rain second, never any wallet, bill earnings or stamina
+ok 319 - fake bomb only removes one rain second, never any wallet, bill earnings or stamina
+  ---
+  duration_ms: 0.326834
+  ...
+# Subtest: rain swipe detects fast segments and excludes unreleased, missed and collected items
+ok 320 - rain swipe detects fast segments and excludes unreleased, missed and collected items
+  ---
+  duration_ms: 0.12025
+  ...
+# Subtest: midpoint and rare break triggers stay unique, exclusive, bounded and reset per round
+ok 321 - midpoint and rare break triggers stay unique, exclusive, bounded and reset per round
+  ---
+  duration_ms: 0.666083
+  ...
+# Subtest: one occasional baby spawns alive and remains inside panorama and eight-pig cap
+ok 322 - one occasional baby spawns alive and remains inside panorama and eight-pig cap
+  ---
+  duration_ms: 0.4685
+  ...
+# Subtest: tapping baby captures alive into eight slots without break or smashing album changes
+ok 323 - tapping baby captures alive into eight slots without break or smashing album changes
+  ---
+  duration_ms: 0.271667
+  ...
+# Subtest: full nest converts capture to exact ¥60 subsidy and blast preserves babies alive
+ok 324 - full nest converts capture to exact ¥60 subsidy and blast preserves babies alive
+  ---
+  duration_ms: 0.293125
+  ...
+# Subtest: all eight merge tiers pay specified rates, same-level merges upgrade one slot and free one
+ok 325 - all eight merge tiers pay specified rates, same-level merges upgrade one slot and free one
+  ---
+  duration_ms: 0.52375
+  ...
+# Subtest: different-level, empty, same slot, invalid slot and capped Lv.8 merges are refused without mutation
+ok 326 - different-level, empty, same slot, invalid slot and capped Lv.8 merges are refused without mutation
+  ---
+  duration_ms: 2.765584
+  ...
+# Subtest: adoption cost slowly increases, insufficient funds/full nest never charge money
+ok 327 - adoption cost slowly increases, insufficient funds/full nest never charge money
+  ---
+  duration_ms: 0.317209
+  ...
+# Subtest: furniture purchases settle minute income before installing and never charge twice
+ok 328 - furniture purchases settle minute income before installing and never charge twice
+  ---
+  duration_ms: 1.720417
+  ...
+# Subtest: merge settles the prior minute rate and combined online/offline rent caps at two hours
+ok 329 - merge settles the prior minute rate and combined online/offline rent caps at two hours
+  ---
+  duration_ms: 0.522959
+  ...
+# Subtest: regular/double idle claims clear bank and cannot replay or advance current bill progress
+ok 330 - regular/double idle claims clear bank and cannot replay or advance current bill progress
+  ---
+  duration_ms: 0.430208
+  ...
+# Subtest: V5 migration preserves wallet, skills, album, stamina and challenge; V7 is durable and resettable
+ok 331 - V5 migration preserves wallet, skills, album, stamina and challenge; V7 is durable and resettable
+  ---
+  duration_ms: 0.962458
+  ...
+# Subtest: V6 migration preserves wallet, skills, album, stamina and challenge; V7 is durable and resettable
+ok 332 - V6 migration preserves wallet, skills, album, stamina and challenge; V7 is durable and resettable
+  ---
+  duration_ms: 0.712041
+  ...
+# Subtest: malformed V7 home state is sanitized and future timestamps cannot mint phantom offline earnings
+ok 333 - malformed V7 home state is sanitized and future timestamps cannot mint phantom offline earnings
+  ---
+  duration_ms: 0.249542
+  ...
+# Subtest: V7.6 catalog has exactly six themes, six unique slots per theme and the specified economy
+ok 334 - V7.6 catalog has exactly six themes, six unique slots per theme and the specified economy
+  ---
+  duration_ms: 0.284375
+  ...
+# Subtest: mixed-theme loadouts pay only equipped minute rates, with free switching and durable ownership
+ok 335 - mixed-theme loadouts pay only equipped minute rates, with free switching and durable ownership
+  ---
+  duration_ms: 0.492
+  ...
+# Subtest: 奶油森林 bond unlocks at 6/6 ownership and updates both idle rent and real pig payouts
+ok 336 - 奶油森林 bond unlocks at 6/6 ownership and updates both idle rent and real pig payouts
+  ---
+  duration_ms: 0.244084
+  ...
+# Subtest: 吸猫电竞 bond unlocks at 6/6 ownership and updates both idle rent and real pig payouts
+ok 337 - 吸猫电竞 bond unlocks at 6/6 ownership and updates both idle rent and real pig payouts
+  ---
+  duration_ms: 0.194416
+  ...
+# Subtest: 暴富豪宅 bond unlocks at 6/6 ownership and updates both idle rent and real pig payouts
+ok 338 - 暴富豪宅 bond unlocks at 6/6 ownership and updates both idle rent and real pig payouts
+  ---
+  duration_ms: 0.192208
+  ...
+# Subtest: 发疯工位 bond unlocks at 6/6 ownership and updates both idle rent and real pig payouts
+ok 339 - 发疯工位 bond unlocks at 6/6 ownership and updates both idle rent and real pig payouts
+  ---
+  duration_ms: 1.371916
+  ...
+# Subtest: 东北搓澡 bond unlocks at 6/6 ownership and updates both idle rent and real pig payouts
+ok 340 - 东北搓澡 bond unlocks at 6/6 ownership and updates both idle rent and real pig payouts
+  ---
+  duration_ms: 0.200667
+  ...
+# Subtest: 抽象宇宙 bond unlocks at 6/6 ownership and updates both idle rent and real pig payouts
+ok 341 - 抽象宇宙 bond unlocks at 6/6 ownership and updates both idle rent and real pig payouts
+  ---
+  duration_ms: 0.150625
+  ...
+# Subtest: multiple owned bonds multiply rent and add smash bonuses even with a cross-theme loadout
+ok 342 - multiple owned bonds multiply rent and add smash bonuses even with a cross-theme loadout
+  ---
+  duration_ms: 0.620125
+  ...
+# Subtest: all six V7 IDs migrate without losing ownership, money or pigs and applying new minute rates
+ok 343 - all six V7 IDs migrate without losing ownership, money or pigs and applying new minute rates
+  ---
+  duration_ms: 0.760833
+  ...
+# Subtest: V7 migration respects the old two-hour cap and migrates each old item independently
+ok 344 - V7 migration respects the old two-hour cap and migrates each old item independently
+  ---
+  duration_ms: 0.805917
+  ...
+# Subtest: V7.5 sanitizes inventory and invalid loadouts while preserving already-earned savings at zero rate
+ok 345 - V7.5 sanitizes inventory and invalid loadouts while preserving already-earned savings at zero rate
+  ---
+  duration_ms: 0.280291
+  ...
+# Subtest: formal game entry remains local Canvas with no CDN, Three.js, image stickers or remote font requests
+ok 346 - formal game entry remains local Canvas with no CDN, Three.js, image stickers or remote font requests
+  ---
+  duration_ms: 3.661041
+  ...
+# Subtest: clicking every equipped slot uninstalls it, preserves collection bonds and settles old minute income
+ok 347 - clicking every equipped slot uninstalls it, preserves collection bonds and settles old minute income
+  ---
+  duration_ms: 0.534292
+  ...
+# Subtest: all five pigs produce exactly one minute rate in 60 seconds, with fractional seconds and partitioned accrual
+ok 348 - all five pigs produce exactly one minute rate in 60 seconds, with fractional seconds and partitioned accrual
+  ---
+  duration_ms: 21.1175
+  ...
+# Subtest: cat rejects all six purchases until bill 3, including failed retries
+ok 349 - cat rejects all six purchases until bill 3, including failed retries
+  ---
+  duration_ms: 0.244459
+  ...
+# Subtest: mansion rejects all six purchases until bill 5, including failed retries
+ok 350 - mansion rejects all six purchases until bill 5, including failed retries
+  ---
+  duration_ms: 0.231917
+  ...
+# Subtest: cyber rejects all six purchases until bill 7, including failed retries
+ok 351 - cyber rejects all six purchases until bill 7, including failed retries
+  ---
+  duration_ms: 0.169667
+  ...
+# Subtest: bath rejects all six purchases until bill 9, including failed retries
+ok 352 - bath rejects all six purchases until bill 9, including failed retries
+  ---
+  duration_ms: 0.119125
+  ...
+# Subtest: abstract rejects all six purchases until bill 11, including failed retries
+ok 353 - abstract rejects all six purchases until bill 11, including failed retries
+  ---
+  duration_ms: 0.297417
+  ...
+# Subtest: V7.5 stored balances survive intact and only new minute rates accrue online and offline
+ok 354 - V7.5 stored balances survive intact and only new minute rates accrue online and offline
+  ---
+  duration_ms: 0.37625
+  ...
+# Subtest: twelve exact chapter bills and distinct nine-prop worlds advance through the paid-round path and loop after chapter twelve
+ok 355 - twelve exact chapter bills and distinct nine-prop worlds advance through the paid-round path and loop after chapter twelve
+  ---
+  duration_ms: 6.099583
+  ...
+# Subtest: infinite bills extend the final V12 bill and strictly increase from stage twenty-five
+ok 356 - infinite bills extend the final V12 bill and strictly increase from stage twenty-five
+  ---
+  duration_ms: 0.133459
+  ...
+# Subtest: roadmap distinguishes paid, current and locked chapters and counts a paid result before moving on
+ok 357 - roadmap distinguishes paid, current and locked chapters and counts a paid result before moving on
+  ---
+  duration_ms: 0.411959
+  ...
+# Subtest: reaching chapter 3 unlocks 吸猫电竞 in roadmap and furniture, permanently
+ok 358 - reaching chapter 3 unlocks 吸猫电竞 in roadmap and furniture, permanently
+  ---
+  duration_ms: 2.1025
+  ...
+# Subtest: reaching chapter 5 unlocks 暴富豪宅 in roadmap and furniture, permanently
+ok 359 - reaching chapter 5 unlocks 暴富豪宅 in roadmap and furniture, permanently
+  ---
+  duration_ms: 0.730208
+  ...
+# Subtest: reaching chapter 7 unlocks 发疯工位 in roadmap and furniture, permanently
+ok 360 - reaching chapter 7 unlocks 发疯工位 in roadmap and furniture, permanently
+  ---
+  duration_ms: 0.433875
+  ...
+# Subtest: reaching chapter 9 unlocks 东北搓澡 in roadmap and furniture, permanently
+ok 361 - reaching chapter 9 unlocks 东北搓澡 in roadmap and furniture, permanently
+  ---
+  duration_ms: 0.369125
+  ...
+# Subtest: reaching chapter 11 unlocks 抽象宇宙 in roadmap and furniture, permanently
+ok 362 - reaching chapter 11 unlocks 抽象宇宙 in roadmap and furniture, permanently
+  ---
+  duration_ms: 1.352292
+  ...
+# Subtest: chapter twelve celebrates the moon and the twenty-fifth node shows the current infinite bill without resetting main progress
+ok 363 - chapter twelve celebrates the moon and the twenty-fifth node shows the current infinite bill without resetting main progress
+  ---
+  duration_ms: 1.188042
+  ...
+# Subtest: next-goal previews guide both wins and retries through cats, mansion, moon and infinite play
+ok 364 - next-goal previews guide both wins and retries through cats, mansion, moon and infinite play
+  ---
+  duration_ms: 0.411708
+  ...
+# Subtest: all six skills reach their exact deeper caps, charge exponential prices and reject max-level or unaffordable purchases
+ok 365 - all six skills reach their exact deeper caps, charge exponential prices and reject max-level or unaffordable purchases
+  ---
+  duration_ms: 0.647166
+  ...
+# Subtest: weapon evolves in five exact visual tiers with smooth damage at every level and bonus time applies to every new round
+ok 366 - weapon evolves in five exact visual tiers with smooth damage at every level and bonus time applies to every new round
+  ---
+  duration_ms: 0.616083
+  ...
+# Subtest: eight nest slots make Lv.8 reachable from 128 adopted Lv.1 pigs without seeding higher tiers
+ok 367 - eight nest slots make Lv.8 reachable from 128 adopted Lv.1 pigs without seeding higher tiers
+  ---
+  duration_ms: 3.197834
+  ...
+# Subtest: V5 migration preserves all durable progress, equipped items and maximum stage
+ok 368 - V5 migration preserves all durable progress, equipped items and maximum stage
+  ---
+  duration_ms: 0.935791
+  ...
+# Subtest: V6 migration preserves all durable progress, equipped items and maximum stage
+ok 369 - V6 migration preserves all durable progress, equipped items and maximum stage
+  ---
+  duration_ms: 0.333291
+  ...
+# Subtest: V7 migration preserves all durable progress, equipped items and maximum stage
+ok 370 - V7 migration preserves all durable progress, equipped items and maximum stage
+  ---
+  duration_ms: 0.317417
+  ...
+# Subtest: V7.5 migration preserves all durable progress, equipped items and maximum stage
+ok 371 - V7.5 migration preserves all durable progress, equipped items and maximum stage
+  ---
+  duration_ms: 0.275791
+  ...
+# Subtest: V7.6 migration preserves all durable progress, equipped items and maximum stage
+ok 372 - V7.6 migration preserves all durable progress, equipped items and maximum stage
+  ---
+  duration_ms: 1.692208
+  ...
+# Subtest: V8 migration preserves all durable progress, equipped items and maximum stage
+ok 373 - V8 migration preserves all durable progress, equipped items and maximum stage
+  ---
+  duration_ms: 0.371417
+  ...
+# Subtest: migration reconstructs chapter five through eight covers from pre-V8 themes while retaining cover ids and hidden pigs
+ok 374 - migration reconstructs chapter five through eight covers from pre-V8 themes while retaining cover ids and hidden pigs
+  ---
+  duration_ms: 0.393875
+  ...
+# Subtest: jungle: all nine dedicated covers and parallax layers draw finite geometry with balanced Canvas state
+ok 375 - jungle: all nine dedicated covers and parallax layers draw finite geometry with balanced Canvas state
+  ---
+  duration_ms: 44.92575
+  ...
+# Subtest: office: all nine dedicated covers and parallax layers draw finite geometry with balanced Canvas state
+ok 376 - office: all nine dedicated covers and parallax layers draw finite geometry with balanced Canvas state
+  ---
+  duration_ms: 20.271417
+  ...
+# Subtest: beach: all nine dedicated covers and parallax layers draw finite geometry with balanced Canvas state
+ok 377 - beach: all nine dedicated covers and parallax layers draw finite geometry with balanced Canvas state
+  ---
+  duration_ms: 14.806125
+  ...
+# Subtest: store: all nine dedicated covers and parallax layers draw finite geometry with balanced Canvas state
+ok 378 - store: all nine dedicated covers and parallax layers draw finite geometry with balanced Canvas state
+  ---
+  duration_ms: 15.349291
+  ...
+# Subtest: nightmarket: all nine dedicated covers and parallax layers draw finite geometry with balanced Canvas state
+ok 379 - nightmarket: all nine dedicated covers and parallax layers draw finite geometry with balanced Canvas state
+  ---
+  duration_ms: 17.101833
+  ...
+# Subtest: subway: all nine dedicated covers and parallax layers draw finite geometry with balanced Canvas state
+ok 380 - subway: all nine dedicated covers and parallax layers draw finite geometry with balanced Canvas state
+  ---
+  duration_ms: 11.462417
+  ...
+# Subtest: carnival: all nine dedicated covers and parallax layers draw finite geometry with balanced Canvas state
+ok 381 - carnival: all nine dedicated covers and parallax layers draw finite geometry with balanced Canvas state
+  ---
+  duration_ms: 19.128042
+  ...
+# Subtest: bathhouse: all nine dedicated covers and parallax layers draw finite geometry with balanced Canvas state
+ok 382 - bathhouse: all nine dedicated covers and parallax layers draw finite geometry with balanced Canvas state
+  ---
+  duration_ms: 8.787458
+  ...
+# Subtest: mahjong: all nine dedicated covers and parallax layers draw finite geometry with balanced Canvas state
+ok 383 - mahjong: all nine dedicated covers and parallax layers draw finite geometry with balanced Canvas state
+  ---
+  duration_ms: 16.492792
+  ...
+# Subtest: gym: all nine dedicated covers and parallax layers draw finite geometry with balanced Canvas state
+ok 384 - gym: all nine dedicated covers and parallax layers draw finite geometry with balanced Canvas state
+  ---
+  duration_ms: 9.894625
+  ...
+# Subtest: hotpot: all nine dedicated covers and parallax layers draw finite geometry with balanced Canvas state
+ok 385 - hotpot: all nine dedicated covers and parallax layers draw finite geometry with balanced Canvas state
+  ---
+  duration_ms: 14.484042
+  ...
+# Subtest: moon: all nine dedicated covers and parallax layers draw finite geometry with balanced Canvas state
+ok 386 - moon: all nine dedicated covers and parallax layers draw finite geometry with balanced Canvas state
+  ---
+  duration_ms: 14.134458
+  ...
+# Subtest: Lv.6–8 accessories and five weapon tiers have unique finite drawing signatures with no Canvas stack leaks
+ok 387 - Lv.6–8 accessories and five weapon tiers have unique finite drawing signatures with no Canvas stack leaks
+  ---
+  duration_ms: 10.226417
+  ...
+# Subtest: all eight scene layers produce different Canvas signatures and reduced motion freezes the carnival wheel
+ok 388 - all eight scene layers produce different Canvas signatures and reduced motion freezes the carnival wheel
+  ---
+  duration_ms: 19.569084
+  ...
+# Subtest: production entry uses local resources, no external CDN, sticker images or Three.js, and keeps steady room architecture
+ok 389 - production entry uses local resources, no external CDN, sticker images or Three.js, and keeps steady room architecture
+  ---
+  duration_ms: 2.309375
+  ...
+# Subtest: hit: left, centre and right finger coordinates land exactly at the flat striking face
+ok 390 - hit: left, centre and right finger coordinates land exactly at the flat striking face
+  ---
+  duration_ms: 2.574792
+  ...
+# Subtest: break: left, centre and right finger coordinates land exactly at the flat striking face
+ok 391 - break: left, centre and right finger coordinates land exactly at the flat striking face
+  ---
+  duration_ms: 2.383916
+  ...
+# Subtest: cover: left, centre and right finger coordinates land exactly at the flat striking face
+ok 392 - cover: left, centre and right finger coordinates land exactly at the flat striking face
+  ---
+  duration_ms: 0.718292
+  ...
+# Subtest: miss: left, centre and right finger coordinates land exactly at the flat striking face
+ok 393 - miss: left, centre and right finger coordinates land exactly at the flat striking face
+  ---
+  duration_ms: 1.762875
+  ...
+# Subtest: toy swing has 32° preparation, a fast exact impact, 28ms contact hold and mode-specific elastic recoil
+ok 394 - toy swing has 32° preparation, a fast exact impact, 28ms contact hold and mode-specific elastic recoil
+  ---
+  duration_ms: 0.17475
+  ...
+# Subtest: all weapon tiers, fury paws, hands and modes draw finite geometry without an idle weapon or Canvas stack leaks
+ok 395 - all weapon tiers, fury paws, hands and modes draw finite geometry without an idle weapon or Canvas stack leaks
+  ---
+  duration_ms: 213.726875
+  ...
+# Subtest: swing direction depends on visible viewport, and the complete arc mirrors around the finger target
+ok 396 - swing direction depends on visible viewport, and the complete arc mirrors around the finger target
+  ---
+  duration_ms: 0.153041
+  ...
+# Subtest: larger far pigs have forgiving hit areas at both mobile widths while depth remains bounded
+ok 397 - larger far pigs have forgiving hit areas at both mobile widths while depth remains bounded
+  ---
+  duration_ms: 0.440958
+  ...
+# Subtest: whiff makes one quiet pencil ring, exactly three dust specks and small text, with no stars, trails or coins
+ok 398 - whiff makes one quiet pencil ring, exactly three dust specks and small text, with no stars, trails or coins
+  ---
+  duration_ms: 1.218
+  ...
+# Subtest: miss sound is lower and shorter than ceramic hit, and cover uses a distinct rustle
+ok 399 - miss sound is lower and shorter than ceramic hit, and cover uses a distinct rustle
+  ---
+  duration_ms: 0.301167
+  ...
+# Subtest: feedback runs synchronously once, briefly renders a shattered pig, and clears visuals between rounds
+ok 400 - feedback runs synchronously once, briefly renders a shattered pig, and clears visuals between rounds
+  ---
+  duration_ms: 16.039334
+  ...
+# Subtest: WeChat sync succeeds from another cwd and every shared module is byte-identical
+ok 401 - WeChat sync succeeds from another cwd and every shared module is byte-identical
+  ---
+  duration_ms: 43.727834
+  ...
+# Subtest: V11.2 native WeChat touch handles pan penalty and feedback
+ok 402 - V11.2 native WeChat touch handles pan penalty and feedback
+  ---
+  duration_ms: 25.898208
+  ...
+# Subtest: V11.2 native WeChat touch handles pan deflect and feedback
+ok 403 - V11.2 native WeChat touch handles pan deflect and feedback
+  ---
+  duration_ms: 8.319
+  ...
+# Subtest: V11.2 native WeChat touches break helmets and fury penetrates with clang feedback
+ok 404 - V11.2 native WeChat touches break helmets and fury penetrates with clang feedback
+  ---
+  duration_ms: 15.11325
+  ...
+# Subtest: V11.2 native WeChat pan penalty settles at zero without a second touch
+ok 405 - V11.2 native WeChat pan penalty settles at zero without a second touch
+  ---
+  duration_ms: 7.736833
+  ...
+# Subtest: WeChat creates complete native entry, compliance splash and safe HUD without DOM
+ok 406 - WeChat creates complete native entry, compliance splash and safe HUD without DOM
+  ---
+  duration_ms: 11.8415
+  ...
+# Subtest: WeChat window fallback and capsule fallback work; first-touch skips splash
+ok 407 - WeChat window fallback and capsule fallback work; first-touch skips splash
+  ---
+  duration_ms: 8.585333
+  ...
+# Subtest: Shared Canvas render, pan, pick, resize and context-only roadmap require no document/window/performance
+ok 408 - Shared Canvas render, pan, pick, resize and context-only roadmap require no document/window/performance
+  ---
+  duration_ms: 12.506792
+  ...
+# Subtest: First-round hand appears on hiding cover, tap flushes a pig and permanently dismisses it
+ok 409 - First-round hand appears on hiding cover, tap flushes a pig and permanently dismisses it
+  ---
+  duration_ms: 8.024667
+  ...
+# Subtest: Hand times out at 3 seconds and modal pauses countdown
+ok 410 - Hand times out at 3 seconds and modal pauses countdown
+  ---
+  duration_ms: 24.017792
+  ...
+# Subtest: Native touch kills pig, settles a bill, upgrades skills and advances without double stamina charge
+ok 411 - Native touch kills pig, settles a bill, upgrades skills and advances without double stamina charge
+  ---
+  duration_ms: 27.592625
+  ...
+# Subtest: Pan gesture, cancelled button, multiple fingers and modal input isolation
+ok 412 - Pan gesture, cancelled button, multiple fingers and modal input isolation
+  ---
+  duration_ms: 32.087375
+  ...
+# Subtest: Check-in migrates legacy save v1
+ok 413 - Check-in migrates legacy save v1
+  ---
+  duration_ms: 0.601834
+  ...
+# Subtest: Check-in migrates legacy save v2
+ok 414 - Check-in migrates legacy save v2
+  ---
+  duration_ms: 0.292125
+  ...
+# Subtest: Check-in migrates legacy save v3
+ok 415 - Check-in migrates legacy save v3
+  ---
+  duration_ms: 0.137042
+  ...
+# Subtest: Check-in migrates legacy save v5
+ok 416 - Check-in migrates legacy save v5
+  ---
+  duration_ms: 0.117875
+  ...
+# Subtest: Check-in migrates legacy save v6
+ok 417 - Check-in migrates legacy save v6
+  ---
+  duration_ms: 0.115042
+  ...
+# Subtest: Check-in migrates legacy save v7
+ok 418 - Check-in migrates legacy save v7
+  ---
+  duration_ms: 0.3505
+  ...
+# Subtest: Check-in migrates legacy save v7.5
+ok 419 - Check-in migrates legacy save v7.5
+  ---
+  duration_ms: 0.152375
+  ...
+# Subtest: Check-in migrates legacy save v7.6
+ok 420 - Check-in migrates legacy save v7.6
+  ---
+  duration_ms: 0.144292
+  ...
+# Subtest: Check-in migrates legacy save v8
+ok 421 - Check-in migrates legacy save v8
+  ---
+  duration_ms: 0.147417
+  ...
+# Subtest: Check-in grants exact seven-day progression once per local date, persists, then stops
+ok 422 - Check-in grants exact seven-day progression once per local date, persists, then stops
+  ---
+  duration_ms: 0.843584
+  ...
+# Subtest: Check-in doubles only coins including full-nest compensation; invalid multipliers and dates do nothing
+ok 423 - Check-in doubles only coins including full-nest compensation; invalid multipliers and dates do nothing
+  ---
+  duration_ms: 0.169875
+  ...
+# Subtest: Check-in uses local midnight and cumulative days rather than consecutive-day reset
+ok 424 - Check-in uses local midnight and cumulative days rather than consecutive-day reset
+  ---
+  duration_ms: 0.173917
+  ...
+# Subtest: Native check-in popup claims once; completed video doubles and cancelled video grants nothing
+ok 425 - Native check-in popup claims once; completed video doubles and cancelled video grants nothing
+  ---
+  duration_ms: 34.2445
+  ...
+# Subtest: Home touch scoops poop, bath scrubs residents, feeds, collects rent and opens eight-slot merging
+ok 426 - Home touch scoops poop, bath scrubs residents, feeds, collects rent and opens eight-slot merging
+  ---
+  duration_ms: 107.96875
+  ...
+# Subtest: Home furniture drawer offers all 36 items, exact unlocks, buying, swapping and unequipping
+ok 427 - Home furniture drawer offers all 36 items, exact unlocks, buying, swapping and unequipping
+  ---
+  duration_ms: 2222.649625
+  ...
+# Subtest: Roadmap opens all 12 chapters with four local terrain layers and closes to gameplay
+ok 428 - Roadmap opens all 12 chapters with four local terrain layers and closes to gameplay
+  ---
+  duration_ms: 42.095667
+  ...
+# Subtest: Native scratch is redeemed only after actual coverage; rain cash and bombs use live positions
+ok 429 - Native scratch is redeemed only after actual coverage; rain cash and bombs use live positions
+  ---
+  duration_ms: 73.177
+  ...
+# Subtest: Rewarded refill, rent double, skill charge, extension and sharing respect completion and busy guards
+ok 430 - Rewarded refill, rent double, skill charge, extension and sharing respect completion and busy guards
+  ---
+  duration_ms: 35.192875
+  ...
+# Subtest: Ad errors do not grant rewards; unconfigured production ad ID never simulates success
+ok 431 - Ad errors do not grant rewards; unconfigured production ad ID never simulates success
+  ---
+  duration_ms: 10.160708
+  ...
+# Subtest: Hide pauses audio, stops frames, cancels gestures, persists; restart restores complete progress
+ok 432 - Hide pauses audio, stops frames, cancels gestures, persists; restart restores complete progress
+  ---
+  duration_ms: 16.119667
+  ...
+# Subtest: Storage errors are safe and mute survives relaunch
+ok 433 - Storage errors are safe and mute survives relaunch
+  ---
+  duration_ms: 11.734916
+  ...
+# Subtest: Canvas layouts fit 320x568, avoid capsule and keep buttons inside safe area
+ok 434 - Canvas layouts fit 320x568, avoid capsule and keep buttons inside safe area
+  ---
+  duration_ms: 24.321834
+  ...
+# Subtest: Canvas layouts fit 375x667, avoid capsule and keep buttons inside safe area
+ok 435 - Canvas layouts fit 375x667, avoid capsule and keep buttons inside safe area
+  ---
+  duration_ms: 20.319709
+  ...
+# Subtest: Canvas layouts fit 430x932, avoid capsule and keep buttons inside safe area
+ok 436 - Canvas layouts fit 430x932, avoid capsule and keep buttons inside safe area
+  ---
+  duration_ms: 24.810792
+  ...
+# Subtest: Canvas layouts fit 768x1024, avoid capsule and keep buttons inside safe area
+ok 437 - Canvas layouts fit 768x1024, avoid capsule and keep buttons inside safe area
+  ---
+  duration_ms: 19.251209
+  ...
+# Subtest: Native entry auto-boots in wx without HTML globals and removes its lifecycle listeners on destroy
+ok 438 - Native entry auto-boots in wx without HTML globals and removes its lifecycle listeners on destroy
+  ---
+  duration_ms: 12.144084
+  ...
+# Subtest: Canvas popup freezes round time, ad background return stays muted until ad resolves
+ok 439 - Canvas popup freezes round time, ad background return stays muted until ad resolves
+  ---
+  duration_ms: 28.68075
+  ...
+# Subtest: All three native skills, failed settlement retry and successful full-screen blast reach model actions
+ok 440 - All three native skills, failed settlement retry and successful full-screen blast reach model actions
+  ---
+  duration_ms: 46.534959
+  ...
+# Subtest: Check-in day 4 reserves opening fury for next round, day 7 doubles only its coins
+ok 441 - Check-in day 4 reserves opening fury for next round, day 7 doubles only its coins
+  ---
+  duration_ms: 0.255417
+  ...
+# Subtest: Result, nest and furniture controls stay nonoverlapping and 44px tall at 320x568
+ok 442 - Result, nest and furniture controls stay nonoverlapping and 44px tall at 320x568
+  ---
+  duration_ms: 16.577
+  ...
+# Subtest: Result, nest and furniture controls stay nonoverlapping and 44px tall at 375x667
+ok 443 - Result, nest and furniture controls stay nonoverlapping and 44px tall at 375x667
+  ---
+  duration_ms: 17.707
+  ...
+# Subtest: Result, nest and furniture controls stay nonoverlapping and 44px tall at 430x932
+ok 444 - Result, nest and furniture controls stay nonoverlapping and 44px tall at 430x932
+  ---
+  duration_ms: 17.404708
+  ...
+1..444
+# tests 444
+# suites 0
+# pass 444
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5528.659709

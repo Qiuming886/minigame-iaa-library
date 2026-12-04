@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-01",
+  "realBrowserVerified": false,
+  "realAudioListened": false,
+  "mobileDeviceVerified": false,
+  "attempts": [
+    {"action": "Start local Python HTTP server on 127.0.0.1:8778", "result": "PermissionError: [Errno 1] Operation not permitted"},
+    {"action": "Chrome headless smoke probe with isolated temporary profile", "result": "Process exited 134 before DOM output"},
+    {"action": "Open existing workbench game URL through CUA Chrome", "result": "The browser access host is unavailable"}
+  ],
+  "boundary": "Clock, nodes, lifecycle and UI handlers are covered by automated fixtures. No actual speaker, browser pixel layout or native-platform approval claim."
+}

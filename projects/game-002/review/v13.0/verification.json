@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-04",
+  "version": "13.0",
+  "tests": {
+    "tests": 596,
+    "pass": 596,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "v13_tests": 37,
+  "syntax": {
+    "total": 69,
+    "files": 66,
+    "inline": 3,
+    "failed": 0
+  },
+  "wechat": {
+    "shared_modules": 16,
+    "byte_identical": true
+  },
+  "browser_visual": "not_verified: sandbox denied local server bind; workbench CUA access not approved",
+  "wechat_device": "not_verified",
+  "audio_listening": "not_verified; oscillator scheduling verified"
+}

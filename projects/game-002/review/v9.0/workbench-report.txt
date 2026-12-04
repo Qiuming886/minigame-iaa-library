@@ -1,0 +1,1 @@
+✓ 已通过本地文件总线同步到 workbench_state.json（工作台将自动刷新）

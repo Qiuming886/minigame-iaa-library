@@ -1,0 +1,93 @@
+{
+  "runtimeFiles": 15,
+  "runtimeBytes": 236426,
+  "zipBytes": 79179,
+  "zipSha256": "fc7f2e3bf9f7a9647066864ea7823687695101026f4babc9c165d176d8b284e7",
+  "jsSyntaxFiles": 23,
+  "inlineScripts": 3,
+  "uniqueHtmlIds": 95,
+  "externalRuntimeDependencies": 0,
+  "runtimeMediaFiles": 0,
+  "unusedArchiveAssetBytes": 7074710,
+  "localEntryReferences": [
+    "./styles.css",
+    "./src/main.js"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 10738,
+      "sha256": "1fe5209a998571395d8e65b19e25a0741020c14852b521c18909f63dcb506c6a"
+    },
+    {
+      "path": "styles.css",
+      "bytes": 35258,
+      "sha256": "cd77626b84bc0474eb7a91db662e8ff2e14a5cc2a0911a214da54ac549b87d78"
+    },
+    {
+      "path": "src/audio.js",
+      "bytes": 12517,
+      "sha256": "a48ecf34ffeff1e64dae6286a23f6f30b7fe85601e9b5ec2701106a4202febc3"
+    },
+    {
+      "path": "src/config.js",
+      "bytes": 8530,
+      "sha256": "c74ddcb57e8d615011706f9a801646db519466054b52b1a9138587e59c57f1d9"
+    },
+    {
+      "path": "src/doodleStage.js",
+      "bytes": 52956,
+      "sha256": "f8233284d9f8731186e9ebdb6758a73e64a8a36a0991bf591a18ad49cf8ead68"
+    },
+    {
+      "path": "src/eventView.js",
+      "bytes": 6667,
+      "sha256": "9615d669cef1bae359d91f65b7825a8dacb6f365fae04e065223c4770b724c25"
+    },
+    {
+      "path": "src/homeArt.js",
+      "bytes": 9167,
+      "sha256": "8f4064b32fc2fb64890c6c5a8e8c7e061a43e656949d2731d3c9557e1505ddec"
+    },
+    {
+      "path": "src/homeView.js",
+      "bytes": 17997,
+      "sha256": "3ad7004214a65675aeb35d72fac9eb981b47a8ce2d638e6c641d59b1bf013083"
+    },
+    {
+      "path": "src/iaa.js",
+      "bytes": 3011,
+      "sha256": "2f4bdafed01b5f31ffc1ba8f699271521b26d08692bb30e1c9f077fb79bf0619"
+    },
+    {
+      "path": "src/main.js",
+      "bytes": 25915,
+      "sha256": "e3a32c5cf6efc059e7e5d7b076a429ac9487b8d10daaea25f0cb481aef3b3948"
+    },
+    {
+      "path": "src/model.js",
+      "bytes": 34687,
+      "sha256": "5175358f4c86123bf9303bc9d869fb2db162f9604b098d2b3db60dd432a61067"
+    },
+    {
+      "path": "src/panorama.js",
+      "bytes": 2025,
+      "sha256": "3995766656b007b7f4608526fe61bb3f910c95174d4f04f48f672512e502158c"
+    },
+    {
+      "path": "src/progression.js",
+      "bytes": 2324,
+      "sha256": "a541e21f0b2513beffb37918dcfb01db63e6ba78868b297ba45336255badf4b0"
+    },
+    {
+      "path": "src/roadmapView.js",
+      "bytes": 2032,
+      "sha256": "6b152ef0be8476bf9d6426943e096aa971420f4ca9dd8a15f3b63dc24a79e1fa"
+    },
+    {
+      "path": "src/vfx2d.js",
+      "bytes": 12602,
+      "sha256": "a591288bff526dd6da21ff8704b7a39347953317e0688dd9dac84780a5e1c93f"
+    }
+  ]
+}

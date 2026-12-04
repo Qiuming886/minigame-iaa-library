@@ -1,0 +1,27 @@
+{
+  "verified": true,
+  "transport": "local file bus (CLI fallback)",
+  "proposal": {
+    "id": "002",
+    "stage": "review",
+    "progress": 100,
+    "tasks": [
+      {
+        "id": "t2",
+        "agent": "codex",
+        "title": "实现竖屏单指核心玩法 MVP 与物理反馈",
+        "done": true
+      }
+    ]
+  },
+  "agent": {
+    "id": "codex",
+    "status": "idle"
+  },
+  "completionLog": {
+    "time": "22:36:56",
+    "agent": "codex",
+    "proposalId": "002",
+    "msg": "已完成 #002 V9.0 上线冲刺版：三段动态洗脑 BGM + 15 种分层 ASMR 音效 + 切后台静音保档与上线查漏补缺（含 LAUNCH_CHECKLIST.md），全量单测通过"
+  }
+}

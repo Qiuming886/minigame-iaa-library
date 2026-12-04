@@ -1,0 +1,13 @@
+{
+  "syntaxJsFiles": 26,
+  "syntaxInlineScripts": 3,
+  "syntaxFailures": [],
+  "testCommand": "node --test test/*.test.js",
+  "testExitCode": 0,
+  "tapSummary": [
+    "# tests 250",
+    "# pass 250",
+    "# fail 0",
+    "# skipped 0"
+  ]
+}

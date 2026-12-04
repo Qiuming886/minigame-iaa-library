@@ -1,0 +1,28 @@
+{
+  "buildExitCode": 0,
+  "sharedModulesSynced": {
+    "audio.js": true,
+    "config.js": true,
+    "doodleStage.js": true,
+    "homeArt.js": true,
+    "iaa.js": true,
+    "model.js": true,
+    "panorama.js": true,
+    "progression.js": true,
+    "roadmapView.js": true,
+    "vfx2d.js": true
+  },
+  "syntaxJsMjsFiles": 49,
+  "syntaxInlineScripts": 3,
+  "syntaxFailures": [],
+  "testCommand": "node --test test/*.test.js",
+  "testExitCode": 0,
+  "tapSummary": [
+    "# tests 444",
+    "# pass 444",
+    "# fail 0",
+    "# cancelled 0",
+    "# skipped 0"
+  ],
+  "browserVerification": "Unavailable: browser access host unavailable; no real-device claim."
+}

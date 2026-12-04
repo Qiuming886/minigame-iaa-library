@@ -1,0 +1,15 @@
+{
+  "production_files": 15,
+  "external_cdn": 0,
+  "three_js_or_sticker_image_usage": 0,
+  "html_ids": 95,
+  "duplicate_ids": 0,
+  "local_entry_resources": [
+    "./styles.css",
+    "./src/main.js"
+  ],
+  "css_under_12px_font_declarations": 0,
+  "css_braces_balanced": true,
+  "css_custom_properties_resolved": true,
+  "browser_pixel_or_physical_phone_validation": false
+}

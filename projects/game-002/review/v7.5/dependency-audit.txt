@@ -1,0 +1,14 @@
+LOCAL index.html
+LOCAL styles.css
+LOCAL src/main.js
+LOCAL src/model.js
+LOCAL src/config.js
+LOCAL src/iaa.js
+LOCAL src/audio.js
+LOCAL src/vfx2d.js
+LOCAL src/doodleStage.js
+LOCAL src/panorama.js
+LOCAL src/homeView.js
+LOCAL src/homeArt.js
+LOCAL src/eventView.js
+PASS: no remote dependency, CDN, remote font, image sticker or missing runtime file.

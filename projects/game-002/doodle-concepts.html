@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eee9dd">
+  <title>#002《狂砸小猪罐》涂鸦风设计选品</title>
+  <style>
+    :root{color-scheme:light;--ink:#282721;--paper:#eee9dd}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:"Kaiti","STKaiti","KaiTi","HanziPen SC","Comic Sans MS",cursive;background-image:repeating-linear-gradient(0deg,transparent 0 29px,rgba(72,63,50,.018) 30px 31px)}
+    .page{max-width:1580px;margin:auto;padding:25px clamp(14px,2.4vw,38px) 70px}
+    header{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:20px;border-bottom:2px solid #352f27;padding-bottom:13px}
+    h1{font-size:clamp(22px,2.25vw,35px);line-height:1.25;letter-spacing:-.04em;margin:0;font-weight:900}
+    .lead{font-size:14px;line-height:1.5;max-width:280px;margin:0;color:#62594c;text-align:right}
+    .gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(13px,1.7vw,28px);align-items:start}
+    .concept{min-width:0;position:relative}
+    .concept-head{min-height:74px;display:flex;align-items:start;gap:10px;padding:0 2px 7px}
+    .letter{font-family:Georgia,serif;font-weight:900;font-style:italic;font-size:39px;line-height:1;transform:rotate(-11deg);flex:none}
+    .concept:nth-child(2) .letter{color:#f2499c}.concept:nth-child(3) .letter{color:#23509b}.concept:nth-child(4) .letter{color:#b46445}
+    h2{font-size:clamp(16px,1.35vw,22px);margin:2px 0 3px;line-height:1.22}
+    .sub{font-size:12px;color:#706456;margin:0;line-height:1.3}
+    .screen-wrap{position:relative;aspect-ratio:9/16;filter:drop-shadow(5px 8px 0 rgba(47,38,31,.12))}
+    .screen-wrap:before{content:"";position:absolute;inset:-5px;z-index:-1;border:2px solid #3a332b;border-radius:43% 57% 46% 54% / 1% 2% 2% 1%;transform:rotate(-.4deg);pointer-events:none}
+    canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:crosshair;outline:none;background:#f5e8ca}
+    canvas:focus-visible{outline:4px dashed #df4c4c;outline-offset:5px}
+    .tags{padding:14px 2px 0;display:flex;flex-wrap:wrap;gap:6px}
+    .tag{display:inline-block;border-bottom:2px solid #555045;padding:2px 1px 3px;font-size:12px;font-weight:bold;line-height:1.3;transform:rotate(-1deg)}
+    .tag:nth-child(2){transform:rotate(1.4deg)}.tag:nth-child(3){transform:rotate(-.6deg)}
+    .hint{font-size:13px;line-height:1.55;margin:10px 2px 0;color:#665e52}
+    .note{margin-top:34px;border-top:1px solid #8d8375;padding-top:13px;color:#625a50;font-size:13px;line-height:1.6}
+    @media(max-width:1190px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px;margin:auto}.concept-head{min-height:68px}}
+    @media(max-width:650px){.page{padding:19px 16px 55px}header{display:block}h1{font-size:23px}.lead{text-align:left;max-width:none;margin-top:8px}.gallery{grid-template-columns:1fr;max-width:410px;gap:36px}.concept-head{min-height:auto}.screen-wrap{margin-top:6px}}
+    @media(prefers-reduced-motion:reduce){.screen-wrap{filter:none}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header><h1>#002《狂砸小猪罐》— 4 套原创「涂鸦风」角色 × 场景 × UI 按键设计方案</h1><p class="lead">每张卡片都能直接试砸。看小猪乱跑、手绘线条呼吸、金币和拟声字爆屏。</p></header>
+    <section class="gallery" aria-label="四套可试玩涂鸦设计方案">
+      <article class="concept"><div class="concept-head"><span class="letter">A</span><div><h2>蜡笔速写本</h2><p class="sub">松弛、嫌弃、铅笔乱画</p></div></div><div class="screen-wrap"><canvas data-style="a" role="button" tabindex="0" aria-label="方案 A，点击试砸蜡笔涂鸦小猪"></canvas></div><div class="tags"><span class="tag">梨形贱萌猪</span><span class="tag">撕边牛皮纸按键</span><span class="tag">3D：炭笔描边＋错位蜡笔贴图</span></div><p class="hint">粉腮涂出线外，鼻孔一高一低；纸页上的两根细腿一直在蹬。</p></article>
+      <article class="concept"><div class="concept-head"><span class="letter">B</span><div><h2>荧光街头马克笔</h2><p class="sub">大胆、发亮、飞溅的潮玩</p></div></div><div class="screen-wrap"><canvas data-style="b" role="button" tabindex="0" aria-label="方案 B，点击试砸荧光街头小猪"></canvas></div><div class="tags"><span class="tag">荧光锯齿猪</span><span class="tag">斜刷潮牌按键</span><span class="tag">3D：发光边缘＋滴漆材质</span></div><p class="hint">黑板上满是速度划痕；撞墙折返时像一笔还没干的荧光色。</p></article>
+      <article class="concept"><div class="concept-head"><span class="letter">C</span><div><h2>蓝红圆珠笔草稿</h2><p class="sub">上课摸鱼、批改、魔性颜艺</p></div></div><div class="screen-wrap"><canvas data-style="c" role="button" tabindex="0" aria-label="方案 C，点击试砸圆珠笔草稿小猪"></canvas></div><div class="tags"><span class="tag">斗鸡眼惊叫猪</span><span class="tag">红笔批改图标</span><span class="tag">3D：复线草稿屏幕空间描边</span></div><p class="hint">红笔催债批注追着猪跑，宝蓝笔痕、排线与汗滴都在抖。</p></article>
+      <article class="concept"><div class="concept-head"><span class="letter">D</span><div><h2>油画棒绘本</h2><p class="sub">憨萌、柔软、粗粝色块</p></div></div><div class="screen-wrap"><canvas data-style="d" role="button" tabindex="0" aria-label="方案 D，点击试砸油画棒绘本小猪"></canvas></div><div class="tags"><span class="tag">大屁股呆萌猪</span><span class="tag">手撕彩纸按键</span><span class="tag">3D：颗粒厚涂材质＋柔边轮廓</span></div><p class="hint">暖杏色水彩纸、两坨夸张粉腮和细腿，温柔画面里照样乱跑。</p></article>
+    </section>
+    <p class="note">操作：点画面任意位置，自动敲中最近的小猪；点底部三个手绘按钮，分别试猫爪、拍桌和全屏狂爆。键盘聚焦画面后按 Enter 或空格也能试砸。</p>
+  </main>
+  <script>
+  (()=>{
+    'use strict';
+    const W=360,H=640,TAU=Math.PI*2;
+    const palettes={
+      a:{paper:'#f5e9cd',ink:'#302922',soft:'#9c8266',pink:'#f39dac',gold:'#f2c455',mint:'#9dbfa6',red:'#e16b5d',floor:'#dfcba7',pale:'#fff8e7',button:'#c8a77a'},
+      b:{paper:'#242928',ink:'#fff0cf',soft:'#8a9587',pink:'#ff439e',gold:'#eeff47',mint:'#55ead4',red:'#ff714c',floor:'#373b37',pale:'#333633',button:'#d4e6ae'},
+      c:{paper:'#f8f7ed',ink:'#24509b',soft:'#7ca2cb',pink:'#d9d6ed',gold:'#f0c15d',mint:'#b7d4d8',red:'#db4549',floor:'#edf0ec',pale:'#fffdf4',button:'#e8e8f0'},
+      d:{paper:'#f5dfbf',ink:'#705b49',soft:'#ae8e72',pink:'#e49cac',gold:'#e8b975',mint:'#9dbba4',red:'#d57965',floor:'#e8cda7',pale:'#fff0d6',button:'#c9d2a5'}
+    };
+    const canvases=[...document.querySelectorAll('canvas[data-style]')];
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let boil=0,lastTime=performance.now();
+    const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+    const rand=(n)=>{let x=Math.sin(n*127.1+78.233)*43758.5453;return x-Math.floor(x)};
+    const jit=(id,amp=1)=>((rand(id*17+boil*89)-.5)*2*amp);
+    const rgba=(hex,a)=>{let h=hex.slice(1);return `rgba(${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)},${a})`};
+    function pathLine(c,x1,y1,x2,y2,seed=1,amp=1.6){c.beginPath();for(let k=0;k<=6;k++){let t=k/6,x=x1+(x2-x1)*t+(k===0||k===6?0:jit(seed+k,amp)),y=y1+(y2-y1)*t+(k===0||k===6?0:jit(seed+20+k,amp));k?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
+    function wobblyLine(c,x1,y1,x2,y2,color,width=2,seed=1,amp=1.6){c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';pathLine(c,x1,y1,x2,y2,seed,amp)}
+    function shape(c,x,y,rx,ry,seed=1,kind='oval'){c.beginPath();let n=24;for(let i=0;i<=n;i++){let a=TAU*i/n,co=Math.cos(a),si=Math.sin(a),pear=kind==='pear'?(1+.17*si):1,superX=kind==='squircle'?Math.sign(co)*Math.pow(Math.abs(co),.67):co,superY=kind==='squircle'?Math.sign(si)*Math.pow(Math.abs(si),.72):si,angular=kind==='spiky'?(1+.055*Math.sin(a*9+seed)):1;let f=1+.048*Math.sin(a*3+seed)+.028*Math.cos(a*7+seed*2),dx=jit(seed*31+i,kind==='spiky'?2.1:1.1),dy=jit(seed*17+i,1.2),px=x+superX*rx*f*pear*angular+dx,py=y+superY*ry*f*angular+dy;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath()}
+    function offRegisterFill(c,x,y,rx,ry,color,seed,kind='oval',shift=4){c.save();c.translate(shift*(seed%2?1:-1),shift*(seed%3?-.55:.7));shape(c,x,y,rx,ry,seed,kind);c.fillStyle=color;c.fill();c.restore()}
+    function wobblyBlob(c,x,y,rx,ry,fill,stroke,seed=1,kind='oval',width=3){if(fill)offRegisterFill(c,x,y,rx,ry,fill,seed,kind,3.5);shape(c,x,y,rx,ry,seed,kind);if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.lineJoin='round';c.stroke()}}
+    function crossHatch(c,x,y,w,h,color,seed=1,count=9){c.save();c.beginPath();c.rect(x,y,w,h);c.clip();for(let i=-h;i<w+h;i+=Math.max(5,w/count)){wobblyLine(c,x+i,y+h,x+i+h,y,color,.65,seed+i,1)}c.restore()}
+    function crayonStipple(c,x,y,rx,ry,color,seed=1,count=65){c.save();shape(c,x,y,rx,ry,seed);c.clip();c.fillStyle=color;for(let i=0;i<count;i++){let px=x+(rand(seed*93+i*7)-.5)*rx*2,py=y+(rand(seed*31+i*11)-.5)*ry*2,r=.35+rand(seed+i*19)*1.8;c.globalAlpha=.12+rand(i+seed)*.26;c.fillRect(px,py,r*2,r*.8)}c.restore();c.globalAlpha=1}
+    function paperGrain(p){let tile=document.createElement('canvas');tile.width=128;tile.height=128;let q=tile.getContext('2d');q.clearRect(0,0,128,128);for(let i=0;i<2000;i++){let x=rand(i*3+22)*128,y=rand(i*8+72)*128,light=rand(i*7+34)>.53;q.fillStyle=light?'rgba(255,255,255,.17)':'rgba(30,24,18,.045)';q.fillRect(x,y,.6+rand(i)*1.4,.5+rand(i+4)*1.3)}return tile}
+    const grains={};for(const k in palettes)grains[k]=paperGrain(palettes[k]);
+    function txt(c,s,x,y,size,color,angle=0,seed=1,align='left',weight='900'){c.save();c.translate(x+jit(seed,.5),y+jit(seed+3,.5));c.rotate(angle+jit(seed+5,.008));c.fillStyle=color;c.font=`${weight} ${size}px "Kaiti","STKaiti","KaiTi","HanziPen SC","Comic Sans MS",cursive`;c.textAlign=align;c.textBaseline='middle';c.fillText(s,0,0);c.restore()}
+    function coin(c,x,y,r,p,seed){wobblyBlob(c,x,y,r,r*.83,p.gold,p.ink,seed,'oval',2);wobblyBlob(c,x,y,r*.72,r*.56,null,p.ink,seed+5,'oval',.9);txt(c,'¥',x,y,Math.max(9,r*1.3),p.ink,-.12,seed,'center')}
+    function star(c,x,y,r,color,ink,seed){c.save();c.beginPath();for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,rr=(i%2?r*.44:r)*(1+jit(seed+i,.05));let px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath();c.fillStyle=color;c.fill();c.lineWidth=2;c.strokeStyle=ink;c.stroke();c.restore()}
+    function lightning(c,x,y,s,p,seed){let pts=[[-.1,-1],[-.55,.1],[-.04,-.03],[-.35,1],[.58,-.26],[.04,-.16],[.35,-1]];c.beginPath();pts.forEach(([a,b],i)=>i?c.lineTo(x+a*s+jit(seed+i,1),y+b*s+jit(seed+i+11,1)):c.moveTo(x+a*s,y+b*s));c.closePath();c.fillStyle=p.gold;c.fill();c.strokeStyle=p.ink;c.lineWidth=2;c.stroke()}
+    function spiral(c,x,y,r,p,seed){c.beginPath();for(let i=0;i<35;i++){let a=i*.33,rr=r*(1-i/38);let px=x+Math.cos(a)*rr+jit(seed+i,.35),py=y+Math.sin(a)*rr+jit(seed+i+41,.35);i?c.lineTo(px,py):c.moveTo(px,py)}c.strokeStyle=p.red;c.lineWidth=2.5;c.stroke()}
+    function tear(c,x,y,w,h,fill,ink,seed){c.beginPath();for(let i=0;i<=8;i++){let px=x+w*i/8,py=y+jit(seed+i,2.1);i?c.lineTo(px,py):c.moveTo(px,py)}for(let i=1;i<=4;i++)c.lineTo(x+w+jit(seed+10+i,2.1),y+h*i/4);for(let i=7;i>=0;i--)c.lineTo(x+w*i/8,y+h+jit(seed+20+i,2.1));for(let i=3;i>=1;i--)c.lineTo(x+jit(seed+40+i,2.1),y+h*i/4);c.closePath();c.fillStyle=fill;c.fill();if(ink){c.strokeStyle=ink;c.lineWidth=1.8;c.stroke()}}
+    function paintMark(c,x1,y1,x2,y2,color,width,seed){c.save();c.lineCap='butt';for(let i=-2;i<=2;i++)wobblyLine(c,x1,y1+i*2,x2,y2+i*2,rgba(color,.65),width/5,seed+i,2.5);c.restore()}
+    const initial=[
+      {type:'pink',x:105,y:286,vx:49,vy:16,size:48,phase:.3,turn:1},
+      {type:'gold',x:258,y:351,vx:-43,vy:-12,size:42,phase:1.9,turn:-1},
+      {type:'runner',x:130,y:427,vx:83,vy:-24,size:36,phase:3.7,turn:1},
+      {type:'bomb',x:282,y:463,vx:-60,vy:19,size:38,phase:5.4,turn:-1}
+    ];
+    const games=canvases.map((canvas,idx)=>{const style=canvas.dataset.style,p=palettes[style],c=canvas.getContext('2d');const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);c.setTransform(dpr,0,0,dpr,0,0);let game={canvas,c,p,style,idx,pigs:initial.map((v,i)=>({...v,x:v.x+(idx%2?((i%2?1:-1)*15):0),y:v.y+(idx-1.5)*4})),effects:[],hit:null,score:0,combo:0,flash:0,active:true};return game});
+    function drawBackground(g,t){let {c,p,style}=g;c.fillStyle=p.paper;c.fillRect(0,0,W,H);c.globalAlpha=style==='b'?.2:.52;c.fillStyle=c.createPattern(grains[style],'repeat');c.fillRect(0,0,W,H);c.globalAlpha=1;
+      if(style==='c'){for(let y=24;y<H;y+=27)wobblyLine(c,0,y,W,y,rgba(p.soft,.3),.9,200+y,.3);wobblyLine(c,42,0,42,H,rgba(p.red,.45),1.4,201,.6);wobblyLine(c,45,0,45,H,rgba(p.red,.27),.7,202,.6);for(let y=34;y<630;y+=42)wobblyBlob(c,15,y,3,3,p.pale,rgba(p.soft,.35),y,'oval',1)}
+      if(style==='a'){for(let i=0;i<13;i++){let x=22+rand(i+19)*330,y=145+rand(i+65)*345;wobblyLine(c,x,y,x+14,y-10,rgba(p.soft,.23),.9,i+400,1);if(i%3===0)spiral(c,x+5,y+8,7,{...p,red:p.soft},i+4)}}
+      if(style==='b'){for(let i=0;i<11;i++){let y=164+i*32;wobblyLine(c,13,y,347,y+5,rgba(p.soft,.14),1,i+142,1)}for(let i=0;i<7;i++){let x=25+i*52;wobblyLine(c,x,150,x-15,515,rgba(p.soft,.12),1,i+172,2)}}
+      if(style==='d'){for(let i=0;i<24;i++){let x=18+rand(i+33)*320,y=160+rand(i+129)*330;wobblyBlob(c,x,y,3+rand(i)*8,2+rand(i+8)*5,i%3?p.mint:p.red,null,200+i,'oval',0);c.globalAlpha=.13}c.globalAlpha=1}
+      // A hand-drawn table reads as a broad surface, not a UI panel.
+      c.beginPath();c.moveTo(-12,220);c.bezierCurveTo(80,191,240,209,376,221);c.lineTo(380,524);c.bezierCurveTo(232,540,97,533,-20,520);c.closePath();c.fillStyle=style==='b'?rgba(p.floor,.57):rgba(p.floor,.65);c.fill();
+      for(let i=0;i<3;i++)wobblyLine(c,-8,221+i*2,368,221+i*2,rgba(style==='d'?p.soft:p.ink,style==='b'?.18:.24),i?1:1.6,45+i,1.5);
+      if(style==='a'){for(let i=0;i<10;i++){let x=20+rand(i+5)*320,y=245+rand(i+22)*260;crossHatch(c,x,y,12,8,rgba(p.soft,.18),i,4)}}
+      if(style==='b'){for(let i=0;i<8;i++){let x=14+rand(i+6)*330,y=256+rand(i+99)*240;paintMark(c,x,y,x+15,y-8,i%2?p.mint:p.pink,3,i+50)}}
+      if(style==='c'){txt(c,'欠 ¥150 !',60,193,19,p.red,-.13,44);wobblyBlob(c,110,193,58,19,null,p.red,45,'oval',1.4);txt(c,'抓它!!',278,243,18,p.red,.12,42)}
+      if(style==='d'){for(let i=0;i<6;i++){let x=36+rand(i+47)*290,y=270+rand(i+48)*230;wobblyBlob(c,x,y,13,7,i%2?p.gold:p.mint,null,i+31,'oval',0)}}
+    }
+    function hud(g){let {c,p,style,score,combo}=g;let dark=style==='b';
+      if(style==='a'){tear(c,14,17,332,99,p.pale,null,70);wobblyLine(c,19,118,339,117,p.ink,2,33);wobblyLine(c,31,108,318,109,p.red,2,38)}
+      if(style==='b'){tear(c,12,15,336,104,'#363833',p.mint,82);paintMark(c,24,32,322,25,p.pink,13,81);wobblyLine(c,17,120,346,121,p.gold,2,26)}
+      if(style==='c'){wobblyLine(c,23,116,334,117,p.ink,1.8,31);wobblyLine(c,19,119,334,119,p.ink,.7,35)}
+      if(style==='d'){tear(c,16,17,330,100,p.pale,rgba(p.soft,.55),32);crayonStipple(c,180,66,157,49,p.red,55,110)}
+      txt(c,style==='b'?'RENT!  房租催缴':'本月奶茶续命债',27,37,style==='b'?20:21,style==='b'?p.gold:p.ink,-.035,9);
+      txt(c,`¥${score} / 150`,27,70,28,dark?p.pink:style==='c'?p.red:p.ink,-.04,10);
+      wobblyLine(c,26,98,242,96,rgba(p.ink,.55),7,43,1.4);wobblyLine(c,27,98,27+Math.min(1,score/150)*214,96,style==='b'?p.mint:style==='c'?p.red:p.pink,10,44,1.5);
+      for(let i=0;i<3;i++)wobblyLine(c,26+i*4,101,27+Math.min(1,score/150)*214-i*2,100,rgba(p.gold,.35),.8,90+i,.8);
+      txt(c,`${combo} 连砸`,277,79,17,style==='b'?p.gold:p.red,.13,31,'center');
+      // Skewed doodle battery / stamina.
+      wobblyLine(c,263,91,335,88,p.ink,1.5,28);wobblyLine(c,263,91,264,103,p.ink,1.5,29);wobblyLine(c,264,103,335,101,p.ink,1.5,30);wobblyLine(c,335,88,335,101,p.ink,1.5,31);wobblyLine(c,337,92,342,92,p.ink,3,32);for(let i=0;i<5;i++)paintMark(c,268+i*12,95,276+i*12,94,i<4?p.mint:p.soft,2,41+i)
+    }
+    function drawCrown(c,x,y,s,p,seed){c.save();c.translate(x,y);c.rotate(-.13);let pts=[[-.75,.45],[-.9,-.55],[-.3,-.18],[0,-.9],[.36,-.18],[.88,-.6],[.75,.48]];c.beginPath();pts.forEach(([px,py],i)=>i?c.lineTo(px*s+jit(seed+i,1),py*s+jit(seed+i+8,1)):c.moveTo(px*s,py*s));c.closePath();c.fillStyle=p.gold;c.fill();c.strokeStyle=p.ink;c.lineWidth=2.3;c.stroke();for(let i=-1;i<=1;i++)wobblyBlob(c,i*s*.5,-s*.36,s*.055,s*.07,p.red,null,seed+i+34,'oval',0);c.restore()}
+    function drawPig(g,pig,t){let {c,p,style}=g;let x=pig.x,y=pig.y+Math.sin(t*5+pig.phase)*2.5,s=pig.size,dir=pig.vx>=0?1:-1,type=pig.type,stroke=style==='d'?rgba(p.ink,.58):style==='b'?'#121716':p.ink,main=type==='gold'?p.gold:type==='bomb'?(style==='b'?'#596d67':style==='d'?'#876f68':'#565b61'):type==='runner'?(style==='b'?p.mint:style==='c'?'#dbe1e8':style==='d'?p.mint:p.pale):p.pink;
+      c.save();c.translate(x,y);c.scale(dir,1);let run=Math.sin(t*(type==='runner'?19:12)+pig.phase),leg=type==='runner'?37:25;
+      wobblyBlob(c,0,s*.82,s*.93,s*.17,rgba(style==='b'?'#101313':p.soft,.18),null,62,'oval',0);
+      // Legs come from behind the body, and alternate at different speeds.
+      for(let i=-1;i<=1;i+=2){let bx=i*s*.31,ey=s*.45+leg,ex=bx+run*(i===-1?15:-15);wobblyLine(c,bx,s*.36,ex,ey,stroke,style==='d'?2.2:3.1,51+i,2);wobblyLine(c,ex,ey,ex+(i===1?12:-10),ey+2+Math.abs(run)*3,stroke,2.3,54+i,1.5)}
+      if(type==='runner'){for(let i=0;i<3;i++)wobblyLine(c,-s*1.15-i*11,s*.18+i*5,-s*1.6-i*12,s*.2+i*5,style==='b'?p.mint:p.soft,1.7,77+i,1.6)}
+      // A curl, rough ears and one deliberately uneven silhouette.
+      wobblyLine(c,-s*.77,-s*.08,-s*1.08,-s*.32,stroke,2,68,2);spiral(c,-s*1.08,-s*.36,s*.2,{...p,red:stroke},69);
+      wobblyBlob(c,-s*.38,-s*.76,s*.22,s*.38,main,stroke,70,'spiky',style==='d'?1.3:2.7);
+      wobblyBlob(c,s*.42,-s*.74,s*.19,s*.35,main,stroke,71,'spiky',style==='d'?1.3:2.7);
+      let shapeKind=style==='a'?'pear':style==='b'?'spiky':style==='d'?'squircle':'oval';
+      wobblyBlob(c,0,0,s*(style==='d'?1.02:1),s*(style==='d'?.72:.76),main,stroke,72+g.idx,shapeKind,style==='d'?1.5:style==='a'?4.1:3.2);
+      if(style==='a'||style==='d')crayonStipple(c,0,0,s,s*.75,style==='a'?p.red:p.ink,76,style==='d'?120:78);
+      if(style==='c'){shape(c,-2,-2,s*1.02,s*.74,73,'oval');c.strokeStyle=rgba(p.ink,.52);c.lineWidth=.8;c.stroke();shape(c,2,1,s*1.01,s*.73,74,'oval');c.stroke();crossHatch(c,-s*.74,s*.23,s*1.2,s*.34,rgba(p.ink,.29),53,18)}
+      if(style==='b'){paintMark(c,-s*.65,-s*.42,s*.54,-s*.34,p.gold,3.4,87);for(let i=0;i<3;i++)wobblyLine(c,-s*.64+i*5,s*.39,-s*.5+i*7,s*.56,p.pink,2.2,88+i,1.3)}
+      // Cheeks intentionally overrun the body line.
+      if(style==='a'||style==='d'){wobblyBlob(c,-s*.61,s*.16,s*.24,s*.17,p.pink,null,79,'oval',0);wobblyBlob(c,s*.56,s*.17,s*.23,s*.16,p.pink,null,80,'oval',0)}
+      if(style==='d'){wobblyBlob(c,-s*.6,s*.15,s*.25,s*.18,p.red,null,81,'oval',0);wobblyBlob(c,s*.6,s*.16,s*.25,s*.18,p.red,null,82,'oval',0)}
+      // A crooked snout, and style-specific expressions.
+      let snoutFill=style==='b'?p.gold:style==='c'?p.pale:style==='d'?'#efb3a1':'#f8b8af';
+      wobblyBlob(c,s*.37,s*.06,s*.37,s*.25,snoutFill,stroke,83,'oval',style==='d'?1:2);
+      wobblyBlob(c,s*.2,s*.055,s*.045,s*.065,stroke,null,84,'oval',0);wobblyBlob(c,s*.54,s*.014,s*.045,s*.06,stroke,null,85,'oval',0);
+      if(style==='a'){wobblyLine(c,-s*.43,-s*.27,-s*.18,-s*.25,stroke,2.8,91);wobblyBlob(c,-s*.32,-s*.18,s*.048,s*.07,stroke,null,92,'oval',0);wobblyLine(c,-s*.47,-s*.38,-s*.21,-s*.46,stroke,2.4,93)}
+      if(style==='b'){wobblyLine(c,-s*.56,-s*.41,-s*.14,-s*.31,stroke,5,91);wobblyBlob(c,-s*.32,-s*.16,s*.065,s*.07,stroke,null,92,'oval',0);paintMark(c,-s*.7,s*.37,-s*.25,s*.31,p.mint,2,91)}
+      if(style==='c'){wobblyBlob(c,-s*.53,-s*.24,s*.19,s*.22,p.pale,p.ink,92,'oval',1.5);wobblyBlob(c,-s*.12,-s*.28,s*.17,s*.21,p.pale,p.ink,93,'oval',1.5);wobblyBlob(c,-s*.39,-s*.23,s*.052,s*.1,p.ink,null,94,'oval',0);wobblyBlob(c,-s*.26,-s*.26,s*.052,s*.1,p.ink,null,95,'oval',0);wobblyBlob(c,-s*.41,s*.28,s*.13,s*.16,p.red,p.ink,96,'oval',1);wobblyLine(c,-s*.89,-s*.13,-s*1.01,s*.08,p.ink,1.5,99)}
+      if(style==='d'){wobblyBlob(c,-s*.41,-s*.19,s*.048,s*.075,p.ink,null,91,'oval',0);wobblyBlob(c,s*.06,-s*.18,s*.048,s*.075,p.ink,null,92,'oval',0);wobblyLine(c,-s*.11,s*.28,s*.02,s*.3,p.ink,1.4,93,.5)}
+      if(type==='gold')drawCrown(c,-s*.06,-s*.9,s*.4,p,101);
+      if(type==='bomb'){wobblyLine(c,-s*.1,-s*.78,s*.14,-s*1.17,stroke,3,102);star(c,s*.18,-s*1.23,7,p.red,p.ink,103)}
+      if(type==='runner'){wobblyBlob(c,-s*.72,-s*.51,s*.05,s*.11,p.mint,null,105,'oval',0)}
+      c.restore();
+      let bubble=type==='runner'?'别砸我!':type==='bomb'?'救命!!':type==='gold'?'房租晚两天!':'诶?';let by=y-s-27;let bx=clamp(x,85,280);if(type==='runner'||type==='gold'){tear(c,bx-52,by-11,104,25,style==='b'?p.gold:style==='d'?p.pale:p.pale,style==='b'?null:rgba(p.ink,.45),106+pig.phase);txt(c,bubble,bx,by+2,type==='gold'?14:16,style==='b'?'#171b1a':style==='c'?p.red:p.ink,-.08,107,'center')}}
+    function drawHammer(g,t){let {c,p,style,hit}=g;let active=hit&&t-hit.time<.43;let x=active?hit.x+44:306,y=active?hit.y-48:186,rot=active?(-.65+Math.sin((t-hit.time)/.43*Math.PI)*1.1):-.3;c.save();c.translate(x,y);c.rotate(rot);wobblyLine(c,0,0,42,72,style==='b'?p.gold:p.ink,8,501,2);wobblyLine(c,4,0,46,72,style==='b'?p.gold:p.soft,3,502,1);wobblyBlob(c,-2,-10,39,17,style==='d'?p.pink:style==='b'?p.pink:p.red,p.ink,503,'squircle',style==='d'?1.6:3);wobblyLine(c,-28,-18,-18,-20,p.pale,2,504);c.restore();if(active){for(let i=0;i<4;i++)wobblyLine(c,hit.x-35+i*20,hit.y-40,hit.x-43+i*20,hit.y-60,p.gold,2,505+i)}}
+    function drawButtons(g){let {c,p,style}=g;let labels=['猫爪暴走','拍桌震击','全屏狂爆'];let fills=style==='b'?[p.pink,p.mint,p.gold]:style==='c'?[p.pale,p.pale,p.pale]:style==='d'?[p.mint,p.pink,p.gold]:[p.button,p.gold,p.mint];
+      for(let i=0;i<3;i++){let x=11+i*115,y=556,w=107,h=59,ink=style==='b'?'#181b19':style==='c'?p.ink:p.ink;if(style==='b'){paintMark(c,x+5,y+13,x+w-2,y+7,fills[i],8,301+i);paintMark(c,x+2,y+33,x+w-6,y+27,fills[i],11,310+i);paintMark(c,x+8,y+50,x+w-11,y+43,fills[i],6,320+i)}else{tear(c,x,y,w,h,fills[i],style==='d'?rgba(p.ink,.3):p.ink,300+i);if(style==='a')paintMark(c,x+10,y+13,x+w-12,y+8,p.pale,2,322+i);if(style==='c'){for(let j=0;j<3;j++)wobblyLine(c,x+4,y+5+j*2,x+w-5,y+5+j*2,rgba(p.ink,.4),.7,330+i+j)}}
+        if(i===0){wobblyBlob(c,x+54,y+20,13,9,style==='c'?null:style==='b'?p.ink:p.pale,ink,410+i,'oval',1.3);for(let j=-1;j<=2;j++)wobblyBlob(c,x+39+j*9,y+9+(j%2)*2,3.5,4,style==='b'?p.ink:ink,null,413+j,'oval',0)}
+        if(i===1){wobblyLine(c,x+39,y+20,x+70,y+20,ink,3,422);for(let j=0;j<4;j++)wobblyLine(c,x+35+j*10,y+12,x+38+j*10,y+4,ink,1.8,423+j)}
+        if(i===2)lightning(c,x+55,y+18,14,{...p,gold:style==='b'?p.ink:p.red,ink},429);
+        txt(c,labels[i],x+w/2,y+45,14,ink,i===1?.025:-.025,430+i,'center')}
+      wobblyLine(c,6,540,353,538,rgba(p.ink,.55),2,601,2)
+    }
+    function drawEffects(g,t){let {c,p,style}=g;g.effects=g.effects.filter(e=>t-e.time<1.15);for(const e of g.effects){let age=t-e.time,f=age/1.15,fade=Math.max(0,1-f);c.save();c.globalAlpha=fade;let x=e.x+e.vx*age,y=e.y+e.vy*age+age*age*35,s=e.size*(1+f*.5);c.translate(x,y);c.rotate(e.rot+age*e.spin);if(e.kind==='star')star(c,0,0,s,e.color,p.ink,e.seed);if(e.kind==='coin')coin(c,0,0,s,p,e.seed);if(e.kind==='bolt')lightning(c,0,0,s,p,e.seed);if(e.kind==='spiral')spiral(c,0,0,s,p,e.seed);if(e.kind==='stroke')paintMark(c,-s,0,s,0,e.color,3,e.seed);c.restore()}
+      if(g.hit&&t-g.hit.time<.62){let h=g.hit,age=t-h.time;let radius=18+age*135;c.save();c.globalAlpha=Math.max(0,1-age/.62);shape(c,h.x,h.y,radius,radius*.72,71,'spiky');c.strokeStyle=style==='b'?p.mint:p.gold;c.lineWidth=4;c.stroke();shape(c,h.x,h.y,radius*.76,radius*.56,72,'spiky');c.strokeStyle=p.pale;c.lineWidth=2;c.stroke();txt(c,h.word,h.x,h.y-43-age*35,31+Math.sin(age*10)*4,style==='b'?p.gold:style==='c'?p.red:p.red,-.12,74,'center');txt(c,`+¥${h.value}`,h.x+20,h.y+28-age*50,20,p.ink,.12,76,'center');c.restore()}}
+    function draw(g,t){let {c,p,style}=g;c.clearRect(0,0,W,H);drawBackground(g,t);hud(g);for(const pig of [...g.pigs].sort((a,b)=>a.y-b.y))drawPig(g,pig,t);drawHammer(g,t);drawEffects(g,t);drawButtons(g);if(g.flash>0){c.fillStyle=rgba(style==='b'?p.gold:p.pale,g.flash*.13);c.fillRect(0,0,W,H)}}
+    function burst(g,x,y,t,scale=1){let kinds=['star','coin','bolt','spiral','stroke'];for(let i=0;i<21*scale;i++){let a=TAU*i/(21*scale)+rand(i+g.idx)*.28,sp=85+rand(i*12+g.idx)*125;g.effects.push({kind:kinds[i%5],x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-30,size:(5+rand(i+4)*8)*(i%5===1?.82:1),color:i%3===0?g.p.pink:i%3===1?g.p.gold:g.p.mint,time:t,rot:rand(i*8)*TAU,spin:(rand(i*11)-.5)*8,seed:i+g.idx*40})}}
+    function smash(g,x,y,skill=0){let t=performance.now()/1000,pig=g.pigs.reduce((best,v)=>Math.hypot(v.x-x,v.y-y)<Math.hypot(best.x-x,best.y-y)?v:best,g.pigs[0]);let target=skill===3?g.pigs:[pig];for(let v of target){let value=v.type==='gold'?38:v.type==='bomb'?26:v.type==='runner'?24:12;g.score+=value;g.combo++;burst(g,v.x,v.y,t,skill===3?1.5:1);v.vx*=-1.16;v.vy=(rand(g.combo*4)-.5)*70;v.x=clamp(v.x+v.vx*.07,45,315);v.y=clamp(v.y-18,252,479);g.hit={x:v.x,y:v.y,time:t,word:v.type==='gold'?'发财了!!':v.type==='bomb'?'BOOM!!':skill===1?'喵爪!!':skill===2?'咚!!':'碎了!!',value}}if(skill===2){for(const v of g.pigs){v.vy=-Math.abs(v.vy)-55;v.vx*=1.15}}g.flash=1}
+    for(const g of games){g.canvas.addEventListener('pointerdown',ev=>{let box=g.canvas.getBoundingClientRect(),x=(ev.clientX-box.left)/box.width*W,y=(ev.clientY-box.top)/box.height*H;if(y>544){let skill=clamp(Math.floor(x/120)+1,1,3);smash(g,x,370,skill)}else smash(g,x,y)});g.canvas.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();smash(g,180,370)}})}
+    function frame(ms){let t=ms/1000,dt=Math.min(.05,(ms-lastTime)/1000);lastTime=ms;boil=Math.floor(ms/142.86)%3;if(reduced)boil=0;for(const g of games){if(!reduced){for(const v of g.pigs){v.x+=v.vx*dt;v.y+=v.vy*dt;v.vy+=Math.sin(t*2.5+v.phase)*3*dt;if(v.x<48||v.x>314){v.x=clamp(v.x,48,314);v.vx*=-1;v.vy+=(rand(Math.floor(t*6)+v.phase)-.5)*36}if(v.y<252||v.y>482){v.y=clamp(v.y,252,482);v.vy*=-1}v.vx+=Math.sin(t*2+v.phase)*6*dt}}g.flash=Math.max(0,g.flash-dt*3);draw(g,t)}requestAnimationFrame(frame)}requestAnimationFrame(frame);
+  })();
+  </script>
+</body>
+</html>

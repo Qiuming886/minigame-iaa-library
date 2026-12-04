@@ -1,0 +1,177 @@
+// Fill with the rewarded-video unit from the target platform console.
+export const AD_UNIT_ID = '';
+// Piggy Trot Theme: entirely local Web Audio synthesis.
+export const BGM_TRACKS = { play: './assets/audio/bgm_play.m4a', chill: './assets/audio/bgm_chill.m4a'};
+// Development only: never submit a build with simulated ad rewards enabled.
+export const ENABLE_AD_PREVIEW = false;
+
+export const PERKS = Object.freeze([
+  { id: 'bigHammer', icon: 'mallet', name: '巨无霸锤头', note: '砸击范围 +45%'},
+  { id: 'redbullHamster', icon: 'hamster', name: '仓鼠喝红牛', note: '仓鼠攻速 ×2 · 至少赠送 1 只'},
+  { id: 'critGoldRain', icon: 'coin', name: '暴击爆金雨', note: '暴击金币 +30%'},
+  { id: 'bossBuster', icon: 'shield', name: '老板克星', note: '黑锅直接反杀赚金币'},
+  { id: 'comboFlow', icon: 'bolt', name: '闪电连击', note: '连击不易断 · 每次 +2'},
+  { id: 'coinMagnet', icon: 'coin', name: '磁场吸金', note: '本局砸猪金币 +35%'}
+].map(Object.freeze));
+export const DAILY_QUESTS = Object.freeze([
+  { id: 'smash', name: '砸碎 15 只猪', target: 15, coins: 180 },
+  { id: 'care', name: '小屋照料 1 次', target: 1, stamina: 2 },
+  { id: 'grow', name: '升级或合成 1 次', target: 1, coins: 260 }
+].map(Object.freeze));
+
+export const CHECKIN_REWARDS = Object.freeze([
+  { name: '¥188 摸鱼启动金', coins: 188 },
+  { name: 'Lv.2 摸鱼小猪仔', pigLevel: 2, fallbackCoins: 288 },
+  { name: '¥488 奶茶补贴', coins: 488 },
+  { name: '体力补满 + 开局暴走', staminaFull: true },
+  { name: '¥1,200 暴富红包', coins: 1200 },
+  { name: 'Lv.3 招财胖金猪', pigLevel: 3, fallbackCoins: 888 },
+  { name: '¥3,888 逆袭大奖 + 暴走', coins: 3888, staminaFull: true }
+].map(Object.freeze));
+
+export const THEMES = [
+  { id: 'jungle', icon: 'grass', name: '涂鸦丛林', props: ['palm','rock','bush','mushroom','hollow','fern','log','flowers','vine'] },
+  { id: 'office', icon: 'office', name: '摸鱼办公桌', props: ['monitor','coffee','cactus','papers','boxes','stapler','keyboard','files','chair'] },
+  { id: 'beach', icon: 'beach', name: '速写海岛滩', props: ['umbrella','coconuts','shell','ring','castle','bucket','starfish','cooler','surfboard'] },
+  { id: 'store', icon: 'store', name: '深夜便利店', props: ['shelf','basket','noodles','crate','cat','bottle','snacks','register','fridge'] },
+  { id: 'nightmarket', icon: 'pot', name: '街头涂鸦夜市', props: ['grill','stool','jellycart','ringstall','marketumbrella','beercrate','lanternpost','stewpot','menuboard'] },
+  { id: 'subway', icon: 'train', name: '早高峰地铁站', props: ['traindoor','backpack','turnstile','bench','ticketmachine','briefcase','platformsign','stationbin','routeboard'] },
+  { id: 'carnival', icon: 'wheel', name: '周末游乐场', props: ['carousel','gift','popcorn','balloonbooth','clawmachine','teddy','parksign','basketball','ticketbooth'] },
+  { id: 'bathhouse', icon: 'tub', name: '东北大澡堂', props: ['tub','towel','duck','bed','basin','slipper','bottle','heater','sign'] },
+  { id: 'mahjong', icon: 'tile', name: '奶奶麻将馆', props: ['mjtable','tile','mug','seeds','fan','stool','catstatue','thermos','lantern'] },
+  { id: 'gym', icon: 'gym', name: '办卡不去年卡房', props: ['dumbbell','treadmill','yogaball','protein','scale','rope','rack','jug','sandbag'] },
+  { id: 'hotpot', icon: 'pot', name: '凌晨海底捞', props: ['pot','beef','tripe','sauce','bench','apron','icejelly','chopsticks','neon'] },
+  { id: 'moon', icon: 'moon', name: '梦想月球基地', props: ['rocket','meteor','rover','radar','moondome','spacebox','helmet','moonflag','solar'] }
+];
+export const BILLS = [
+  { name: '本月奶茶续命债', target: 150 },
+  { name: '老板画的大饼债', target: 450 },
+  { name: '防晒霜分期账单', target: 1200 },
+  { name: '凌晨三点关东煮债', target: 3000 },
+  { name: '小龙虾啤酒局欠费', target: 7500 },
+  { name: '迟到扣工资补差', target: 18000 },
+  { name: '抓娃娃上头血本债', target: 45000 },
+  { name: '搓澡加盐奶浴账单', target: 95000 },
+  { name: '胡牌给红包应急债', target: 210000 },
+  { name: '一年只去一次私教债', target: 480000 },
+  { name: '甩面小哥加菜账单', target: 1100000 },
+  { name: '逃离地球船票尾款', target: 2600000 },
+  ...['丛林露营天幕债','人体工学椅分期债','马尔代夫VIP岛债','便利店包场宵夜债',
+    '夜市龙虾王冠债','头等舱升舱账单','游乐场VIP免排队债','搓澡黄金包间债',
+    '雀神锦标赛报名债','私教十年至尊卡债','火锅底料股东账单','火星买房首付账单']
+    .map((name, i) => ({ name, target: Math.round(2600000 * Math.pow(1.48, i+1) / 500) * 500 }))
+];
+
+export const RANK_TITLES = Object.freeze([
+  { stage: 1, title: '吃土实习生'}, { stage: 4, title: '奶茶自由人'},
+  { stage: 8, title: '摸鱼大师'}, { stage: 12, title: '拆迁暴发户'},
+  { stage: 16, title: '月球包租公'}, { stage: 21, title: '宇宙猪皇首富'}
+].map(Object.freeze));
+export const rankFor = stage => RANK_TITLES.filter(rank => rank.stage <= stage).at(-1)?.title || RANK_TITLES[0].title;
+export const PIG_NICKNAMES = Object.freeze(['暴富', '旺财', '摸鱼王', '小甜饼', '奶盖', '元宝']);
+export const SHINY_MESSAGE = '欧皇暴击！闪光限定猪！';
+
+export function billFor(stage) {
+  if (stage <= BILLS.length) return BILLS[Math.max(0, stage - 1)];
+  return { name: `打工人第${stage}月生存账单`, target: Math.round(BILLS.at(-1).target * Math.pow(1.48, stage - BILLS.length) / 500) * 500 };
+}
+export const weaponTierFor = level => level >= 9 ? 5 : level >= 6 ? 4 : level >= 3 ? 3 : level >= 1 ? 2 : 1;
+export const SKILLS = [
+  { id: 'weapon', short: '武器进化', tag: '越砸越强', name: '武器进化', icon: 'mallet', note: '红木锤 → 黄金锤 → 猫爪 → 雷电彩虹 → 鎏金财神巨爪', base: 75, max: 10 },
+  { id: 'resonance', short: '碎瓷共振', tag: '碎一震圈', name: '碎瓷共振波', icon: 'sparkle', note: '碎一只，震一圈', base: 110, max: 12 },
+  { id: 'hamster', short: '打工仓鼠', tag: '自动敲罐', name: '打工仓鼠军团', icon: 'hamster', note: '召唤自动敲罐搭子', base: 130, max: 10 },
+  { id: 'rare', short: '稀有雷达', tag: '稀有常来', name: '稀有猪雷达', icon: 'crown', note: '金猪、逃跑猪、炸弹猪更多', base: 100, max: 12 },
+  { id: 'crit', short: '暴击狂潮', tag: '连击暴富', name: '暴击连击狂潮', icon: 'bolt', note: '暴击率与金币倍率飙升', base: 95, max: 12 },
+  { id: 'time', short: '账单延期', tag: '多砸三秒', name: '账单延期券', icon: 'clock', note: '每级增加 3 秒 · 满级 +30 秒', base: 90, max: 10 }
+];
+
+export const PIGS = {
+  pink: { name: '偷懒粉猪', hp: 2, reward: 18 },
+  crystal: { name: '薄荷脆脆猪', hp: 1, reward: 30 },
+  disguise: { name: '偷溜伪装猪', hp: 2, reward: 36 },
+  runner: { name: '戏精长腿猪', hp: 2, reward: 54 },
+  gold: { name: '皇冠肥金猪', hp: 7, reward: 120 },
+  bomb: { name: '炸毛炸弹猪', hp: 2, reward: 24 },
+  freezer: { name: '冰镇摸鱼猪', icon: 'sparkle', hp: 2, reward: 48, unlockStage: 5, note: '砸碎 +2.5 秒！'},
+  magnet: { name: '吸金财神猪', icon: 'sparkle', hp: 3, reward: 68, unlockStage: 8, note: '砸碎惊出全场藏猪，再喷金币！'},
+  ghost: { name: '摸鱼隐身猪', icon: 'sparkle', hp: 2, reward: 96, unlockStage: 11, note: '现身击碎金币 ×3，暴走可抓隐身！'},
+  boss: { name: '巨型 BOSS 猪王', icon: 'sparkle', hp: 10, reward: 240, unlockStage: 15, note: '每砸一下喷金币，击碎爆大奖！'}
+};
+
+// Pig ratePerMinute values are coins/minute, never coins/second.
+// Home merge levels remain separate from the ten-species smashing album.
+export const BABY = { name: '幼崽奶猪', hp: 1, reward: 0, label: '带我回家!'};
+// Eight slots make Lv.8 reachable from Lv.1 through two-to-one merges.
+export const NEST_SLOTS = 8;
+export const MERGE_PIGS = [
+  { level: 1, name: '呆萌奶猪', ratePerMinute: 6 },
+  { level: 2, name: '墨镜潮猪', ratePerMinute: 16 },
+  { level: 3, name: '皇冠土豪猪', ratePerMinute: 42 },
+  { level: 4, name: '火箭飞猪', ratePerMinute: 100 },
+  { level: 5, name: '赛博财神猪', ratePerMinute: 220 },
+  { level: 6, name: '夜市烤串猪', ratePerMinute: 480 },
+  { level: 7, name: '游乐星光猪', ratePerMinute: 1050 },
+  { level: 8, name: '月球亿万猪皇', ratePerMinute: 2400 }
+];
+// V7.6: all idle rates are coins/minute. Ownership unlocks bonds; equipped slots pay rent.
+export const HOME_SLOTS = ['wall', 'floor', 'bed', 'decor', 'lamp', 'major'];
+export const SLOT_NAMES = { wall: '墙纸', floor: '地板', bed: '床铺', decor: '摆件', lamp: '灯饰', major: '大件'};
+export const HOME_THEMES = [
+  { id: 'forest', name: '奶油森林', shortName: '奶油森林', unlockStage: 1, rentMultiplier: 1.5, smashBonus: 0, note: '储蓄罐 ×1.5 · 房间裂纹完全修复'},
+  { id: 'cat', name: '吸猫电竞', shortName: '吸猫电竞', unlockStage: 3, rentMultiplier: 1.8, smashBonus: .15, note: '储蓄罐 ×1.8 · 砸猪金币 +15%'},
+  { id: 'mansion', name: '暴富豪宅', shortName: '暴富豪宅', unlockStage: 5, rentMultiplier: 2.2, smashBonus: .30, note: '储蓄罐 ×2.2 · 砸猪金币 +30% · 手绘金星'},
+  { id: 'cyber', name: '发疯工位', shortName: '发疯工位', unlockStage: 7, rentMultiplier: 1.45, smashBonus: .12, note: '房租 ×1.45 · 砸猪 +12%'},
+  { id: 'bath', name: '东北搓澡', shortName: '东北搓澡', unlockStage: 9, rentMultiplier: 1.55, smashBonus: .15, note: '房租 ×1.55 · 砸猪 +15%'},
+  { id: 'abstract', name: '抽象宇宙', shortName: '抽象宇宙', unlockStage: 11, rentMultiplier: 1.7, smashBonus: .18, note: '房租 ×1.7 · 砸猪 +18%'}
+];
+export const FURNITURE_ITEMS = [
+  { id: 'forest-wall', themeId: 'forest', slot: 'wall', name: '奶油碎花墙纸', price: 450, ratePerMinute: 1, note: '把小花画满整面墙'},
+  { id: 'forest-floor', themeId: 'forest', slot: 'floor', name: '暖木人字地板', price: 650, ratePerMinute: 2, note: '赤脚踩上去暖暖的'},
+  { id: 'forest-bed', themeId: 'forest', slot: 'bed', name: '云朵软床', price: 1000, ratePerMinute: 3, note: '纸箱床终于退休'},
+  { id: 'forest-decor', themeId: 'forest', slot: 'decor', name: '不死绿植角', price: 1400, ratePerMinute: 4, note: '连仙人掌都在摸鱼'},
+  { id: 'forest-lamp', themeId: 'forest', slot: 'lamp', name: '月亮落地灯', price: 2000, ratePerMinute: 5, note: '加班也有月光'},
+  { id: 'forest-major', themeId: 'forest', slot: 'major', name: '躺平懒人沙发', price: 2800, ratePerMinute: 7, note: '窝着就能赚房租'},
+  { id: 'cat-wall', themeId: 'cat', slot: 'wall', name: '薄荷手账格纹墙', price: 3200, ratePerMinute: 4, note: '猫爪偷偷按在格子里'},
+  { id: 'cat-floor', themeId: 'cat', slot: 'floor', name: '棋盘格涂鸦地砖', price: 4600, ratePerMinute: 5, note: '黑白格子也要画歪一点'},
+  { id: 'cat-bed', themeId: 'cat', slot: 'bed', name: '巨型猫窝床', price: 6600, ratePerMinute: 7, note: '今天轮到小猪吸猫'},
+  { id: 'cat-decor', themeId: 'cat', slot: 'decor', name: '三层纸箱猫爬架', price: 9400, ratePerMinute: 9, note: '纸箱才是猫的豪宅'},
+  { id: 'cat-lamp', themeId: 'cat', slot: 'lamp', name: '霓虹猫耳氛围灯', price: 12600, ratePerMinute: 12, note: '薄荷猫耳亮一整晚'},
+  { id: 'cat-major', themeId: 'cat', slot: 'major', name: '复古双人街机台', price: 16800, ratePerMinute: 16, note: '和打工搭子一起摸鱼'},
+  { id: 'mansion-wall', themeId: 'mansion', slot: 'wall', name: '鎏金星芒壁纸', price: 19200, ratePerMinute: 18, note: '每一颗星都是暴富愿望'},
+  { id: 'mansion-floor', themeId: 'mansion', slot: 'floor', name: '大理石金边地板', price: 28800, ratePerMinute: 24, note: '金线沿着奶油石纹跑'},
+  { id: 'mansion-bed', themeId: 'mansion', slot: 'bed', name: '皇冠丝绒猪床', price: 42000, ratePerMinute: 32, note: '今日起小猪正式登基'},
+  { id: 'mansion-decor', themeId: 'mansion', slot: 'decor', name: '招财金猪展柜', price: 57600, ratePerMinute: 42, note: '财运也要好好收藏'},
+  { id: 'mansion-lamp', themeId: 'mansion', slot: 'lamp', name: '浮空水晶吊灯', price: 74400, ratePerMinute: 55, note: '水晶把月光折成小星星'},
+  { id: 'mansion-major', themeId: 'mansion', slot: 'major', name: '私人奶茶自助吧台', price: 102000, ratePerMinute: 72, note: '从此实现奶茶自由'},
+  { id: 'cyber-wall', themeId: 'cyber', slot: 'wall', name: '吗喽便利贴墙', price: 50000, ratePerMinute: 20, note: '吗喽便利贴墙'},
+  { id: 'cyber-floor', themeId: 'cyber', slot: 'floor', name: '防发疯拼接软垫', price: 100000, ratePerMinute: 40, note: '防发疯拼接软垫'},
+  { id: 'cyber-bed', themeId: 'cyber', slot: 'bed', name: '工位行军折叠床', price: 150000, ratePerMinute: 60, note: '工位行军折叠床'},
+  { id: 'cyber-decor', themeId: 'cyber', slot: 'decor', name: '电子木鱼功德柱', price: 200000, ratePerMinute: 80, note: '电子木鱼功德柱'},
+  { id: 'cyber-lamp', themeId: 'cyber', slot: 'lamp', name: '禁止蕉绿香蕉灯', price: 250000, ratePerMinute: 100, note: '禁止蕉绿香蕉灯'},
+  { id: 'cyber-major', themeId: 'cyber', slot: 'major', name: '全自动摸鱼工位舱', price: 300000, ratePerMinute: 120, note: '全自动摸鱼工位舱'},
+  { id: 'bath-wall', themeId: 'bath', slot: 'wall', name: '复古搓澡瓷砖墙', price: 160000, ratePerMinute: 60, note: '复古搓澡瓷砖墙'},
+  { id: 'bath-floor', themeId: 'bath', slot: 'floor', name: '防滑鹅卵石澡地', price: 320000, ratePerMinute: 120, note: '防滑鹅卵石澡地'},
+  { id: 'bath-bed', themeId: 'bath', slot: 'bed', name: '东北大花热炕头', price: 480000, ratePerMinute: 180, note: '东北大花热炕头'},
+  { id: 'bath-decor', themeId: 'bath', slot: 'decor', name: '巨型枸杞保温杯', price: 640000, ratePerMinute: 240, note: '巨型枸杞保温杯'},
+  { id: 'bath-lamp', themeId: 'bath', slot: 'lamp', name: '浴霸四眼小太阳', price: 800000, ratePerMinute: 300, note: '浴霸四眼小太阳'},
+  { id: 'bath-major', themeId: 'bath', slot: 'major', name: '实木泡泡大澡盆', price: 960000, ratePerMinute: 360, note: '实木泡泡大澡盆'},
+  { id: 'abstract-wall', themeId: 'abstract', slot: 'wall', name: 'V我50星空墙', price: 480000, ratePerMinute: 180, note: 'V我50星空墙'},
+  { id: 'abstract-floor', themeId: 'abstract', slot: 'floor', name: '反重力云朵棋盘', price: 960000, ratePerMinute: 360, note: '反重力云朵棋盘'},
+  { id: 'abstract-bed', themeId: 'abstract', slot: 'bed', name: '悬浮飞碟睡眠舱', price: 1440000, ratePerMinute: 540, note: '悬浮飞碟睡眠舱'},
+  { id: 'abstract-decor', themeId: 'abstract', slot: 'decor', name: '墨镜金香蕉雕塑', price: 1920000, ratePerMinute: 720, note: '墨镜金香蕉雕塑'},
+  { id: 'abstract-lamp', themeId: 'abstract', slot: 'lamp', name: '迪斯科炫彩灯球', price: 2400000, ratePerMinute: 900, note: '迪斯科炫彩灯球'},
+  { id: 'abstract-major', themeId: 'abstract', slot: 'major', name: '星际暴富印钞机', price: 2880000, ratePerMinute: 1080, note: '星际暴富印钞机'}
+];
+// Kept as an export alias for existing consumers; new saves use ownedItems/equipped.
+export const FURNITURE = FURNITURE_ITEMS;
+export const LEGACY_FURNITURE = {
+  bed: { id: 'forest-bed'}, plant: { id: 'forest-decor'},
+  lamp: { id: 'forest-lamp'}, sofa: { id: 'forest-major'},
+  fridge: { id: 'mansion-major'}, arcade: { id: 'cat-major'}
+};
+export const SCRATCH_REWARDS = [
+  { id: 'coins', name: '房东退押金 +¥188', amount: 188 },
+  { id: 'fury', name: '猫爪暴走 10 秒', amount: 10 },
+  { id: 'stamina', name: '续命体力 +1', amount: 1 },
+  { id: 'baby', name: '领回一只奶猪', amount: 1 }
+];

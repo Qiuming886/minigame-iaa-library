@@ -1,0 +1,155 @@
+TAP version 13
+# Subtest: first hit starts 25 second bill and consumes one of five stamina
+ok 1 - first hit starts 25 second bill and consumes one of five stamina
+  ---
+  duration_ms: 0.875209
+  ...
+# Subtest: bill settlement records paid or unpaid without deducting wallet
+ok 2 - bill settlement records paid or unpaid without deducting wallet
+  ---
+  duration_ms: 0.6305
+  ...
+# Subtest: paid bill refunds one stamina once and never exceeds cap
+ok 3 - paid bill refunds one stamina once and never exceeds cap
+  ---
+  duration_ms: 0.107292
+  ...
+# Subtest: failed bill retains coins but does not refund stamina
+ok 4 - failed bill retains coins but does not refund stamina
+  ---
+  duration_ms: 0.074041
+  ...
+# Subtest: zero stamina blocks both first hit and next challenge without mutation
+ok 5 - zero stamina blocks both first hit and next challenge without mutation
+  ---
+  duration_ms: 0.278
+  ...
+# Subtest: stamina regenerates each 180 seconds with carryover and restores from save
+ok 6 - stamina regenerates each 180 seconds with carryover and restores from save
+  ---
+  duration_ms: 0.464375
+  ...
+# Subtest: completed rewarded ad refills stamina and arms opening catpaw frenzy
+ok 7 - completed rewarded ad refills stamina and arms opening catpaw frenzy
+  ---
+  duration_ms: 0.229709
+  ...
+# Subtest: six skills obey price, cap, and visible time and weapon growth
+ok 8 - six skills obey price, cap, and visible time and weapon growth
+  ---
+  duration_ms: 0.152542
+  ...
+# Subtest: combo grows inside window and resets outside window; crit and fury amplify damage
+ok 9 - combo grows inside window and resets outside window; crit and fury amplify damage
+  ---
+  duration_ms: 0.868583
+  ...
+# Subtest: reward extension only once after an unpaid bill
+ok 10 - reward extension only once after an unpaid bill
+  ---
+  duration_ms: 0.172125
+  ...
+# Subtest: blast clears table and awards coins, resonance chains to nearby pigs
+ok 11 - blast clears table and awards coins, resonance chains to nearby pigs
+  ---
+  duration_ms: 0.422375
+  ...
+# Subtest: save, load, malformed data and reset retain valid boundaries
+ok 12 - save, load, malformed data and reset retain valid boundaries
+  ---
+  duration_ms: 0.234667
+  ...
+# Subtest: eight pigs run autonomously and turn back at paper edges
+ok 13 - eight pigs run autonomously and turn back at paper edges
+  ---
+  duration_ms: 0.558916
+  ...
+# Subtest: hit scares nearby pigs into faster escape and gold pig tumbles on heavy hit
+ok 14 - hit scares nearby pigs into faster escape and gold pig tumbles on heavy hit
+  ---
+  duration_ms: 0.252917
+  ...
+# Subtest: table shock launches every pig and freezes movement for 1.5 seconds
+ok 15 - table shock launches every pig and freezes movement for 1.5 seconds
+  ---
+  duration_ms: 0.264791
+  ...
+# Subtest: four themes have nine matching covers and three layouts
+ok 16 - four themes have nine matching covers and three layouts
+  ---
+  duration_ms: 0.390917
+  ...
+# Subtest: new table has visible pigs and pigs hiding behind identified covers
+ok 17 - new table has visible pigs and pigs hiding behind identified covers
+  ---
+  duration_ms: 0.09525
+  ...
+# Subtest: tapping a hiding cover gives scare coins and combo, then pig escapes unharmed for pursuit
+ok 18 - tapping a hiding cover gives scare coins and combo, then pig escapes unharmed for pursuit
+  ---
+  duration_ms: 0.307792
+  ...
+# Subtest: shock flushes every hidden pig and stuns all for 1.5 seconds
+ok 19 - shock flushes every hidden pig and stuns all for 1.5 seconds
+  ---
+  duration_ms: 0.2585
+  ...
+# Subtest: disguise pig carries its cover on tiny stealth steps and reveals for double cash
+ok 20 - disguise pig carries its cover on tiny stealth steps and reveals for double cash
+  ---
+  duration_ms: 0.215208
+  ...
+# Subtest: empty cover shakes and may release a themed hand drawn creature
+ok 21 - empty cover shakes and may release a themed hand drawn creature
+  ---
+  duration_ms: 0.09675
+  ...
+# Subtest: fury can one shot a hidden pig, while regular cover taps cannot
+ok 22 - fury can one shot a hidden pig, while regular cover taps cannot
+  ---
+  duration_ms: 0.127666
+  ...
+# Subtest: six pig album unlocks once, adds five percent per kind, persists and resets
+ok 23 - six pig album unlocks once, adds five percent per kind, persists and resets
+  ---
+  duration_ms: 0.439875
+  ...
+# Subtest: upgraded hamster pulls a hiding pig out and chases it for a separate hit
+ok 24 - upgraded hamster pulls a hiding pig out and chases it for a separate hit
+  ---
+  duration_ms: 0.488333
+  ...
+# Subtest: unpaid retry never unlocks a bill and preserves earnings wallet, upgrades and album
+ok 25 - unpaid retry never unlocks a bill and preserves earnings wallet, upgrades and album
+  ---
+  duration_ms: 0.35225
+  ...
+# Subtest: exact target unlocks stage two and office only after a paid settlement
+ok 26 - exact target unlocks stage two and office only after a paid settlement
+  ---
+  duration_ms: 0.080375
+  ...
+# Subtest: panorama covers have three size tiers and spread through all nine depth regions
+ok 27 - panorama covers have three size tiers and spread through all nine depth regions
+  ---
+  duration_ms: 0.332042
+  ...
+# Subtest: pigs bounce at every expanded world boundary
+ok 28 - pigs bounce at every expanded world boundary
+  ---
+  duration_ms: 0.117625
+  ...
+# Subtest: V5 save migrates to nine panorama covers without losing wallet, skills, album or stamina
+ok 29 - V5 save migrates to nine panorama covers without losing wallet, skills, album or stamina
+  ---
+  duration_ms: 0.496417
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54.237584

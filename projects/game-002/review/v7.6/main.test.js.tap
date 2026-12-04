@@ -1,0 +1,60 @@
+TAP version 13
+# Subtest: failed result offers upgrades and +8 seconds, then retries stage one with the upgrade
+ok 1 - failed result offers upgrades and +8 seconds, then retries stage one with the upgrade
+  ---
+  duration_ms: 21.318708
+  ...
+# Subtest: paid result unlocks the next bill and switches jungle to office
+ok 2 - paid result unlocks the next bill and switches jungle to office
+  ---
+  duration_ms: 5.558834
+  ...
+# Subtest: empty-ground drag owns camera and does not hit pigs moving under the pointer
+ok 3 - empty-ground drag owns camera and does not hit pigs moving under the pointer
+  ---
+  duration_ms: 4.506292
+  ...
+# Subtest: pig-started swipe hits immediately and never drags the camera
+ok 4 - pig-started swipe hits immediately and never drags the camera
+  ---
+  duration_ms: 5.469875
+  ...
+# Subtest: direction hint and panorama range navigate without spending stamina or hitting
+ok 5 - direction hint and panorama range navigate without spending stamina or hitting
+  ---
+  duration_ms: 4.093959
+  ...
+# Subtest: home card pauses active bill and supports return from result without losing round state
+ok 6 - home card pauses active bill and supports return from result without losing round state
+  ---
+  duration_ms: 11.570833
+  ...
+# Subtest: scratch remains paused during reveal feedback, shortcut pays once and closing resumes bill
+ok 7 - scratch remains paused during reveal feedback, shortcut pays once and closing resumes bill
+  ---
+  duration_ms: 11.605125
+  ...
+# Subtest: rain gesture catches cash without smashing pigs, panning or spending another stamina
+ok 8 - rain gesture catches cash without smashing pigs, panning or spending another stamina
+  ---
+  duration_ms: 3.474791
+  ...
+# Subtest: net button captures baby to nest and leaves six original smashing album entries intact
+ok 9 - net button captures baby to nest and leaves six original smashing album entries intact
+  ---
+  duration_ms: 4.630375
+  ...
+# Subtest: home Escape from outside the drawer collapses it first, then returns to the game
+ok 10 - home Escape from outside the drawer collapses it first, then returns to the game
+  ---
+  duration_ms: 4.242041
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 115.883166

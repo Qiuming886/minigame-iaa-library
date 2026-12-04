@@ -1,0 +1,14 @@
+LOCAL index.html
+LOCAL src/main.js
+LOCAL src/eventView.js
+LOCAL src/doodleStage.js
+LOCAL src/panorama.js
+LOCAL src/model.js
+LOCAL src/config.js
+LOCAL src/homeView.js
+LOCAL src/homeArt.js
+LOCAL src/vfx2d.js
+LOCAL src/audio.js
+LOCAL src/iaa.js
+LOCAL styles.css
+PASS: 13 local runtime files; no external CDN, remote fonts or missing imports.

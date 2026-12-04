@@ -1,0 +1,190 @@
+TAP version 13
+# Subtest: scratch awards coins once and persists its unrevealed prize
+ok 1 - scratch awards coins once and persists its unrevealed prize
+  ---
+  duration_ms: 2.311792
+  ...
+# Subtest: scratch awards fury once and persists its unrevealed prize
+ok 2 - scratch awards fury once and persists its unrevealed prize
+  ---
+  duration_ms: 0.28075
+  ...
+# Subtest: scratch awards stamina once and persists its unrevealed prize
+ok 3 - scratch awards stamina once and persists its unrevealed prize
+  ---
+  duration_ms: 0.192792
+  ...
+# Subtest: scratch awards baby once and persists its unrevealed prize
+ok 4 - scratch awards baby once and persists its unrevealed prize
+  ---
+  duration_ms: 0.181292
+  ...
+# Subtest: scratch stamina respects 5/5 cap and baby prize pays exact subsidy for a full nest
+ok 5 - scratch stamina respects 5/5 cap and baby prize pays exact subsidy for a full nest
+  ---
+  duration_ms: 0.146625
+  ...
+# Subtest: money rain creates 12–16 cash and 2–3 fake bombs, cash awards exact amount once
+ok 6 - money rain creates 12–16 cash and 2–3 fake bombs, cash awards exact amount once
+  ---
+  duration_ms: 0.242292
+  ...
+# Subtest: fake bomb only removes one rain second, never any wallet, bill earnings or stamina
+ok 7 - fake bomb only removes one rain second, never any wallet, bill earnings or stamina
+  ---
+  duration_ms: 0.199708
+  ...
+# Subtest: rain swipe detects fast segments and excludes unreleased, missed and collected items
+ok 8 - rain swipe detects fast segments and excludes unreleased, missed and collected items
+  ---
+  duration_ms: 0.084625
+  ...
+# Subtest: midpoint and rare break triggers stay unique, exclusive, bounded and reset per round
+ok 9 - midpoint and rare break triggers stay unique, exclusive, bounded and reset per round
+  ---
+  duration_ms: 0.478666
+  ...
+# Subtest: one occasional baby spawns alive and remains inside panorama and eight-pig cap
+ok 10 - one occasional baby spawns alive and remains inside panorama and eight-pig cap
+  ---
+  duration_ms: 0.3305
+  ...
+# Subtest: tapping baby captures alive into six slots without break or smashing album changes
+ok 11 - tapping baby captures alive into six slots without break or smashing album changes
+  ---
+  duration_ms: 0.187958
+  ...
+# Subtest: full nest converts capture to exact ¥60 subsidy and blast preserves babies alive
+ok 12 - full nest converts capture to exact ¥60 subsidy and blast preserves babies alive
+  ---
+  duration_ms: 0.155083
+  ...
+# Subtest: all five merge tiers pay specified rates, same-level merges upgrade one slot and free one
+ok 13 - all five merge tiers pay specified rates, same-level merges upgrade one slot and free one
+  ---
+  duration_ms: 0.251083
+  ...
+# Subtest: different-level, empty, same slot, invalid slot and capped Lv.5 merges are refused without mutation
+ok 14 - different-level, empty, same slot, invalid slot and capped Lv.5 merges are refused without mutation
+  ---
+  duration_ms: 0.250041
+  ...
+# Subtest: adoption cost slowly increases, insufficient funds/full nest never charge money
+ok 15 - adoption cost slowly increases, insufficient funds/full nest never charge money
+  ---
+  duration_ms: 0.083375
+  ...
+# Subtest: furniture purchases settle minute income before installing and never charge twice
+ok 16 - furniture purchases settle minute income before installing and never charge twice
+  ---
+  duration_ms: 0.804542
+  ...
+# Subtest: merge settles the prior minute rate and combined online/offline rent caps at two hours
+ok 17 - merge settles the prior minute rate and combined online/offline rent caps at two hours
+  ---
+  duration_ms: 0.441166
+  ...
+# Subtest: regular/double idle claims clear bank and cannot replay or advance current bill progress
+ok 18 - regular/double idle claims clear bank and cannot replay or advance current bill progress
+  ---
+  duration_ms: 0.243583
+  ...
+# Subtest: V5 migration preserves wallet, skills, album, stamina and challenge; V7 is durable and resettable
+ok 19 - V5 migration preserves wallet, skills, album, stamina and challenge; V7 is durable and resettable
+  ---
+  duration_ms: 0.420042
+  ...
+# Subtest: V6 migration preserves wallet, skills, album, stamina and challenge; V7 is durable and resettable
+ok 20 - V6 migration preserves wallet, skills, album, stamina and challenge; V7 is durable and resettable
+  ---
+  duration_ms: 0.336375
+  ...
+# Subtest: malformed V7 home state is sanitized and future timestamps cannot mint phantom offline earnings
+ok 21 - malformed V7 home state is sanitized and future timestamps cannot mint phantom offline earnings
+  ---
+  duration_ms: 0.136791
+  ...
+# Subtest: V7.6 catalog has exactly three themes, six unique slots per theme and the specified economy
+ok 22 - V7.6 catalog has exactly three themes, six unique slots per theme and the specified economy
+  ---
+  duration_ms: 0.225833
+  ...
+# Subtest: mixed-theme loadouts pay only equipped minute rates, with free switching and durable ownership
+ok 23 - mixed-theme loadouts pay only equipped minute rates, with free switching and durable ownership
+  ---
+  duration_ms: 0.408042
+  ...
+# Subtest: 奶油森林 bond unlocks at 6/6 ownership and updates both idle rent and real pig payouts
+ok 24 - 奶油森林 bond unlocks at 6/6 ownership and updates both idle rent and real pig payouts
+  ---
+  duration_ms: 0.161708
+  ...
+# Subtest: 吸猫电竞 bond unlocks at 6/6 ownership and updates both idle rent and real pig payouts
+ok 25 - 吸猫电竞 bond unlocks at 6/6 ownership and updates both idle rent and real pig payouts
+  ---
+  duration_ms: 0.098667
+  ...
+# Subtest: 暴富豪宅 bond unlocks at 6/6 ownership and updates both idle rent and real pig payouts
+ok 26 - 暴富豪宅 bond unlocks at 6/6 ownership and updates both idle rent and real pig payouts
+  ---
+  duration_ms: 0.084125
+  ...
+# Subtest: multiple owned bonds multiply rent and add smash bonuses even with a cross-theme loadout
+ok 27 - multiple owned bonds multiply rent and add smash bonuses even with a cross-theme loadout
+  ---
+  duration_ms: 0.22875
+  ...
+# Subtest: all six V7 IDs migrate without losing ownership, money or pigs and applying new minute rates
+ok 28 - all six V7 IDs migrate without losing ownership, money or pigs and applying new minute rates
+  ---
+  duration_ms: 0.274209
+  ...
+# Subtest: V7 migration respects the old two-hour cap and migrates each old item independently
+ok 29 - V7 migration respects the old two-hour cap and migrates each old item independently
+  ---
+  duration_ms: 0.638666
+  ...
+# Subtest: V7.5 sanitizes inventory and invalid loadouts while preserving already-earned savings at zero rate
+ok 30 - V7.5 sanitizes inventory and invalid loadouts while preserving already-earned savings at zero rate
+  ---
+  duration_ms: 0.110625
+  ...
+# Subtest: formal game entry remains local Canvas with no CDN, Three.js, image stickers or remote font requests
+ok 31 - formal game entry remains local Canvas with no CDN, Three.js, image stickers or remote font requests
+  ---
+  duration_ms: 1.449917
+  ...
+# Subtest: clicking every equipped slot uninstalls it, preserves collection bonds and settles old minute income
+ok 32 - clicking every equipped slot uninstalls it, preserves collection bonds and settles old minute income
+  ---
+  duration_ms: 0.743292
+  ...
+# Subtest: all five pigs produce exactly one minute rate in 60 seconds, with fractional seconds and partitioned accrual
+ok 33 - all five pigs produce exactly one minute rate in 60 seconds, with fractional seconds and partitioned accrual
+  ---
+  duration_ms: 5.80425
+  ...
+# Subtest: cat rejects all six purchases until bill 3, including failed retries
+ok 34 - cat rejects all six purchases until bill 3, including failed retries
+  ---
+  duration_ms: 0.210709
+  ...
+# Subtest: mansion rejects all six purchases until bill 5, including failed retries
+ok 35 - mansion rejects all six purchases until bill 5, including failed retries
+  ---
+  duration_ms: 0.098417
+  ...
+# Subtest: V7.5 stored balances survive intact and only new minute rates accrue online and offline
+ok 36 - V7.5 stored balances survive intact and only new minute rates accrue online and offline
+  ---
+  duration_ms: 0.292458
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 36
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67.452375
