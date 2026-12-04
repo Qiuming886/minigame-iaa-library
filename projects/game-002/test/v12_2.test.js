@@ -98,10 +98,10 @@ test('V12.2 H5 initial cover remains until an explicit entry, primary unlocks au
 });
 
 for(const [entry,modal] of [['home','home-modal'],['album','album-modal'],['welfare','welfare-modal']]){
-  test(`V12.2 H5 title ${entry} shortcut opens its real view without spending stamina`,async t=>{
+  test(`V12.2 H5 title ${entry} shortcut opens its real view over cover without spending stamina`,async t=>{
     const f=await h5Fixture(t);const stamina=f.state.stamina;
-    f.el('title-'+entry).dispatch('click');assert.equal(f.el('title-screen').hidden,true);assert.equal(f.el(modal).hidden,false);assert.equal(f.state.stamina,stamina);
-    if(entry==='album'){f.el('album-close').dispatch('click');assert.equal(document.activeElement,f.el('stage'));}
+    f.el('title-'+entry).dispatch('click');assert.equal(f.el('title-screen').hidden,false);assert.equal(f.el(modal).hidden,false);assert.equal(f.state.stamina,stamina);
+    if(entry==='album'){f.el('album-close').dispatch('click');assert.equal(document.activeElement,f.el('title-album'));}
     if(entry==='welfare')assert.equal(f.el('daily-quests').children.length,3);
   });
 }
@@ -159,8 +159,8 @@ test('V12.2 WeChat splash -> title -> play, no countdown or hidden-stage taps wh
   f.click('title-play');f.app.update(.55);assert.equal(a.screen,'play');assert.ok(f.unlocks()>0);a.update(.05);assert.ok(a.model.state.time<time);assert.ok(a.model.state.album.length>0);
 });
 
-for(const [entry,modal] of [['home','home'],['album','album'],['checkin','checkin']])test(`V12.2 WeChat title ${entry} shortcut and close return to stage`,t=>{
-  const f=native(t);f.app.skipSplash();f.click('title-'+entry);assert.equal(f.app.modal,modal);assert.equal(f.app.screen,'play');assert.equal(f.app.model.state.stamina,5);f.click('close');assert.equal(f.app.modal,null);
+for(const [entry,modal] of [['home','home'],['album','album'],['checkin','checkin']])test(`V12.2 WeChat title ${entry} shortcut and close return to title`,t=>{
+  const f=native(t);f.app.skipSplash();f.click('title-'+entry);assert.equal(f.app.modal,modal);assert.equal(f.app.screen,'title');assert.equal(f.app.model.state.stamina,5);f.click('close');assert.equal(f.app.modal,null);assert.equal(f.app.screen,'title');
 });
 
 for(const paid of [false,true])test(`V12.2 WeChat saved ${paid?'paid':'failed'} round continues correct stage`,t=>{
@@ -177,7 +177,7 @@ test('V12.2 WeChat both codex pages show ten unknowns and all ten live colors; c
   f.click('album-prev');assert.equal(a.albumPage,0);f.click('album-next');assert.equal(a.albumPage,1);
   a.model.state.album=types;
   for(let page=0;page<2;page++){a.albumPage=page;a.c.calls=[];a.render();assert.equal(f.texts().filter(s=>s==='???'||s==='?').length,0);for(const type of types.slice(page*5,page*5+5))assert.ok(f.texts().includes(PIGS[type].name));}
-  f.click('close');Object.assign(a.model.state,{phase:'settled',result:false});a.render();f.click('result-album');assert.equal(a.modal,'album');assert.equal(a.albumPage,0);
+  f.click('close');a.screen='play';Object.assign(a.model.state,{phase:'settled',result:false});a.render();f.click('result-album');assert.equal(a.modal,'album');assert.equal(a.albumPage,0);
   a.update(.1);assert.equal(a.model.state.phase,'settled');f.click('close');assert.ok(a.hits.some(h=>h.id==='next'));assert.equal(a.model.state.result,false);assert.equal(a.c.depth,0);
 });
 
@@ -219,7 +219,8 @@ for(const [entry,modal,close] of [['home','home-modal','home-close'],['album','a
   assert.equal(f.el('title-screen').hidden,false);assert.equal(f.el('scratch-modal').hidden,true);
   f.el('title-'+entry).dispatch('click');assert.equal(f.el(modal).hidden,false);
   f.frame(performance.now()+50);assert.equal(f.el('scratch-modal').hidden,true);assert.equal(f.state.events.active.reward,reward);
-  f.el(close).dispatch('click');f.frame(performance.now()+100);assert.equal(f.el('scratch-modal').hidden,false);assert.equal(f.state.events.active.reward,reward);
+  f.el(close).dispatch('click');f.frame(performance.now()+100);assert.equal(f.el('title-screen').hidden,false);assert.equal(f.el('scratch-modal').hidden,true);assert.equal(f.state.events.active.reward,reward);
+  f.el('title-play').dispatch('click');f.finishTransition();f.frame(performance.now()+150);assert.equal(f.el('scratch-modal').hidden,false);assert.equal(f.state.events.active.reward,reward);
 });
 
 for(const entry of ['home','album','checkin'])test(`V12.2 WeChat saved scratch survives title ${entry} shortcut and closing`,t=>{

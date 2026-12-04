@@ -495,10 +495,11 @@ function openAlbum(returnFocus=$('album-result'),fromTitle=false){
 $('album-result').addEventListener('click',()=>openAlbum());
 title=new TitleView(model,{audio,toggleMusic,
   play(){coinTransition(()=>{title.screen.hidden=true;titleResumePending=false;if(model.state.phase==='settled')advanceRound();else {announceNewPig();rewards.openPerks();$('stage').focus();}if(!rewards.blocking)handle(model.encounterVisiblePigs());updateHUD();});},
-  home(){audio.unlock();$('home-open').focus();openHome(true);},
-  album(){audio.unlock();openAlbum(model.state.phase==='settled'?$('album-result'):$('stage'),true);},
+  home(){audio.unlock();openHome(true);},
+  album(){audio.unlock();openAlbum($('title-album'),true);},
   welfare(){audio.unlock();titleShortcutActive=true;try{rewards.open();}finally{titleShortcutActive=false;}}
 });
+if(!audio.muted&&!document.hidden){audio.setMode('chill');audio.tryAutoplay();}
 if(!title.visible)rewards.openPerks();
 if(canUpdateEvents())eventView.update(performance.now());
 if (model.state.phase === 'settled') showResult(model.state.result);

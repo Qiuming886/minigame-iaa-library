@@ -105,7 +105,7 @@ export class WxGameApp {
   }
   titleShortcut(name){
     if(this.screen!=='title'||this.modal||this.adBusy)return;
-    this.audio.unlock();this.screen='play';this.open(name,true);
+    this.audio.unlock();this.open(name,true);
   }
   announceNewPig(){const message=this.model.takePigIntro();if(message){this.notice(message,5000);this.save();}}
   hide(){this.hidden=true;this.touchCancel();if(this.frameId!=null)this.cancelFrame(this.frameId);this.frameId=null;this.audio.setBackground(true);this.save();}

@@ -35,7 +35,12 @@ export class WxUI {
     a.vfx.update(a.hidden?0:dt,s.combo,s.fever);a.hits=[];
     c.setTransform(a.dpr,0,0,a.dpr,0,0);c.clearRect(0,0,w,a.height);c.fillStyle=P.paper;c.fillRect(0,0,w,a.height);
     if(a.screen==='splash'){this.splash();return;}
-    if(a.screen==='title'){this.title();if(a.vfx.transitioning){c.drawImage(a.fxCanvas,0,0,w,a.height);a.hits=[];}return;}
+    if(a.screen==='title'){
+      this.title();
+      if(a.modal){a.hits=[];if(a.modal==='home')this.home();if(a.modal==='checkin')this.checkin();if(a.modal==='album')this.album();}
+      if(a.vfx.transitioning){c.drawImage(a.fxCanvas,0,0,w,a.height);a.hits=[];}
+      return;
+    }
     const frozen=!!a.modal||a.adBusy||s.phase==='settled'||!!s.events.active;
     a.scene.tutorialVisible=!frozen&&!a.adBusy&&!a.hidden&&!a.vfx.transitioning;
     a.scene.update(frozen?0:dt,s,dt);c.drawImage(a.sceneCanvas,0,a.stageTop,w,a.stageHeight);

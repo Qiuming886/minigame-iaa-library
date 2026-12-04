@@ -19,7 +19,7 @@ export class TitleView {
     $('title-heading').innerHTML=titleLogoSVG();this.screen.hidden=false;
     this.music.addEventListener('click',()=>{if(this.visible){toggleMusic?.();this.updateMusic();}});
     for(const [id,action] of [['title-play',play],['title-home',home],['title-album',album],['title-welfare',welfare]]){
-      $(id).addEventListener('click',()=>{if(this.screen.hidden)return;if(id!=='title-play')this.screen.hidden=true;action();});
+      $(id).addEventListener('click',()=>{if(this.screen.hidden)return;action();});
     }
     this.canvas.addEventListener('click',e=>{const r=this.canvas.getBoundingClientRect();this.poke(titleHit((e.clientX-r.left)*TITLE_ART.width/r.width,(e.clientY-r.top)*TITLE_ART.height/r.height,performance.now()/1000,!!this.motion?.matches,this.pokes));});
     this.canvas.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.poke(TITLE_CAST[(this.keyPoke??0)%3].kind);this.keyPoke=(this.keyPoke??0)+1;}});

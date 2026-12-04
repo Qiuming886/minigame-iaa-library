@@ -55,6 +55,27 @@ export class GameAudio {
     catch { return Promise.resolve(false); }
     return this.resume();
   }
+  tryAutoplay() {
+    if(this.unlocked||this.muted||this.background||this.blocked||!this.tracks)return;
+    const hasWebAudioEl=typeof this.host?.Audio==='function';
+    const hasWxAudio=typeof this.host?.createInnerAudioContext==='function';
+    if(!hasWebAudioEl&&!hasWxAudio)return;
+    const key=this.mode==='chill'&&this.tracks.chill?'chill':'play', src=this.tracks[key];
+    if(!src)return;
+    try{
+      const el=hasWebAudioEl?new this.host.Audio(src):this.host.createInnerAudioContext();
+      el.loop=true;if(!hasWebAudioEl)el.src=src;
+      const vol=key==='chill'?.32:.48;el.volume=vol;
+      const p=el.play?.();
+      if(p&&typeof p.then==='function'){
+        p.then(()=>{
+          if(this.muted||this.background||this.blocked){try{el.pause?.();el.destroy?.();}catch{}return;}
+          if(this.bgmEl&&this.bgmEl!==el){try{el.pause?.();el.destroy?.();}catch{}return;}
+          this.bgmEl=el;this.bgmKey=key;this.bgmVolume=vol;this.unlocked=true;
+        }).catch(()=>{try{el.pause?.();el.destroy?.();}catch{}});
+      }else if(hasWxAudio){this.bgmEl=el;this.bgmKey=key;this.bgmVolume=vol;this.unlocked=true;}
+    }catch{}
+  }
   resume() {
     if(!this.ctx||!this.unlocked||this.muted||this.background||this.blocked)return Promise.resolve(false);
     if(this.ctx.state==='running'){this.startBGM();return Promise.resolve(true);}
