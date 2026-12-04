@@ -98,7 +98,7 @@ test('different-level, empty, same slot, invalid slot and capped Lv.8 merges are
 });
 
 test('adoption cost slowly increases, insufficient funds/full nest never charge money',()=>{
-  const g=game();g.state.wallet=1000;const cost=g.adoptionCost;assert.equal(cost,80);assert.equal(g.adoptBaby(1000)[0].kind,'adopt');assert.equal(g.state.wallet,920);assert.equal(g.adoptionCost,92);
+  const g=game();g.state.wallet=1000;const cost=g.adoptionCost;assert.equal(cost,80);assert.equal(g.adoptBaby(1000)[0].kind,'adopt');assert.equal(g.state.wallet,920);assert.equal(g.adoptionCost,102);
   g.state.wallet=0;assert.deepEqual(g.adoptBaby(1000),[]);assert.equal(g.state.home.adopted,1);
   g.state.wallet=1000;g.state.home.nest.fill(1);assert.deepEqual(g.adoptBaby(1000),[]);assert.equal(g.state.wallet,1000);
 });
@@ -147,8 +147,8 @@ test('malformed V7 home state is sanitized and future timestamps cannot mint pha
 
 test('V7.6 catalog has exactly six themes, six unique slots per theme and the specified economy',()=>{
   assert.equal(FURNITURE.length,36);assert.equal(new Set(FURNITURE.map(f=>f.id)).size,36);assert.equal(HOME_THEMES.length,6);
-  const prices=[[450,650,1000,1400,2000,2800],[3200,4600,6600,9400,12600,16800],[19200,28800,42000,57600,74400,102000],[50000,100000,150000,200000,250000,300000],[160000,320000,480000,640000,800000,960000],[480000,960000,1440000,1920000,2400000,2880000]];
-  const rates=[[1,2,3,4,5,7],[4,5,7,9,12,16],[18,24,32,42,55,72],[20,40,60,80,100,120],[60,120,180,240,300,360],[180,360,540,720,900,1080]];
+  const prices=[[450,650,1000,1400,2000,2800],[3200,4600,6600,9400,12600,16800],[30000,45000,66000,92000,120000,165000],[220000,440000,660000,880000,1100000,1320000],[1200000,2400000,3600000,4800000,6000000,7200000],[8000000,16000000,24000000,32000000,40000000,48000000]];
+  const rates=[[1,2,3,4,5,7],[4,5,7,9,12,16],[28,38,50,66,86,115],[90,180,270,360,450,540],[450,900,1350,1800,2250,2700],[2400,4800,7200,9600,12000,14400]];
   HOME_THEMES.forEach((theme,i)=>{const items=FURNITURE.filter(f=>f.themeId===theme.id);assert.deepEqual(items.map(f=>f.slot),HOME_SLOTS);assert.deepEqual(items.map(f=>f.price),prices[i]);assert.deepEqual(items.map(f=>f.ratePerMinute),rates[i]);assert.ok(items.every(f=>f.name&&f.note));});
   const g=game();assert.deepEqual(Object.values(g.state.home.equipped),Array(6).fill(null));assert.deepEqual(g.setProgress('unknown'),{owned:0,total:0,complete:false});
 });
@@ -157,9 +157,9 @@ test('mixed-theme loadouts pay only equipped minute rates, with free switching a
   const g=game();g.state.stage=5;g.state.wallet=1e6;g.receiveBaby(1000);
   assert.equal(g.buyFurniture('forest-wall',61000),true);assert.equal(g.state.home.bank,6);assert.equal(g.homeRatePerMinute,7);
   assert.equal(g.buyFurniture('cat-floor',121000),true);assert.equal(g.state.home.bank,13);assert.equal(g.homeRatePerMinute,12);
-  assert.equal(g.buyFurniture('mansion-major',181000),true);assert.equal(g.state.home.bank,25);assert.equal(g.homeRatePerMinute,84);
-  assert.equal(g.buyFurniture('cat-wall',241000),true);assert.equal(g.state.home.bank,109);assert.equal(g.homeRatePerMinute,87);
-  const wallet=g.state.wallet;assert.equal(g.equipFurniture('forest-wall',301000),true);assert.equal(g.state.home.bank,196);assert.equal(g.homeRatePerMinute,84);assert.equal(g.state.wallet,wallet);
+  assert.equal(g.buyFurniture('mansion-major',181000),true);assert.equal(g.state.home.bank,25);assert.equal(g.homeRatePerMinute,127);
+  assert.equal(g.buyFurniture('cat-wall',241000),true);assert.equal(g.state.home.bank,152);assert.equal(g.homeRatePerMinute,130);
+  const wallet=g.state.wallet;assert.equal(g.equipFurniture('forest-wall',301000),true);assert.equal(g.state.home.bank,282);assert.equal(g.homeRatePerMinute,127);assert.equal(g.state.wallet,wallet);
   assert.deepEqual(g.state.home.equipped,{wall:'forest-wall',floor:'cat-floor',bed:null,decor:null,lamp:null,major:'mansion-major'});
   assert.equal(g.state.home.ownedItems.length,4);
   for(const id of ['unknown','forest-bed']){const saved=g.save();assert.equal(g.equipFurniture(id,361000),false);assert.equal(g.save(),saved);}
@@ -173,16 +173,16 @@ for(const [index,theme] of HOME_THEMES.entries())test(`${theme.name} bond unlock
   assert.deepEqual(g.setProgress(theme.id),{owned:5,total:6,complete:false});assert.equal(g.homeRentMultiplier,1);assert.equal(g.homeSetBonus,0);
   const priorRate=g.homeRatePerMinute;g.buyFurniture(items[5].id,11000);close(g.state.home.bank,priorRate/6);
   assert.deepEqual(g.setProgress(theme.id),{owned:6,total:6,complete:true});assert.equal(g.homeRentMultiplier,[1.5,1.8,2.2,1.45,1.55,1.7][index]);assert.equal(g.homeSetBonus,[0,.15,.3,.12,.15,.18][index]);
-  assert.equal(g.homeRatePerMinute,[33,95.4,534.6,609,1953,6426][index]);close(g.accrueHome(21000),(priorRate+g.homeRatePerMinute)/6);
+  assert.equal(g.homeRatePerMinute,[33,95.4,842.6,2740.5,14647.5,85680][index]);close(g.accrueHome(21000),(priorRate+g.homeRatePerMinute)/6);
   const events=[],wallet=g.state.wallet;assert.equal(g.award(100,events,{type:'pink'}),[100,115,130,112,115,118][index]);assert.equal(g.state.wallet-wallet,[100,115,130,112,115,118][index]);
   const cashWallet=g.state.wallet;g.award(100,[]);assert.equal(g.state.wallet-cashWallet,100,'non-pig prizes stay exact');
 });
 
 test('multiple owned bonds multiply rent and add smash bonuses even with a cross-theme loadout',()=>{
   const g=game();g.state.wallet=1e6;g.state.stage=5;for(const f of FURNITURE.slice(0,18))assert.equal(g.buyFurniture(f.id,1000),true);
-  assert.ok(Math.abs(g.homeRentMultiplier-5.94)<1e-9);assert.ok(Math.abs(g.homeSetBonus-.45)<1e-9);assert.equal(g.homeRatePerMinute,1443.42);
+  assert.ok(Math.abs(g.homeRentMultiplier-5.94)<1e-9);assert.ok(Math.abs(g.homeSetBonus-.45)<1e-9);assert.equal(g.homeRatePerMinute,2275.02);
   g.equipFurniture('forest-wall',1000);g.equipFurniture('cat-floor',1000);g.equipFurniture('forest-bed',1000);
-  const base=1+5+3+42+55+72;assert.equal(g.homeRatePerMinute,Number((base*5.94).toFixed(6)));assert.ok(HOME_THEMES.slice(0,3).every(t=>g.setProgress(t.id).complete));
+  const base=1+5+3+66+86+115;assert.equal(g.homeRatePerMinute,Number((base*5.94).toFixed(6)));assert.ok(HOME_THEMES.slice(0,3).every(t=>g.setProgress(t.id).complete));
   const earned=g.state.earned;assert.equal(g.award(100,[],{type:'gold'}),145);assert.equal(g.state.earned-earned,145);
   const copy=new GameModel(g.save(),()=>.5,1000);assert.equal(copy.homeRatePerMinute,g.homeRatePerMinute);assert.equal(copy.homeBonus,g.homeBonus);
 });
@@ -195,7 +195,7 @@ test('all six V7 IDs migrate without losing ownership, money or pigs and applyin
   assert.deepEqual(g.state.home.equipped,{wall:null,floor:null,bed:'forest-bed',decor:'forest-decor',lamp:'forest-lamp',major:'cat-major'});
   close(g.state.home.bank,123+34/6);assert.equal(g.state.home.bankSeconds,20);assert.equal(g.homeRatePerMinute,34);
   const copy=new GameModel(g.save(),()=>.5,11000);assert.deepEqual(copy.state.home,g.state.home);close(copy.accrueHome(21000),123+34/3);
-  assert.equal(copy.equipFurniture('mansion-major',21000),true);assert.equal(copy.homeRatePerMinute,90);assert.equal(copy.equipFurniture('forest-major',21000),true);assert.equal(copy.homeRatePerMinute,25);
+  assert.equal(copy.equipFurniture('mansion-major',21000),true);assert.equal(copy.homeRatePerMinute,133);assert.equal(copy.equipFurniture('forest-major',21000),true);assert.equal(copy.homeRatePerMinute,25);
   close(copy.state.home.bank,123+34/3,'changing away from an expensive piece cannot erase saved money');
   const again=new GameModel(copy.save(),()=>.5,21000);close(again.state.home.bank,123+34/3);assert.equal(JSON.parse(again.save()).version,8);
 });

@@ -8,6 +8,10 @@ export function canvasMock(){
   c.save=()=>{stack.push({globalAlpha:c.globalAlpha});c.depth++;};
   c.restore=()=>{assert.ok(c.depth>0,'balanced canvas restore');Object.assign(c,stack.pop());c.depth--;};
   c.createPattern=()=>({});c.measureText=text=>({width:String(text).length*14});
+  c.createLinearGradient=(...args)=>{
+    assert.ok(args.every(Number.isFinite));c.calls.push(['createLinearGradient',...args]);
+    return {addColorStop(offset,color){assert.ok(offset>=0&&offset<=1);c.calls.push(['addColorStop',offset,color]);}};
+  };
   c.drawImage=(image,...args)=>{assert.ok(image.width>0&&image.height>0);c.calls.push(['drawImage',...args]);};
   const canvas={width:300,height:150,getContext(type){assert.equal(type,'2d');return c;}};c.canvas=canvas;canvas.ctx=c;return canvas;
 }

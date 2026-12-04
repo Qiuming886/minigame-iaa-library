@@ -40,7 +40,7 @@ test('V10 twelve bills finish at 2.6M, then enter the second chapter and loop sc
   assert.equal(route.nodes[12].mapName,'丛林');assert.equal(route.nodes[12].statusText,'当前');
 });
 
-for(const [themeId,stage,multiplier,bonus] of [['cyber',7,1.45,.12],['bath',9,1.55,.15],['abstract',11,1.7,.18]])
+for(const [themeId,stage,multiplier,bonus] of [['cyber',8,1.45,.12],['bath',12,1.55,.15],['abstract',16,1.7,.18]])
 test(`V10 ${themeId}: six distinct steady furniture, exact unlock, full-set bonus and persistent loadout`,()=>{
   const g=new GameModel(null,()=>.5,1000),items=FURNITURE_ITEMS.filter(f=>f.themeId===themeId),signatures=new Set();
   assert.deepEqual(items.map(i=>i.slot),HOME_SLOTS);assert.equal(items.length,6);
@@ -138,11 +138,11 @@ test('V10 actual audio graph filters every BGM oscillator, has no noise/harsh wa
 
 
 test('V10 all six owned bonds multiply rent and add exact smash percentages across a mixed-theme room',()=>{
-  const g=new GameModel(null,()=>.5,1000);g.state.wallet=1e9;g.state.stage=12;
+  const g=new GameModel(null,()=>.5,1000);g.state.wallet=1e9;g.state.stage=16;
   for(const item of FURNITURE_ITEMS)assert.equal(g.buyFurniture(item.id,1000),true);
   assert.equal(g.state.home.ownedItems.length,36);near(g.homeRentMultiplier,22.695255);near(g.homeSetBonus,.90);
   for(const id of ['forest-wall','cat-floor','cyber-bed','bath-decor','abstract-lamp','mansion-major']){if(g.state.home.equipped[id.split('-')[1]]!==id)assert.equal(g.equipFurniture(id,1000),true);}
-  near(g.homeRatePerMinute,29004.53589);assert.equal(g.award(100,[],{type:'pink'}),190);
-  const copy=new GameModel(g.save(),()=>.5,61000);near(copy.state.home.bank,29004.53589);near(copy.homeRatePerMinute,g.homeRatePerMinute);
+  near(g.homeRatePerMinute,322068.363705);assert.equal(g.award(100,[],{type:'pink'}),190);
+  const copy=new GameModel(g.save(),()=>.5,61000);near(copy.state.home.bank,322068.363705);near(copy.homeRatePerMinute,g.homeRatePerMinute);
   assert.deepEqual(copy.state.home.equipped,g.state.home.equipped);assert.equal(copy.state.home.ownedItems.length,36);
 });

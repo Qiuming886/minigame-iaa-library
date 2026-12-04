@@ -46,7 +46,7 @@ test('V10.1 theme labels show real configured bonuses, current unlock gates and 
     assert.equal($('home-set-progress').textContent,core+(theme.unlockStage>1?` · 第${theme.unlockStage}关解锁`:''));
     g.state.stage=theme.unlockStage;home.render();assert.equal($('home-set-progress').textContent,core);
   }
-  g.state.stage=12;for(const {spec} of home.cards)g.buyFurniture(spec.id,1000);home.render();
+  g.state.stage=16;for(const {spec} of home.cards)g.buyFurniture(spec.id,1000);home.render();
   assert.equal($('home-bonds').textContent,'总加成：房租 ×22.7 · 砸猪 +90%');
   assert.match($('home-set-progress').textContent,/6\/6/);assert.match($('home-set-progress').attributes['aria-label'],/羁绊已生效/);
 });

@@ -178,7 +178,7 @@ test('Home furniture drawer offers all 36 items, exact unlocks, buying, swapping
   for(let i=0;i<6;i++){
     assert.equal(a.theme.id,HOME_THEMES[i].id);const spec=a.furnitureItems[0];
     if(i>0){a.model.state.stage=1;assert.equal(a.furniture(spec.id),false);}
-    a.model.state.stage=12;
+    a.model.state.stage=HOME_THEMES[i].unlockStage;a.render();
     for(const item of a.furnitureItems){f.click('furniture-'+item.id);assert.ok(a.model.state.home.ownedItems.includes(item.id));assert.equal(a.model.state.home.equipped[item.slot],item.id);f.click('furniture-'+item.id);assert.equal(a.model.state.home.equipped[item.slot],null);f.click('furniture-'+item.id);assert.equal(a.model.state.home.equipped[item.slot],item.id);}
     f.click('theme-next');
   }

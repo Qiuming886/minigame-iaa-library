@@ -631,7 +631,7 @@ export class GameModel {
   skillCost(id) {
     const spec = SKILLS.find(x => x.id === id);
     if (!spec) return Infinity;
-    return Math.round(spec.base * Math.pow(1.88, this.state.skills[id]));
+    return Math.round(spec.base * Math.pow(2.55, this.state.skills[id]));
   }
 
   upgrade(id, now = Date.now()) {
@@ -711,7 +711,7 @@ export class GameModel {
   // Sub-second accrual can land a few floating-point bits below a whole coin.
   get homeClaimable() { return Math.floor(Number(this.state.home.bank.toFixed(8))); }
   get homeBonus() { return Math.min(.35, this.state.home.highestLevel * .025 + this.nestRatePerMinute * .0005) + this.homeSetBonus; }
-  get adoptionCost() { return Math.round(80 * Math.pow(1.15, Math.min(40, this.state.home.adopted))); }
+  get adoptionCost() { return Math.round(80 * Math.pow(1.28, Math.min(40, this.state.home.adopted))); }
   get homeAttention() {
     const h = this.state.home;
     return h.care.poops.length > 0 || h.care.clean < 50 || h.care.hunger < 50 || h.bank >= 1 || FURNITURE.some(f => !h.ownedItems.includes(f.id) && this.isThemeUnlocked(f.themeId) && this.state.wallet >= f.price)

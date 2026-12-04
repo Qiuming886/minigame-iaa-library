@@ -138,7 +138,7 @@ function drawStop(c,node,index) {
   const labelWidth=node.mapName.length*16+4;
   tear(c,x-labelWidth/2,y+21,labelWidth,20,labelGround,null,390+index);
   txt(c,node.mapName,x,y+31,16,sky?P.pale:P.ink,.015,400+index,'center');
-  if(node.gift)drawGift(c,x+25,y+12,node.milestoneUnlocked);
+  if(node.gift)drawGift(c,x+25,y+12,node.giftUnlocked);
 }
 
 /** Paint the complete local, steady Concept A map. Progress is read-only. */
@@ -209,7 +209,7 @@ export class RoadmapView {
       item.className = `roadmap-node ${node.status}`;
       if (node.status === 'current') item.setAttribute('aria-current', 'step');
       const amount=node.target.toLocaleString('zh-CN');
-      item.setAttribute('aria-label', `第${node.stage}关，${node.mapName}，${node.name}，¥${amount}，${node.statusText}。${node.milestone}${node.milestoneUnlocked?'，已达成':''}`);
+      item.setAttribute('aria-label', `第${node.stage}关，${node.mapName}，${node.name}，¥${amount}，${node.statusText}。${node.milestone}${node.giftUnlocked?'，家具已解锁':''}${node.milestoneUnlocked?'，已达成':''}`);
       item.innerHTML = `<span class="roadmap-number">${node.stage}</span> · <span class="roadmap-scene">${iconSVG(node.icon)} ${node.mapName}</span> · <span class="roadmap-amount">¥${amount}</span> · <strong class="roadmap-state">${node.statusText}</strong>`;
       list.append(item);
     }

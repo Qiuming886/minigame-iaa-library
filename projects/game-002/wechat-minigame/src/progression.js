@@ -18,7 +18,8 @@ export function roadmapFor(state, chapter = chapterFor(state.stage)) {
       stage < 24 ? `还清本章 → 解锁第 ${stage+1} 关${stage < 12 ? '新场景': '进阶账单'}` : '还清本章 → 开启无限冲榜'].filter(Boolean).join('· ');
     return { ...theme, themeName: theme.name, mapName: MAP_NAMES[i % THEMES.length], ...bill, stage, status,
       statusText: status === 'paid'? '✓ 已还清': status === 'current'? '当前': status === 'open'? '已解锁': '未解锁',
-      gift: !!home, milestone, milestoneUnlocked: stage === 12 || stage === 24 ? cleared >= stage : highest >= stage };
+      gift: !!home, giftUnlocked: !!home && highest >= stage, milestone,
+      milestoneUnlocked: stage === 12 || stage === 24 ? cleared >= stage : highest >= stage };
   });
   const endless = { id: 'infinite', stage: 25, icon: 'infinity', ...billFor(Math.max(25,state.stage)), mapName: '无尽',
     status: state.stage >= 25 ? 'current': highest >= 25 ? 'open': 'locked',
@@ -32,13 +33,10 @@ export function roadmapFor(state, chapter = chapterFor(state.stage)) {
 export function nextGoalFor(state) {
   const next = state.stage + 1, theme = THEMES[(next-1)%THEMES.length];
   const destination = `下一站：第 ${next} 关 ${theme.name}`;
-  const hope = state.stage < 3 ? '抵达第 3 关解锁 吸猫电竞房！'
-    : state.stage < 5 ? '抵达第 5 关解锁 暴富豪宅！'
-    : state.stage < 7 ? '抵达第 7 关解锁 发疯工位！'
-    : state.stage < 9 ? '抵达第 9 关解锁 东北搓澡！'
-    : state.stage < 11 ? '抵达第 11 关解锁 抽象宇宙！'
-    : state.stage < 12 ? '还清第 12 张账单，达成财务自由登月！'
-    : state.stage < 24 ? '暴富篇进阶账单，向火星首付冲刺！'
-    : '十二大场景循环，无限冲榜继续！';
+  const home = HOME_THEMES.find(theme => theme.unlockStage > state.stage);
+  const hope = [home ? `抵达第 ${home.unlockStage} 关解锁 ${home.name}！` : '',
+    state.stage === 11 ? '还清第 12 张账单，达成财务自由登月！'
+      : state.stage >= 24 ? '十二大场景循环，无限冲榜继续！'
+      : state.stage >= 12 ? '暴富篇进阶账单，向火星首付冲刺！' : ''].filter(Boolean).join(' ');
   return `${state.result === false ? '再试一次，还清本关就能出发！': ''}${destination} · ${hope}`;
 }

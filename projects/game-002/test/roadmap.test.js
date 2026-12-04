@@ -69,11 +69,11 @@ test('roadmap is steady across boil frames, redraws all terrain, and changes its
   assert.equal(signatures.size,7,'second chapter has its own progress and heading');
 });
 
-test('first-chapter settlement retains twelve paid stamps; infinity activates only on entry, gifts stay at 3/5/7/9/11',()=>{
+test('first-chapter settlement retains twelve paid stamps; infinity activates only on entry, gifts unlock at 3/5/8/12/16',()=>{
   const p=progress(12,true),r=recordingCanvas();drawRoadmapMap(r.canvas,p);
   assert.equal(r.texts.filter(t=>t.text==='✓').length,12);assert.equal(r.texts.filter(t=>t.text==='你在这').length,0);
   assert.ok(r.texts.some(t=>t.text==='还清12关 → 暴富篇'));assert.equal(p.nodes[12].status,'locked');
-  assert.deepEqual(p.nodes.filter(n=>n.gift).map(n=>n.stage),[3,5,7,9,11]);
+  assert.deepEqual(p.nodes.filter(n=>n.gift).map(n=>n.stage),[3,5,8,12,16]);
   assert.equal(p.summary,'已还清 12/24 关');
   const old=progress(1,null,9);assert.equal(old.cleared,8);assert.equal(old.nodes[8].status,'open');assert.ok(old.nodes[8].milestoneUnlocked);
   const revisit=recordingCanvas();drawRoadmapMap(revisit.canvas,old);assert.equal(revisit.stack.length,0);
@@ -122,11 +122,11 @@ test('opening redraws current progress, resets map scroll, keeps twelve single-l
   for(const item of entries){assert.doesNotMatch(item.innerHTML,/<(?:p|h3|br|div)\b/);assert.match(item.innerHTML,/ · .* · .*¥.* · /);}
   assert.equal(entries[0].attributes['aria-current'],'step');
   view.close();assert.equal(document.activeElement.id,'caller');assert.equal(element('roadmap-open').attributes['aria-expanded'],'false');
-  model.state={stage:7,maxStage:7,result:null};r.calls.length=0;view.open();
+  model.state={stage:8,maxStage:8,result:null};r.calls.length=0;view.open();
   assert.notEqual(JSON.stringify(r.calls),initial);assert.equal(element('roadmap-nodes').children.length,12);
-  assert.equal(element('roadmap-progress').attributes['aria-valuenow'],'6');assert.equal(element('roadmap-fill').style.width,'25%');
-  assert.equal(element('roadmap-nodes').children[6].attributes['aria-current'],'step');
-  assert.match(element('roadmap-nodes').children[6].attributes['aria-label'],/发疯工位.*已达成/);
+  assert.equal(element('roadmap-progress').attributes['aria-valuenow'],'7');assert.equal(element('roadmap-fill').style.width,`${7/24*100}%`);
+  assert.equal(element('roadmap-nodes').children[7].attributes['aria-current'],'step');
+  assert.match(element('roadmap-nodes').children[7].attributes['aria-label'],/发疯工位.*已达成/);
   listeners.get('roadmap-modal:click')({target:element('roadmap-card')});assert.equal(view.isOpen,true);
   listeners.get('roadmap-modal:click')({target:element('roadmap-modal')});assert.equal(view.isOpen,false);
 });

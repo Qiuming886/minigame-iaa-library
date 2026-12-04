@@ -496,6 +496,62 @@ function drawBackdrop(c,theme,t,grain,cameraX){
   c.restore();
   c.globalAlpha=.55;c.fillStyle=c.createPattern(grain,'repeat');c.fillRect(0,0,W,H);c.globalAlpha=1;
 }
+export const stageChapter = stage => stage >= 13 ? 2 : 1;
+
+// Painted behind every playable object, so the night wash never tints targets.
+export function drawChapter2Atmosphere(c,stage,t,cameraX,reduced){
+  if(stageChapter(stage)!==2)return;
+  const previousBoil=boil;if(reduced){t=0;boil=0;}
+  c.save();
+  try{
+    const sky=c.createLinearGradient(0,0,0,240);
+    sky.addColorStop(0,'rgba(65, 58, 112, 0.22)');
+    sky.addColorStop(.48,'rgba(132, 104, 143, 0.16)');
+    sky.addColorStop(.76,'rgba(244, 205, 88, 0.10)');
+    sky.addColorStop(1,'rgba(244, 205, 88, 0)');
+    c.fillStyle=sky;c.fillRect(0,0,W,240);
+    c.translate(-cameraX*.25,0);
+    // Trace both edges of a crescent; no opaque cutout over the scenery.
+    c.save();c.translate(322,89);c.rotate(-.22);c.beginPath();
+    for(let i=0;i<=24;i++){
+      const a=-1.27-(TAU-2*1.27)*i/24;
+      const x=Math.cos(a)*22+jit(3400+i,.45),y=Math.sin(a)*22+jit(3430+i,.45);
+      i?c.lineTo(x,y):c.moveTo(x,y);
+    }
+    for(let i=1;i<=18;i++){
+      const u=i/18;
+      c.lineTo(6.5-Math.sin(u*Math.PI)*13+jit(3460+i,.35),21-42*u+jit(3480+i,.35));
+    }
+    c.closePath();c.fillStyle='#fff0b5';c.fill();c.strokeStyle='#ba9145';c.lineWidth=1.8;c.lineJoin='round';c.stroke();
+    wobblyLine(c,-16,-7,-17,4,'#e6c976',1,3500,.4);c.restore();
+    for(let i=0;i<6;i++){
+      c.globalAlpha=.58+.22*Math.sin(t*1.4+i*1.7);
+      star(c,84+i*40,[78,118,91,129,68,109][i],4+i%3*.7,'#f4cd58','#b28a47',3510+i*10);
+    }
+  }finally{c.restore();boil=previousBoil;}
+}
+
+// Sparse, tiny foreground glints leave silhouettes and navigation readable.
+export function drawChapter2Foreground(c,stage,t,reduced){
+  if(stageChapter(stage)!==2)return;
+  const previousBoil=boil;if(reduced){t=0;boil=0;}
+  c.save();
+  try{
+    for(let i=0;i<9;i++){
+      const x=24+i*38+(reduced?0:Math.sin(t*.6+i*2)*3);
+      const y=H-24-((i*43+t*(5+i%3))%(H-100)),r=1+i%3*.3;
+      c.globalAlpha=.5+.15*Math.sin(t*.8+i);c.fillStyle=P.gold;
+      if(i%2){
+        c.beginPath();c.moveTo(x,y-r*1.5);c.lineTo(x+r,y+jit(3580+i,.25));
+        c.lineTo(x,y+r*1.5);c.lineTo(x-r,y);c.closePath();
+      }else shape(c,x,y,r,r,3600+i);
+      c.fill();
+    }
+    c.globalAlpha=1;c.strokeStyle='rgba(244, 205, 88, 0.16)';c.lineWidth=1;
+    c.strokeRect(.5,.5,W-1,H-1);
+  }finally{c.restore();boil=previousBoil;}
+}
+
 function drawForeground(c,theme,t,cameraX){
   c.save();c.beginPath();c.rect(0,H-38,64,38);c.rect(W-64,H-38,64,38);c.clip();c.translate(-cameraX*1.25,0);
   // A moving foreground strip is clipped to the two very bottom corners.
@@ -780,7 +836,9 @@ export class DoodleStage {
    boil=this.reduced?0:Math.floor((globalThis.performance?.now?.()??Date.now())/142.86)%3;
    const c=this.c,theme=THEMES[(state.stage-1)%THEMES.length].id;c.clearRect(0,0,W,H);
    c.save();if(this.shakeTime>0){this.shakeTime=Math.max(0,this.shakeTime-realDt);c.translate(Math.sin(this.time*105)*2*this.shakeTime/.14,Math.cos(this.time*88)*1.5*this.shakeTime/.14);}
-   drawBackdrop(c,theme,this.reduced?0:this.time,this.grain,this.cameraX);this.advanceDebris(dt);
+   drawBackdrop(c,theme,this.reduced?0:this.time,this.grain,this.cameraX);
+   drawChapter2Atmosphere(c,state.stage,this.time,this.cameraX,this.reduced);
+   this.advanceDebris(dt);
    const waiting=[...this.visualHits.values()].filter(hit=>this.time-hit.time<.075&&!state.pigs.some(p=>p.id===hit.pig.id)).map(hit=>hit.pig);
    const objects=[...state.covers.map(cover=>({y:spot(cover.x,cover.z).y,cover})),...[...state.pigs,...waiting].filter(p=>p.status!=='hiding').map(pig=>({y:spot(pig.x,pig.z).y,pig})),...this.fragments.map(fragment=>({y:fragment.ground,fragment})),...this.coins.map(coin=>({y:coin.ground,coin}))];
    if(state.skills.hamster||state.stage>=2&&state.phase!=='settled'&&state.activePerks?.includes('redbullHamster')){const hamster=this.hamsterPoint();objects.push({y:hamster.y,hamster})}
@@ -811,6 +869,7 @@ export class DoodleStage {
    }
    this.captures=this.captures.filter(n=>n.age<.8);
    c.restore();drawForeground(c,theme,this.reduced?0:this.time,this.cameraX);
+   drawChapter2Foreground(c,state.stage,this.time,this.reduced);
    if(this.shockTime>0){this.shockTime-=dt;c.fillStyle=rgba(P.pale,this.shockTime*.3);c.fillRect(0,0,W,H)}
    this.drawNavigation(c,state);
    c.restore();

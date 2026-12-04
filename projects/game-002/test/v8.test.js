@@ -42,12 +42,13 @@ test('roadmap distinguishes paid, current and locked chapters and counts a paid 
   g.state.earned=0;g.settle(1000);g.nextStage(1000);assert.equal(roadmapFor(g.state).cleared,1,'failed retry cannot invent cleared bills');
 });
 
-for(const [stage,id,label] of [[3,'cat','吸猫电竞'],[5,'mansion','暴富豪宅'],[7,'cyber','发疯工位'],[9,'bath','东北搓澡'],[11,'abstract','抽象宇宙']])test(`reaching chapter ${stage} unlocks ${label} in roadmap and furniture, permanently`,()=>{
+for(const [stage,id,label] of [[3,'cat','吸猫电竞'],[5,'mansion','暴富豪宅'],[8,'cyber','发疯工位'],[12,'bath','东北搓澡'],[16,'abstract','抽象宇宙']])test(`reaching chapter ${stage} unlocks ${label} in roadmap and furniture, permanently`,()=>{
   const g=game();Object.assign(g.state,{stage:stage-1,maxStage:stage-1});
   assert.equal(g.isThemeUnlocked(id),false);assert.equal(roadmapFor(g.state).nodes[stage-1].milestoneUnlocked,false);
   g.startRound(1000);g.state.earned=g.bill.target;g.settle(1000);g.nextStage(1000);
   const p=roadmapFor(g.state);assert.equal(p.highest,stage);assert.equal(p.cleared,stage-1);assert.equal(g.isThemeUnlocked(id),true);
-  assert.match(p.nodes[stage-1].milestone,new RegExp(label));assert.equal(p.nodes[stage-1].milestoneUnlocked,true);
+  assert.match(p.nodes[stage-1].milestone,new RegExp(label));assert.equal(p.nodes[stage-1].giftUnlocked,true);
+  assert.equal(p.nodes[stage-1].milestoneUnlocked,stage!==12,'the chapter badge still requires clearing Stage 12');
   g.state.stage=1;const copy=new GameModel(g.save(),()=>.99,1000);assert.equal(copy.state.maxStage,stage);assert.equal(copy.isThemeUnlocked(id),true);
 });
 
@@ -61,7 +62,7 @@ test('chapter twelve celebrates the moon and the twenty-fifth node shows the cur
 
 test('next-goal previews guide both wins and retries through cats, mansion, moon and infinite play',()=>{
   const g=game();assert.match(nextGoalFor(g.state),/第 2 关 摸鱼办公桌.*第 3 关.*吸猫电竞/);
-  for(const [stage,pattern] of [[3,/第 4 关.*第 5 关.*暴富豪宅/],[5,/第 6 关.*第 7 关.*发疯工位/],[7,/第 8 关.*第 9 关.*东北搓澡/],[9,/第 10 关.*第 11 关.*抽象宇宙/],[11,/第 12 关.*第 12 张.*登月/],[12,/第 13 关 涂鸦丛林.*暴富篇/],[24,/第 25 关 涂鸦丛林.*无限冲榜/]]){
+  for(const [stage,pattern] of [[3,/第 4 关.*第 5 关.*暴富豪宅/],[5,/第 6 关.*第 8 关.*发疯工位/],[7,/第 8 关.*第 8 关.*发疯工位/],[8,/第 9 关.*第 12 关.*东北搓澡/],[11,/第 12 关.*东北搓澡.*第 12 张.*登月/],[12,/第 13 关 涂鸦丛林.*第 16 关.*抽象宇宙.*暴富篇/],[16,/第 17 关.*暴富篇/],[24,/第 25 关 涂鸦丛林.*无限冲榜/]]){
     Object.assign(g.state,{stage,result:false});assert.match(nextGoalFor(g.state),/再试一次/);assert.match(nextGoalFor(g.state),pattern);
   }
 });
@@ -72,7 +73,7 @@ test('all six skills reach their exact deeper caps, charge exponential prices an
   for(const spec of SKILLS){
     let previous=0;
     for(let level=0;level<spec.max;level++){
-      const cost=g.skillCost(spec.id);assert.equal(cost,Math.round(spec.base*Math.pow(1.88,level)));assert.ok(cost>previous);previous=cost;
+      const cost=g.skillCost(spec.id);assert.equal(cost,Math.round(spec.base*Math.pow(2.55,level)));assert.ok(cost>previous);previous=cost;
       const wallet=g.state.wallet;assert.equal(g.upgrade(spec.id),true);assert.equal(g.state.wallet,wallet-cost);assert.equal(g.state.skills[spec.id],level+1);
     }
     const saved=g.save();assert.equal(g.upgrade(spec.id),false);assert.equal(g.save(),saved);

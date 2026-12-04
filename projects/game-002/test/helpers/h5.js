@@ -13,7 +13,7 @@ class Element {
   replaceChildren(){this.children=[]} append(...children){this.children.push(...children)}
   focus(){document.activeElement=this} setPointerCapture(){} scrollIntoView(){}
 }
-const context=new Proxy({getImageData:()=>({data:new Uint8ClampedArray(280*116*4).fill(255)})}, {get:(o,k)=>k in o?o[k]:()=>{},set:(o,k,v)=>(o[k]=v,true)});
+const context=new Proxy({getImageData:()=>({data:new Uint8ClampedArray(280*116*4).fill(255)}),createLinearGradient:()=>({addColorStop(){}})}, {get:(o,k)=>k in o?o[k]:()=>{},set:(o,k,v)=>(o[k]=v,true)});
 let nonce=0;
 export async function h5Fixture(t,model=new GameModel(null,()=>.99,Date.now())){
  const keys=['document','window','matchMedia','devicePixelRatio','requestAnimationFrame','localStorage'];

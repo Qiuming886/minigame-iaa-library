@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { ICONS, iconSVG, drawIcon } from '../src/icons.js';
 import { titleLogoSVG, drawTitleLogo } from '../src/titleLogo.js';
-import { titleHit, titleCopy } from '../src/titleView.js';
+import { titleHit, titleCopy, TITLE_CAST } from '../src/titleView.js';
 import { journeyFor, journeySVG, drawJourney, WIN_CELEBRATION_SECONDS } from '../src/journey.js';
 import { furnitureAt } from '../src/homeResidents.js';
 import { GameModel, localDayKey } from '../src/model.js';
@@ -49,7 +49,7 @@ test('V13 oink has two warm filtered nasal glides and increasing coin landing pi
   assert.ok(osc[1].startTime>osc[0].startTime);assert.ok(a.ctx.nodes.filter(n=>n.kind==='filter'&&n.type==='bandpass').length>=2);
   const pitches=[];for(const i of [0,3,7]){a.ctx.currentTime+=.1;a.play('coinLand',i);pitches.push(a.ctx.nodes.filter(n=>n.kind==='osc').at(-2).frequency.events[0][1]);}assert.ok(pitches[0]<pitches[1]&&pitches[1]<pitches[2]);await a.destroy();
 });
-for(const [kind,x,y] of [['pink',151,69],['gold',231,82],['hamster',78,108]])test(`V13 H5 cover poke ${kind}: scaled hit, unlock, sound, does not start round`,async t=>{
+for(const {kind,x,y} of TITLE_CAST)test(`V13 H5 cover poke ${kind}: scaled hit, unlock, sound, does not start round`,async t=>{
   assert.equal(titleHit(x,y),kind);const f=await h5Fixture(t),sounds=[];let unlock=0;t.mock.method(GameAudio.prototype,'unlock',()=>unlock++);t.mock.method(GameAudio.prototype,'play',k=>sounds.push(k));
   f.el('title-art').dispatch('click',{clientX:x*360/360,clientY:y*470/400});
   assert.ok(unlock);assert.ok(sounds.includes(kind==='hamster'?'poke':'oink'));assert.equal(f.el('title-screen').hidden,false);assert.equal(f.state.phase,'ready');assert.equal(f.state.stamina,5);
