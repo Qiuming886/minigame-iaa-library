@@ -87,16 +87,19 @@ export class WxUI {
     // Independent paper ticket: outside the button and its breathing transform.
     const ticketWidth=Math.min(w-44,copy.subtitle.length*12+24);
     c.save();c.translate(w/2,playY-23);c.rotate(-.035);this.paper(-ticketWidth/2,-14,ticketWidth,28,P.pale);this.text(copy.subtitle,0,0,12,'#73462e','center',ticketWidth-14);c.restore();
-    const ring=a.reducedMotion?.3:(a.elapsed/2.8)%1;
-    c.save();c.translate(w/2,playY+36);c.scale(1+ring*.12,1+ring*.28);c.globalAlpha=a.reducedMotion?.18:(1-ring)*.5;
-    this.rounded(-w/2+22,-36,w-44,76,31,null,'#ef9e59',3);c.restore();
-    c.save();c.translate(w/2,playY+36+(pressed?4:0));c.scale(pulse,pulse);c.translate(-w/2,-playY-36);
-    this.rounded(22,playY+(pressed?2:6),w-44,74,29,'#a74730');
-    const fill=c.createLinearGradient?.(0,playY,0,playY+74);fill?.addColorStop(0,'#ff7b54');fill?.addColorStop(1,'#e84d3d');
-    this.rounded(22,playY,w-44,74,29,fill||'#f36749','#a84d32',2);
-    c.beginPath();c.moveTo(w*.22,playY+12);c.quadraticCurveTo(w/2,playY+3,w*.78,playY+12);c.strokeStyle='#fff5d8ad';c.lineWidth=5;c.lineCap='round';c.stroke();
-    c.save();c.translate(w/2-70,playY+36);c.rotate(a.reducedMotion?-.1:Math.sin(a.elapsed*3)*.12);drawIcon(c,'mallet',-19,-20,39);c.restore();
-    this.text(copy.play,w/2+22,playY+41,30,'#a74730','center');this.text(copy.play,w/2+22,playY+39,30,P.pale,'center');c.restore();
+    const ring=a.reducedMotion?.3:(a.elapsed/2.2)%1;
+    c.save();c.translate(w/2,playY+36);c.scale(1+ring*.11,1+ring*.26);c.globalAlpha=a.reducedMotion?.2:(1-ring)*.65;
+    c.setLineDash?.([8,6]);this.rounded(-w/2+20,-36,w-40,76,26,null,'#e89b3c',3);c.setLineDash?.([]);c.restore();
+    c.save();c.translate(w/2,playY+36+(pressed?5:0));c.rotate(-.018);c.scale(pulse,pulse);c.translate(-w/2,-playY-36);
+    this.rounded(22,playY+(pressed?2:7),w-44,74,25,P.ink);
+    const fill=c.createLinearGradient?.(0,playY,0,playY+74);fill?.addColorStop(0,'#ffce54');fill?.addColorStop(.56,'#ff9838');fill?.addColorStop(1,'#ef6937');
+    this.rounded(22,playY,w-44,74,25,fill||'#ff9838',P.ink,3.5);
+    c.save();c.setLineDash?.([6,5]);this.rounded(28,playY+6,w-56,62,20,null,'rgba(255,248,231,.72)',1.8);c.setLineDash?.([]);c.restore();
+    c.save();c.translate(w/2-72,playY+36);c.rotate(a.reducedMotion?-.16:Math.sin(a.elapsed*3.6)*.22-.12);drawIcon(c,'mallet',-21,-22,42);c.restore();
+    c.save();c.font='900 30px Kaiti, STKaiti, sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=5;c.strokeStyle=P.ink;c.lineJoin='round';c.strokeText(copy.play,w/2+22,playY+39);c.fillStyle='#fffaf0';c.fillText(copy.play,w/2+22,playY+39);c.restore();
+    const bob=a.reducedMotion?0:Math.sin(a.elapsed*4.2)*3;
+    c.save();c.translate(w-58,playY-4+bob);c.rotate(.12);this.rounded(-36,-12,72,24,10,'#fff4b8',P.ink,2.2);this.text('点我狂砸!',0,0,12,P.ink,'center');c.restore();
+    c.restore();
     a.hits.push({id:'title-play',x:22,y:playY,w:w-44,h:78,action:()=>a.playFromTitle()});
     const bw=(w-60)/3;
     [['home','涂鸦小屋','home'],['album','小猪图鉴','book'],['checkin','福利任务','gift']].forEach(([id,label,icon],i)=>{

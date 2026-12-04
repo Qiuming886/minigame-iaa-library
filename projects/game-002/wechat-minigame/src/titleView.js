@@ -38,7 +38,7 @@ export class TitleView {
     if(!this.visible)return;
     const copy=titleCopy(this.model.state);this.badge.textContent=copy.badge;
     const key=copy.play+copy.subtitle;
-    if(key!==this.copyKey){this.copyKey=key;this.playButton.innerHTML=`${iconSVG('mallet','title-mallet')}<b>${copy.play}</b>`;this.ticket.textContent=copy.subtitle;this.playButton.setAttribute('aria-label',`${copy.play} ${copy.subtitle}`);}
+    if(key!==this.copyKey){this.copyKey=key;this.playButton.innerHTML=`<span class="cta-sheen" aria-hidden="true"></span>${iconSVG('mallet','title-mallet')}<b>${copy.play}</b><span class="cta-poke" aria-hidden="true">点我狂砸!</span>`;this.ticket.textContent=copy.subtitle;this.playButton.setAttribute('aria-label',`${copy.play} ${copy.subtitle}`);}
     this.updateMusic();
     const active=Object.values(this.pokes).some(t=>now/1000-t<1.1);
     const frame=this.motion?.matches&&!active?0:Math.floor(now/33);

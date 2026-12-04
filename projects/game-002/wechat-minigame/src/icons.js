@@ -12,7 +12,7 @@ export const ICONS = Object.freeze({
   music:[path('M 9 17 L 9 5 L 21 2 L 21 15 M 9 9 L 21 6'),oval(5,18,4,3,mint),oval(17,16,4,3,pink)],
   muted:[path('M 9 17 L 9 5 L 21 2 L 21 15'),oval(5,18,4,3,mint),path('M 3 2 L 22 22')],
   reset:[path('M 5 9 C 9 -1 23 3 21 14 C 20 23 7 24 3 17 M 5 2 L 5 9 L 12 10',cream)],
-  mallet:[path('M 12 11 L 20 21 Q 18 24 16 22 L 8 13 Z','#d4a275'),path('M 7 2 Q 4 2 2 8 L 14 15 Q 17 14 19 8 Z',gold),path('M 6 5 L 14 10 M 4 11 L 8 4')],
+  mallet:[path('M 11 11 L 20 20 Q 18 22.5 16 20.5 L 8.5 13 Z','#d4a275'),path('M 5 4 Q 9 1 15 6 L 13 14 Q 7 15 3 10 Z','#e85a4a'),path('M 3 10 Q 1 6 5 4 Q 7 7 3 10 Z',gold),path('M 15 6 Q 19 8 17 13 Q 14 15 13 14 Q 16 10 15 6 Z',gold),path('M 7.5 6.5 L 11.5 9')],
   tub:[path('M 3 12 L 21 12 Q 21 21 16 21 L 8 21 Q 3 20 3 12 Z',mint),path('M 2 12 L 22 12 M 6 21 L 5 23 M 18 21 L 19 23'),oval(8,8,4,3,cream),oval(15,5,3,3,cream),oval(20,8,2,2,cream)],
   broom:[path('M 15 2 L 9 14'),path('M 7 11 L 14 15 L 11 23 L 1 18 Z',gold),path('M 6 15 L 4 19 M 9 16 L 7 21 M 12 16 L 10 21')],
   apple:[path('M 12 8 C 3 1 -1 14 6 21 Q 9 24 12 21 Q 16 24 20 18 C 25 8 17 3 12 8 Z',pink),path('M 12 7 L 13 2 M 14 4 Q 18 0 21 3 Q 18 7 14 4',mint),path('M 6 10 Q 4 13 6 16')],
