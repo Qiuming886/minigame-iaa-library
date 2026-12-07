@@ -45,21 +45,21 @@ export const THEMES = [
 ];
 export const BILLS = [
   { name: '本月奶茶续命债', target: 150 },
-  { name: '老板画的大饼债', target: 450 },
-  { name: '防晒霜分期账单', target: 1200 },
-  { name: '凌晨三点关东煮债', target: 3000 },
-  { name: '小龙虾啤酒局欠费', target: 7500 },
-  { name: '迟到扣工资补差', target: 18000 },
-  { name: '抓娃娃上头血本债', target: 45000 },
-  { name: '搓澡加盐奶浴账单', target: 95000 },
-  { name: '胡牌给红包应急债', target: 210000 },
-  { name: '一年只去一次私教债', target: 480000 },
-  { name: '甩面小哥加菜账单', target: 1100000 },
-  { name: '逃离地球船票尾款', target: 2600000 },
+  { name: '老板画的大饼债', target: 420 },
+  { name: '防晒霜分期账单', target: 1050 },
+  { name: '凌晨三点关东煮债', target: 2400 },
+  { name: '小龙虾啤酒局欠费', target: 5200 },
+  { name: '迟到扣工资补差', target: 10500 },
+  { name: '抓娃娃上头血本债', target: 20000 },
+  { name: '搓澡加盐奶浴账单', target: 36000 },
+  { name: '胡牌给红包应急债', target: 64000 },
+  { name: '一年只去一次私教债', target: 110000 },
+  { name: '甩面小哥加菜账单', target: 185000 },
+  { name: '逃离地球船票尾款', target: 310000 },
   ...['丛林露营天幕债','人体工学椅分期债','马尔代夫VIP岛债','便利店包场宵夜债',
     '夜市龙虾王冠债','头等舱升舱账单','游乐场VIP免排队债','搓澡黄金包间债',
     '雀神锦标赛报名债','私教十年至尊卡债','火锅底料股东账单','火星买房首付账单']
-    .map((name, i) => ({ name, target: Math.round(2600000 * Math.pow(1.48, i+1) / 500) * 500 }))
+    .map((name, i) => ({ name, target: Math.round(310000 * Math.pow(1.52, i+1) / 500) * 500 }))
 ];
 
 export const RANK_TITLES = Object.freeze([
@@ -73,16 +73,16 @@ export const SHINY_MESSAGE = '欧皇暴击！闪光限定猪！';
 
 export function billFor(stage) {
   if (stage <= BILLS.length) return BILLS[Math.max(0, stage - 1)];
-  return { name: `打工人第${stage}月生存账单`, target: Math.round(BILLS.at(-1).target * Math.pow(1.48, stage - BILLS.length) / 500) * 500 };
+  return { name: `打工人第${stage}月生存账单`, target: Math.round(BILLS.at(-1).target * Math.pow(1.52, stage - BILLS.length) / 500) * 500 };
 }
-export const weaponTierFor = level => level >= 9 ? 5 : level >= 6 ? 4 : level >= 3 ? 3 : level >= 1 ? 2 : 1;
+export const weaponTierFor = level => level >= 15 ? 5 : level >= 10 ? 4 : level >= 6 ? 3 : level >= 2 ? 2 : 1;
 export const SKILLS = [
-  { id: 'weapon', short: '武器进化', tag: '越砸越强', name: '武器进化', icon: 'mallet', note: '红木锤 → 黄金锤 → 猫爪 → 雷电彩虹 → 鎏金财神巨爪', base: 75, max: 10 },
-  { id: 'resonance', short: '碎瓷共振', tag: '碎一震圈', name: '碎瓷共振波', icon: 'sparkle', note: '碎一只，震一圈', base: 110, max: 12 },
-  { id: 'hamster', short: '打工仓鼠', tag: '自动敲罐', name: '打工仓鼠军团', icon: 'hamster', note: '召唤自动敲罐搭子', base: 130, max: 10 },
-  { id: 'rare', short: '稀有雷达', tag: '稀有常来', name: '稀有猪雷达', icon: 'crown', note: '金猪、逃跑猪、炸弹猪更多', base: 100, max: 12 },
-  { id: 'crit', short: '暴击狂潮', tag: '连击暴富', name: '暴击连击狂潮', icon: 'bolt', note: '暴击率与金币倍率飙升', base: 95, max: 12 },
-  { id: 'time', short: '账单延期', tag: '多砸三秒', name: '账单延期券', icon: 'clock', note: '每级增加 3 秒 · 满级 +30 秒', base: 90, max: 10 }
+  { id: 'weapon', short: '武器进化', tag: '越砸越强', name: '武器进化', icon: 'mallet', note: '红木锤 → 黄金锤 → 猫爪 → 雷电彩虹 → 鎏金财神巨爪', base: 75, max: 18 },
+  { id: 'resonance', short: '碎瓷共振', tag: '碎一震圈', name: '碎瓷共振波', icon: 'sparkle', note: '碎一只，震一圈', base: 110, max: 20 },
+  { id: 'hamster', short: '打工仓鼠', tag: '自动敲罐', name: '打工仓鼠军团', icon: 'hamster', note: '召唤自动敲罐搭子', base: 130, max: 18 },
+  { id: 'rare', short: '稀有雷达', tag: '稀有常来', name: '稀有猪雷达', icon: 'crown', note: '金猪、逃跑猪、炸弹猪更多', base: 100, max: 20 },
+  { id: 'crit', short: '暴击狂潮', tag: '连击暴富', name: '暴击连击狂潮', icon: 'bolt', note: '暴击率与金币倍率飙升', base: 95, max: 20 },
+  { id: 'time', short: '账单延期', tag: '多砸两秒', name: '账单延期券', icon: 'clock', note: '每级增加 2 秒 · 满级 +30 秒', base: 90, max: 15 }
 ];
 
 export const PIGS = {
@@ -117,50 +117,50 @@ export const MERGE_PIGS = [
 export const HOME_SLOTS = ['wall', 'floor', 'bed', 'decor', 'lamp', 'major'];
 export const SLOT_NAMES = { wall: '墙纸', floor: '地板', bed: '床铺', decor: '摆件', lamp: '灯饰', major: '大件'};
 export const HOME_THEMES = [
-  { id: 'forest', name: '奶油森林', shortName: '奶油森林', unlockStage: 1, rentMultiplier: 1.5, smashBonus: 0, note: '储蓄罐 ×1.5 · 房间裂纹完全修复'},
-  { id: 'cat', name: '吸猫电竞', shortName: '吸猫电竞', unlockStage: 3, rentMultiplier: 1.8, smashBonus: .15, note: '储蓄罐 ×1.8 · 砸猪金币 +15%'},
-  { id: 'mansion', name: '暴富豪宅', shortName: '暴富豪宅', unlockStage: 5, rentMultiplier: 2.2, smashBonus: .30, note: '储蓄罐 ×2.2 · 砸猪金币 +30% · 手绘金星'},
-  { id: 'cyber', name: '发疯工位', shortName: '发疯工位', unlockStage: 8, rentMultiplier: 1.45, smashBonus: .12, note: '房租 ×1.45 · 砸猪 +12%'},
-  { id: 'bath', name: '东北搓澡', shortName: '东北搓澡', unlockStage: 12, rentMultiplier: 1.55, smashBonus: .15, note: '房租 ×1.55 · 砸猪 +15%'},
-  { id: 'abstract', name: '抽象宇宙', shortName: '抽象宇宙', unlockStage: 16, rentMultiplier: 1.7, smashBonus: .18, note: '房租 ×1.7 · 砸猪 +18%'}
+  { id: 'forest', name: '奶油森林', shortName: '奶油森林', unlockStage: 1, rentMultiplier: 1.25, smashBonus: 0, note: '房租 +25% · 房间裂纹完全修复'},
+  { id: 'cat', name: '吸猫电竞', shortName: '吸猫电竞', unlockStage: 3, rentMultiplier: 1.30, smashBonus: .12, note: '房租 +30% · 砸猪金币 +12%'},
+  { id: 'mansion', name: '暴富豪宅', shortName: '暴富豪宅', unlockStage: 5, rentMultiplier: 1.35, smashBonus: .18, note: '房租 +35% · 砸猪金币 +18% · 手绘金星'},
+  { id: 'cyber', name: '发疯工位', shortName: '发疯工位', unlockStage: 8, rentMultiplier: 1.40, smashBonus: .15, note: '房租 +40% · 砸猪 +15%'},
+  { id: 'bath', name: '东北搓澡', shortName: '东北搓澡', unlockStage: 12, rentMultiplier: 1.45, smashBonus: .18, note: '房租 +45% · 砸猪 +18%'},
+  { id: 'abstract', name: '抽象宇宙', shortName: '抽象宇宙', unlockStage: 16, rentMultiplier: 1.50, smashBonus: .22, note: '房租 +50% · 砸猪 +22%'},
 ];
 export const FURNITURE_ITEMS = [
-  { id: 'forest-wall', themeId: 'forest', slot: 'wall', name: '奶油碎花墙纸', price: 450, ratePerMinute: 1, note: '把小花画满整面墙'},
-  { id: 'forest-floor', themeId: 'forest', slot: 'floor', name: '暖木人字地板', price: 650, ratePerMinute: 2, note: '赤脚踩上去暖暖的'},
-  { id: 'forest-bed', themeId: 'forest', slot: 'bed', name: '云朵软床', price: 1000, ratePerMinute: 3, note: '纸箱床终于退休'},
-  { id: 'forest-decor', themeId: 'forest', slot: 'decor', name: '不死绿植角', price: 1400, ratePerMinute: 4, note: '连仙人掌都在摸鱼'},
-  { id: 'forest-lamp', themeId: 'forest', slot: 'lamp', name: '月亮落地灯', price: 2000, ratePerMinute: 5, note: '加班也有月光'},
-  { id: 'forest-major', themeId: 'forest', slot: 'major', name: '躺平懒人沙发', price: 2800, ratePerMinute: 7, note: '窝着就能赚房租'},
-  { id: 'cat-wall', themeId: 'cat', slot: 'wall', name: '薄荷手账格纹墙', price: 3200, ratePerMinute: 4, note: '猫爪偷偷按在格子里'},
-  { id: 'cat-floor', themeId: 'cat', slot: 'floor', name: '棋盘格涂鸦地砖', price: 4600, ratePerMinute: 5, note: '黑白格子也要画歪一点'},
-  { id: 'cat-bed', themeId: 'cat', slot: 'bed', name: '巨型猫窝床', price: 6600, ratePerMinute: 7, note: '今天轮到小猪吸猫'},
-  { id: 'cat-decor', themeId: 'cat', slot: 'decor', name: '三层纸箱猫爬架', price: 9400, ratePerMinute: 9, note: '纸箱才是猫的豪宅'},
-  { id: 'cat-lamp', themeId: 'cat', slot: 'lamp', name: '霓虹猫耳氛围灯', price: 12600, ratePerMinute: 12, note: '薄荷猫耳亮一整晚'},
-  { id: 'cat-major', themeId: 'cat', slot: 'major', name: '复古双人街机台', price: 16800, ratePerMinute: 16, note: '和打工搭子一起摸鱼'},
-  { id: 'mansion-wall', themeId: 'mansion', slot: 'wall', name: '鎏金星芒壁纸', price: 30000, ratePerMinute: 28, note: '每一颗星都是暴富愿望'},
-  { id: 'mansion-floor', themeId: 'mansion', slot: 'floor', name: '大理石金边地板', price: 45000, ratePerMinute: 38, note: '金线沿着奶油石纹跑'},
-  { id: 'mansion-bed', themeId: 'mansion', slot: 'bed', name: '皇冠丝绒猪床', price: 66000, ratePerMinute: 50, note: '今日起小猪正式登基'},
-  { id: 'mansion-decor', themeId: 'mansion', slot: 'decor', name: '招财金猪展柜', price: 92000, ratePerMinute: 66, note: '财运也要好好收藏'},
-  { id: 'mansion-lamp', themeId: 'mansion', slot: 'lamp', name: '浮空水晶吊灯', price: 120000, ratePerMinute: 86, note: '水晶把月光折成小星星'},
-  { id: 'mansion-major', themeId: 'mansion', slot: 'major', name: '私人奶茶自助吧台', price: 165000, ratePerMinute: 115, note: '从此实现奶茶自由'},
-  { id: 'cyber-wall', themeId: 'cyber', slot: 'wall', name: '吗喽便利贴墙', price: 220000, ratePerMinute: 90, note: '吗喽便利贴墙'},
-  { id: 'cyber-floor', themeId: 'cyber', slot: 'floor', name: '防发疯拼接软垫', price: 440000, ratePerMinute: 180, note: '防发疯拼接软垫'},
-  { id: 'cyber-bed', themeId: 'cyber', slot: 'bed', name: '工位行军折叠床', price: 660000, ratePerMinute: 270, note: '工位行军折叠床'},
-  { id: 'cyber-decor', themeId: 'cyber', slot: 'decor', name: '电子木鱼功德柱', price: 880000, ratePerMinute: 360, note: '电子木鱼功德柱'},
-  { id: 'cyber-lamp', themeId: 'cyber', slot: 'lamp', name: '禁止蕉绿香蕉灯', price: 1100000, ratePerMinute: 450, note: '禁止蕉绿香蕉灯'},
-  { id: 'cyber-major', themeId: 'cyber', slot: 'major', name: '全自动摸鱼工位舱', price: 1320000, ratePerMinute: 540, note: '全自动摸鱼工位舱'},
-  { id: 'bath-wall', themeId: 'bath', slot: 'wall', name: '复古搓澡瓷砖墙', price: 1200000, ratePerMinute: 450, note: '复古搓澡瓷砖墙'},
-  { id: 'bath-floor', themeId: 'bath', slot: 'floor', name: '防滑鹅卵石澡地', price: 2400000, ratePerMinute: 900, note: '防滑鹅卵石澡地'},
-  { id: 'bath-bed', themeId: 'bath', slot: 'bed', name: '东北大花热炕头', price: 3600000, ratePerMinute: 1350, note: '东北大花热炕头'},
-  { id: 'bath-decor', themeId: 'bath', slot: 'decor', name: '巨型枸杞保温杯', price: 4800000, ratePerMinute: 1800, note: '巨型枸杞保温杯'},
-  { id: 'bath-lamp', themeId: 'bath', slot: 'lamp', name: '浴霸四眼小太阳', price: 6000000, ratePerMinute: 2250, note: '浴霸四眼小太阳'},
-  { id: 'bath-major', themeId: 'bath', slot: 'major', name: '实木泡泡大澡盆', price: 7200000, ratePerMinute: 2700, note: '实木泡泡大澡盆'},
-  { id: 'abstract-wall', themeId: 'abstract', slot: 'wall', name: 'V我50星空墙', price: 8000000, ratePerMinute: 2400, note: 'V我50星空墙'},
-  { id: 'abstract-floor', themeId: 'abstract', slot: 'floor', name: '反重力云朵棋盘', price: 16000000, ratePerMinute: 4800, note: '反重力云朵棋盘'},
-  { id: 'abstract-bed', themeId: 'abstract', slot: 'bed', name: '悬浮飞碟睡眠舱', price: 24000000, ratePerMinute: 7200, note: '悬浮飞碟睡眠舱'},
-  { id: 'abstract-decor', themeId: 'abstract', slot: 'decor', name: '墨镜金香蕉雕塑', price: 32000000, ratePerMinute: 9600, note: '墨镜金香蕉雕塑'},
-  { id: 'abstract-lamp', themeId: 'abstract', slot: 'lamp', name: '迪斯科炫彩灯球', price: 40000000, ratePerMinute: 12000, note: '迪斯科炫彩灯球'},
-  { id: 'abstract-major', themeId: 'abstract', slot: 'major', name: '星际暴富印钞机', price: 48000000, ratePerMinute: 14400, note: '星际暴富印钞机'}
+  { id: 'forest-wall', themeId: 'forest', slot: 'wall', name: '奶油碎花墙纸', price: 350, ratePerMinute: 1, note: '把小花画满整面墙'},
+  { id: 'forest-floor', themeId: 'forest', slot: 'floor', name: '暖木人字地板', price: 550, ratePerMinute: 2, note: '赤脚踩上去暖暖的'},
+  { id: 'forest-bed', themeId: 'forest', slot: 'bed', name: '云朵软床', price: 800, ratePerMinute: 3, note: '纸箱床终于退休'},
+  { id: 'forest-decor', themeId: 'forest', slot: 'decor', name: '不死绿植角', price: 1100, ratePerMinute: 4, note: '连仙人掌都在摸鱼'},
+  { id: 'forest-lamp', themeId: 'forest', slot: 'lamp', name: '月亮落地灯', price: 1300, ratePerMinute: 5, note: '加班也有月光'},
+  { id: 'forest-major', themeId: 'forest', slot: 'major', name: '躺平懒人沙发', price: 2100, ratePerMinute: 7, note: '窝着就能赚房租'},
+  { id: 'cat-wall', themeId: 'cat', slot: 'wall', name: '薄荷手账格纹墙', price: 2400, ratePerMinute: 4, note: '猫爪偷偷按在格子里'},
+  { id: 'cat-floor', themeId: 'cat', slot: 'floor', name: '棋盘格涂鸦地砖', price: 3800, ratePerMinute: 6, note: '黑白格子也要画歪一点'},
+  { id: 'cat-bed', themeId: 'cat', slot: 'bed', name: '巨型猫窝床', price: 5400, ratePerMinute: 8, note: '今天轮到小猪吸猫'},
+  { id: 'cat-decor', themeId: 'cat', slot: 'decor', name: '三层纸箱猫爬架', price: 7000, ratePerMinute: 10, note: '纸箱才是猫的豪宅'},
+  { id: 'cat-lamp', themeId: 'cat', slot: 'lamp', name: '霓虹猫耳氛围灯', price: 7800, ratePerMinute: 12, note: '薄荷猫耳亮一整晚'},
+  { id: 'cat-major', themeId: 'cat', slot: 'major', name: '复古双人街机台', price: 11600, ratePerMinute: 15, note: '和打工搭子一起摸鱼'},
+  { id: 'mansion-wall', themeId: 'mansion', slot: 'wall', name: '鎏金星芒壁纸', price: 14000, ratePerMinute: 14, note: '每一颗星都是暴富愿望'},
+  { id: 'mansion-floor', themeId: 'mansion', slot: 'floor', name: '大理石金边地板', price: 22000, ratePerMinute: 20, note: '金线沿着奶油石纹跑'},
+  { id: 'mansion-bed', themeId: 'mansion', slot: 'bed', name: '皇冠丝绒猪床', price: 31000, ratePerMinute: 26, note: '今日起小猪正式登基'},
+  { id: 'mansion-decor', themeId: 'mansion', slot: 'decor', name: '招财金猪展柜', price: 40000, ratePerMinute: 34, note: '财运也要好好收藏'},
+  { id: 'mansion-lamp', themeId: 'mansion', slot: 'lamp', name: '浮空水晶吊灯', price: 45000, ratePerMinute: 40, note: '水晶把月光折成小星星'},
+  { id: 'mansion-major', themeId: 'mansion', slot: 'major', name: '私人奶茶自助吧台', price: 68000, ratePerMinute: 46, note: '从此实现奶茶自由'},
+  { id: 'cyber-wall', themeId: 'cyber', slot: 'wall', name: '吗喽便利贴墙', price: 80000, ratePerMinute: 50, note: '吗喽便利贴墙'},
+  { id: 'cyber-floor', themeId: 'cyber', slot: 'floor', name: '防发疯拼接软垫', price: 140000, ratePerMinute: 75, note: '防发疯拼接软垫'},
+  { id: 'cyber-bed', themeId: 'cyber', slot: 'bed', name: '工位行军折叠床', price: 200000, ratePerMinute: 95, note: '工位行军折叠床'},
+  { id: 'cyber-decor', themeId: 'cyber', slot: 'decor', name: '电子木鱼功德柱', price: 260000, ratePerMinute: 120, note: '电子木鱼功德柱'},
+  { id: 'cyber-lamp', themeId: 'cyber', slot: 'lamp', name: '禁止蕉绿香蕉灯', price: 300000, ratePerMinute: 145, note: '禁止蕉绿香蕉灯'},
+  { id: 'cyber-major', themeId: 'cyber', slot: 'major', name: '全自动摸鱼工位舱', price: 420000, ratePerMinute: 165, note: '全自动摸鱼工位舱'},
+  { id: 'bath-wall', themeId: 'bath', slot: 'wall', name: '复古搓澡瓷砖墙', price: 500000, ratePerMinute: 180, note: '复古搓澡瓷砖墙'},
+  { id: 'bath-floor', themeId: 'bath', slot: 'floor', name: '防滑鹅卵石澡地', price: 850000, ratePerMinute: 270, note: '防滑鹅卵石澡地'},
+  { id: 'bath-bed', themeId: 'bath', slot: 'bed', name: '东北大花热炕头', price: 1200000, ratePerMinute: 360, note: '东北大花热炕头'},
+  { id: 'bath-decor', themeId: 'bath', slot: 'decor', name: '巨型枸杞保温杯', price: 1600000, ratePerMinute: 450, note: '巨型枸杞保温杯'},
+  { id: 'bath-lamp', themeId: 'bath', slot: 'lamp', name: '浴霸四眼小太阳', price: 1850000, ratePerMinute: 520, note: '浴霸四眼小太阳'},
+  { id: 'bath-major', themeId: 'bath', slot: 'major', name: '实木泡泡大澡盆', price: 2500000, ratePerMinute: 620, note: '实木泡泡大澡盆'},
+  { id: 'abstract-wall', themeId: 'abstract', slot: 'wall', name: 'V我50星空墙', price: 3000000, ratePerMinute: 650, note: 'V我50星空墙'},
+  { id: 'abstract-floor', themeId: 'abstract', slot: 'floor', name: '反重力云朵棋盘', price: 5200000, ratePerMinute: 1000, note: '反重力云朵棋盘'},
+  { id: 'abstract-bed', themeId: 'abstract', slot: 'bed', name: '悬浮飞碟睡眠舱', price: 7400000, ratePerMinute: 1350, note: '悬浮飞碟睡眠舱'},
+  { id: 'abstract-decor', themeId: 'abstract', slot: 'decor', name: '墨镜金香蕉雕塑', price: 9800000, ratePerMinute: 1700, note: '墨镜金香蕉雕塑'},
+  { id: 'abstract-lamp', themeId: 'abstract', slot: 'lamp', name: '迪斯科炫彩灯球', price: 11600000, ratePerMinute: 2000, note: '迪斯科炫彩灯球'},
+  { id: 'abstract-major', themeId: 'abstract', slot: 'major', name: '星际暴富印钞机', price: 15000000, ratePerMinute: 2300, note: '星际暴富印钞机'}
 ];
 // Kept as an export alias for existing consumers; new saves use ownedItems/equipped.
 export const FURNITURE = FURNITURE_ITEMS;

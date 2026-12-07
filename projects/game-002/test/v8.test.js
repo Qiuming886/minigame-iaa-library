@@ -9,26 +9,27 @@ import { DoodleStage, doodle, drawMergePig } from '../src/doodleStage.js';
 const game = () => new GameModel(null, () => .99, 1000);
 
 test('twelve exact chapter bills and distinct nine-prop worlds advance through the paid-round path and loop after chapter twelve', () => {
-  assert.deepEqual(BILLS.slice(0,12).map(b => b.target), [150,450,1200,3000,7500,18000,45000,95000,210000,480000,1100000,2600000]);
+  assert.deepEqual(BILLS.slice(0,12).map(b => b.target), [150,420,1050,2400,5200,10500,20000,36000,64000,110000,185000,310000]);
   assert.deepEqual(BILLS.slice(0,12).map(b => b.name), ['本月奶茶续命债','老板画的大饼债','防晒霜分期账单','凌晨三点关东煮债','小龙虾啤酒局欠费','迟到扣工资补差','抓娃娃上头血本债','搓澡加盐奶浴账单','胡牌给红包应急债','一年只去一次私教债','甩面小哥加菜账单','逃离地球船票尾款']);
   assert.equal(THEMES.length, 12);
   for (const theme of THEMES) { assert.equal(theme.props.length,9); assert.equal(new Set(theme.props).size,9); }
   const g=game();
   for(let stage=1;stage<=18;stage++){
+    const now=1000+(stage-1)*3600000;g.recoverStamina(now);
     assert.equal(g.state.stage,stage);assert.equal(g.state.maxStage,stage);
     assert.equal(g.theme.id,THEMES[(stage-1)%12].id);
     assert.deepEqual(g.state.covers.map(c=>c.kind),g.theme.props);
     assert.deepEqual([...new Set(g.state.covers.map(c=>c.sizeTier))].sort(),['big','med','small']);
-    assert.deepEqual(g.bill,billFor(stage));g.startRound(1000);g.state.earned=g.bill.target;
-    assert.equal(g.settle(1000).paid,true);assert.equal(roadmapFor(g.state).cleared,Math.min(24,stage));
-    assert.equal(g.nextStage(1000),true);
+    assert.deepEqual(g.bill,billFor(stage));g.startRound(now);g.state.earned=g.bill.target;
+    assert.equal(g.settle(now).paid,true);assert.equal(roadmapFor(g.state).cleared,Math.min(24,stage));
+    assert.equal(g.nextStage(now),true);
   }
 });
 
 test('infinite bills extend the final V12 bill and strictly increase from stage twenty-five', () => {
-  assert.equal(billFor(13).target,3848000);
+  assert.equal(billFor(13).target,471000);
   for(let stage=25;stage<=40;stage++){
-    assert.equal(billFor(stage).target,Math.round(BILLS.at(-1).target*Math.pow(1.48,stage-24)/500)*500);
+    assert.equal(billFor(stage).target,Math.round(BILLS.at(-1).target*Math.pow(1.52,stage-24)/500)*500);
     assert.ok(billFor(stage).target>billFor(stage-1).target);
   }
 });
@@ -68,12 +69,12 @@ test('next-goal previews guide both wins and retries through cats, mansion, moon
 });
 
 test('all six skills reach their exact deeper caps, charge exponential prices and reject max-level or unaffordable purchases',()=>{
-  assert.deepEqual(SKILLS.map(s=>[s.id,s.max,s.base]),[['weapon',10,75],['resonance',12,110],['hamster',10,130],['rare',12,100],['crit',12,95],['time',10,90]]);
+  assert.deepEqual(SKILLS.map(s=>[s.id,s.max,s.base]),[['weapon',18,75],['resonance',20,110],['hamster',18,130],['rare',20,100],['crit',20,95],['time',15,90]]);
   const g=game();g.state.wallet=1e9;
   for(const spec of SKILLS){
     let previous=0;
     for(let level=0;level<spec.max;level++){
-      const cost=g.skillCost(spec.id);assert.equal(cost,Math.round(spec.base*Math.pow(2.55,level)));assert.ok(cost>previous);previous=cost;
+      const cost=g.skillCost(spec.id);assert.equal(cost,Math.round(spec.base*Math.pow(1.92,level)));assert.ok(cost>previous);previous=cost;
       const wallet=g.state.wallet;assert.equal(g.upgrade(spec.id),true);assert.equal(g.state.wallet,wallet-cost);assert.equal(g.state.skills[spec.id],level+1);
     }
     const saved=g.save();assert.equal(g.upgrade(spec.id),false);assert.equal(g.save(),saved);
@@ -83,13 +84,13 @@ test('all six skills reach their exact deeper caps, charge exponential prices an
 });
 
 test('weapon evolves in five exact visual tiers with smooth damage at every level and bonus time applies to every new round',()=>{
-  const g=game(),tiers=[1,2,2,3,3,3,4,4,4,5,5];let damage=0;
-  for(let level=0;level<=10;level++){
-    g.state.skills.weapon=level;assert.equal(g.weaponTier,tiers[level]);assert.ok(g.weaponDamage>damage);damage=g.weaponDamage;
+  const g=game(),tiers=[1,1,2,2,2,2,3,3,3,3,4,4,4,4,4,5,5,5,5];let damage=0;
+  for(let level=0;level<=18;level++){
+    g.state.combo=0;g.state.fever=0;g.state.skills.weapon=level;assert.equal(g.weaponTier,tiers[level]);assert.ok(g.weaponDamage>damage);damage=g.weaponDamage;
     g.state.pigs=[];const pig=g.spawn('gold');pig.status='running';pig.hp=pig.maxHp=1000;
     const event=g.hit(pig.id,1000,{wallNow:1000}).find(e=>e.kind==='hit');assert.equal(event.damage,damage);
   }
-  g.state.skills.time=10;g.settle(1000);g.state.result=false;g.nextStage(1000);assert.equal(g.state.time,55);g.startRound(1000);assert.equal(g.state.time,55);
+  g.state.skills.time=15;g.settle(1000);g.state.result=false;g.nextStage(1000);assert.equal(g.state.time,55);g.startRound(1000);assert.equal(g.state.time,55);
 });
 
 test('eight nest slots make Lv.8 reachable from 128 adopted Lv.1 pigs without seeding higher tiers',()=>{

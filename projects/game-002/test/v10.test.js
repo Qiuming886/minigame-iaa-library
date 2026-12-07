@@ -29,9 +29,9 @@ for(const [id,stage,props] of [
   assert.equal(signatures.size,9);assert.deepEqual(g.state.covers.map(c=>c.kind),props);
 });
 
-test('V10 twelve bills finish at 2.6M, then enter the second chapter and loop scenery',()=>{
+test('V10 twelve bills finish at 310K, then enter the second chapter and loop scenery',()=>{
   const g=new GameModel(null,()=>.5,1000);
-  assert.equal(THEMES.length,12);assert.equal(BILLS.length,24);assert.equal(billFor(12).target,2600000);assert.equal(billFor(13).target,3848000);
+  assert.equal(THEMES.length,12);assert.equal(BILLS.length,24);assert.equal(billFor(12).target,310000);assert.equal(billFor(13).target,471000);
   Object.assign(g.state,{stage:12,maxStage:12});g.startRound(1000);g.state.earned=g.bill.target;g.settle(1000);let route=roadmapFor(g.state);
   assert.equal(route.cleared,12);assert.equal(route.nodes.length,25);assert.equal(route.nodes[11].id,'moon');assert.equal(route.nodes[12].status,'locked');
   assert.equal(route.summary,'已还清 12/24 关');assert.equal(route.nodes[11].mapName,'月球');
@@ -40,7 +40,7 @@ test('V10 twelve bills finish at 2.6M, then enter the second chapter and loop sc
   assert.equal(route.nodes[12].mapName,'丛林');assert.equal(route.nodes[12].statusText,'当前');
 });
 
-for(const [themeId,stage,multiplier,bonus] of [['cyber',8,1.45,.12],['bath',12,1.55,.15],['abstract',16,1.7,.18]])
+for(const [themeId,stage,multiplier,bonus] of [['cyber',8,1.4,.15],['bath',12,1.45,.18],['abstract',16,1.5,.22]])
 test(`V10 ${themeId}: six distinct steady furniture, exact unlock, full-set bonus and persistent loadout`,()=>{
   const g=new GameModel(null,()=>.5,1000),items=FURNITURE_ITEMS.filter(f=>f.themeId===themeId),signatures=new Set();
   assert.deepEqual(items.map(i=>i.slot),HOME_SLOTS);assert.equal(items.length,6);
@@ -137,12 +137,12 @@ test('V10 actual audio graph filters every BGM oscillator, has no noise/harsh wa
 });
 
 
-test('V10 all six owned bonds multiply rent and add exact smash percentages across a mixed-theme room',()=>{
+test('V10 all six owned bonds add rent bonuses and add exact smash percentages across a mixed-theme room',()=>{
   const g=new GameModel(null,()=>.5,1000);g.state.wallet=1e9;g.state.stage=16;
   for(const item of FURNITURE_ITEMS)assert.equal(g.buyFurniture(item.id,1000),true);
-  assert.equal(g.state.home.ownedItems.length,36);near(g.homeRentMultiplier,22.695255);near(g.homeSetBonus,.90);
+  assert.equal(g.state.home.ownedItems.length,36);near(g.homeRentMultiplier,3.25);near(g.homeSetBonus,.85);
   for(const id of ['forest-wall','cat-floor','cyber-bed','bath-decor','abstract-lamp','mansion-major']){if(g.state.home.equipped[id.split('-')[1]]!==id)assert.equal(g.equipFurniture(id,1000),true);}
-  near(g.homeRatePerMinute,322068.363705);assert.equal(g.award(100,[],{type:'pink'}),190);
-  const copy=new GameModel(g.save(),()=>.5,61000);near(copy.state.home.bank,322068.363705);near(copy.homeRatePerMinute,g.homeRatePerMinute);
+  near(g.homeRatePerMinute,8443.5);assert.equal(g.award(100,[],{type:'pink'}),185);
+  const copy=new GameModel(g.save(),()=>.5,61000);near(copy.state.home.bank,8443.5);near(copy.homeRatePerMinute,g.homeRatePerMinute);
   assert.deepEqual(copy.state.home.equipped,g.state.home.equipped);assert.equal(copy.state.home.ownedItems.length,36);
 });

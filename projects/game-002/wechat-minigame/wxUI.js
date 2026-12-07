@@ -9,7 +9,7 @@ import { roadmapFor } from './src/progression.js';
 import { SKILLS, CHECKIN_REWARDS, SCRATCH_REWARDS, rankFor, PIGS, PIG_NICKNAMES, MERGE_PIGS, PERKS, DAILY_QUESTS } from './src/config.js';
 import { albumCards, albumSummary } from './src/albumView.js';
 import { titleCopy } from './src/titleView.js';
-import { rainY } from './src/model.js';
+import { rainY, STAMINA_REGEN_MS } from './src/model.js';
 const {P,tear,wobblyLine:line,wobblyBlob:blob,star}=doodle;
 export const HEALTH_NOTICE=['抵制不良游戏，拒绝盗版游戏。','注意自我保护，谨防受骗上当。','适度游戏益脑，沉迷游戏伤身。','合理安排时间，享受健康生活。'];
 const money=n=>Math.floor(n).toLocaleString('zh-CN');
@@ -170,7 +170,8 @@ export class WxUI {
     const a=this.a,s=a.model.state,shortfall=Math.max(1,Math.ceil(a.model.bill.target-s.earned));
     const title=s.result?(a.lastSpeedBonus>0?'闪电还清！太强了！':'账单还清！'):(s.earned>=a.model.bill.target*.7?`只差 ¥${money(shortfall)} 就还清！`:'还差一点点');
     const age=Math.min(1,a.resultElapsed/.35),offset=a.reducedMotion?0:Math.cos(age*Math.PI*1.5)*(1-age)*14;
-    const r=this.overlay(title,435,offset),x=r.x+14,w=r.w-28;
+    const refund=s.result&&s.stage<=3;
+    const r=this.overlay(title,refund?457:435,offset),x=r.x+14,w=r.w-28;
     this.paper(x,r.y+57,66,32,s.result?P.mint:P.pink);this.text(s.result?'已还清':'再战',x+33,r.y+73,17,P.red,'center');
     this.text(`本局 ¥${money(s.earned)}${a.lastSpeedBonus?' · 省时 +'+money(a.lastSpeedBonus):''}`,x+76,r.y+73,13,P.ink,'left',w-76);
     const promotion=s.rankPromotion?`晋升新头衔：${s.rankPromotion}！`:rankFor(s.stage);
@@ -186,6 +187,7 @@ export class WxUI {
     else this.text('✓ 本局金币已翻倍',a.width/2,r.y+236,16,P.soft,'center');
     const cw=(w-8)/2;
     SKILLS.forEach((spec,i)=>{const level=s.skills[spec.id],cost=a.model.skillCost(spec.id);this.button('upgrade-'+spec.id,`${spec.short} Lv.${level}\n${level>=spec.max?'已满级':'¥'+money(cost)}`,x+i%2*(cw+8),r.y+268+Math.floor(i/2)*52,cw,46,()=>a.upgrade(spec.id),{disabled:level>=spec.max||s.wallet<cost,size:15});});
+    if(refund)this.text('连胜奖励：体力 +1 返还！',a.width/2,r.y+434,12,P.soft,'center',w);
   }
   roadmap(){
     const a=this.a,r=this.overlay('手绘冒险路线',a.bottom-a.safeTop-8),p=roadmapFor(a.model.state,a.roadmapChapter);this.closeButton(r);
@@ -199,8 +201,8 @@ export class WxUI {
   stamina(){
     const a=this.a,r=this.overlay('体力补给站',326),s=a.model.state;this.closeButton(r);
     this.text(`当前体力 ${s.stamina}/5`,a.width/2,r.y+89,26,P.ink,'center');
-    const seconds=Math.ceil(Math.max(0,180000-(a.now()-s.staminaUpdatedAt))/1000);
-    this.text(s.stamina>=5?'体力已满，出发砸猪！':`每 3 分钟恢复 1 点 · 下次 ${seconds}秒`,a.width/2,r.y+125,14,P.soft,'center');
+    const seconds=Math.ceil(Math.max(0,STAMINA_REGEN_MS-(a.now()-s.staminaUpdatedAt))/1000);
+    this.text(s.stamina>=5?'体力已满，出发砸猪！':`每 12 分钟恢复 1 点 · 下次 ${seconds}秒`,a.width/2,r.y+125,14,P.soft,'center');
     this.button('stamina-ad','视频补满体力 + 开局暴走',r.x+16,r.y+153,r.w-32,54,()=>a.reward('stamina'),{fill:P.gold});
     this.button('share','分享给朋友',r.x+16,r.y+218,r.w-32,48,()=>a.share(),{fill:P.mint});
     this.text('分享不影响奖励 · 金币仅为游戏数值',a.width/2,r.y+290,12,P.soft,'center');
@@ -267,7 +269,7 @@ export class WxUI {
     this.c.restore();
     const bw=(w-48)/3;
     [['scoop',`铲屎 (${s.home.care.poops.length})`,()=>a.scoop()],['bath',a.bath?'搓搓小猪！':'搓泡泡洗澡',()=>{a.touchCancel();a.bath=!a.bath;if(a.bath){a.audio.play('oink');a.audio.play('bubble');}a.notice(a.bath?'按住小猪，来回搓泡泡':'洗澡完成');}],['feed','投喂零食',()=>{a.feed(['apple','melon','tea'][s.home.care.fedCount%3]);}]].forEach(([id,label,fn],i)=>this.button(id,label,16+i*(bw+8),controls,bw,48,fn,{fill:id==='bath'&&a.bath?P.mint:P.pale,size:14}));
-    this.text(`房租 ¥${money(a.model.homeClaimable)} · ¥${a.model.homeRatePerMinute.toFixed(1)}/分${a.model.isHomeHappy?'· 开心 ×1.3':''}`,16,controls+65,13,P.ink,'left',w-32);
+    this.text(`房租 ¥${money(a.model.homeClaimable)}（8小时上限）· ¥${a.model.homeRatePerMinute.toFixed(1)}/分${a.model.isHomeHappy?'· 开心 ×1.3':''}`,16,controls+65,13,P.ink,'left',w-32);
     this.button('rent','收房租',16,controls+80,(w-40)/2,44,()=>a.claimRent(),{fill:P.gold,disabled:a.model.homeClaimable<1});
     this.button('rent-double','房租 ×2',24+(w-40)/2,controls+80,(w-40)/2,44,()=>a.reward('rent'),{disabled:a.model.homeClaimable<1});
     this.button('nest','合成猪窝 ▴',16,controls+132,(w-40)/2,44,()=>{a.drawer='nest';a.bath=false;},{fill:P.mint});
@@ -301,7 +303,7 @@ export class WxUI {
       this.button('theme-prev','‹',16,y+56,44,44,()=>{a.themeIndex=(a.themeIndex+5)%6;});
       const theme=a.theme,progress=a.model.setProgress(theme.id);
       this.text(theme.name+` ${progress.owned}/6`,w/2,y+70,17,P.ink,'center');
-      this.text(a.model.isThemeUnlocked(theme.id)?`齐套房租 ×${theme.rentMultiplier} · 砸猪 +${Math.round(theme.smashBonus*100)}%`:`第 ${theme.unlockStage} 关解锁`,w/2,y+91,11,P.soft,'center');
+      this.text(a.model.isThemeUnlocked(theme.id)?`齐套房租 +${Math.round((theme.rentMultiplier-1)*100)}% · 砸猪 +${Math.round(theme.smashBonus*100)}%`:`第 ${theme.unlockStage} 关解锁`,w/2,y+91,11,P.soft,'center');
       this.button('theme-next','›',w-60,y+56,44,44,()=>{a.themeIndex=(a.themeIndex+1)%6;});
       const cw=(w-40)/2,ch=(h-120-16)/3;
       a.furnitureItems.forEach((item,i)=>{const x=16+i%2*(cw+8),yy=y+112+Math.floor(i/2)*(ch+6),owned=a.model.state.home.ownedItems.includes(item.id),equipped=a.model.state.home.equipped[item.slot]===item.id;

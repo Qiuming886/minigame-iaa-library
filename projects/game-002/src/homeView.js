@@ -1,3 +1,4 @@
+import { HOME_CAP_SECONDS } from './model.js';
 import { FURNITURE, NEST_SLOTS, MERGE_PIGS, HOME_THEMES, SLOT_NAMES, PIG_NICKNAMES, SHINY_MESSAGE } from './config.js';
 import { doodle, drawMergePig } from './doodleStage.js';
 import { drawFurniture, drawRoomShell, drawPoop, drawSnack, drawDirtMarks, drawBathBubble, drawBroomSweep, drawBathtubBack, drawBathtubFront, drawBathTowel } from './homeArt.js';
@@ -273,7 +274,7 @@ export class HomeView {
   renderBank(){
     const $=id=>document.getElementById(id),h=this.model.state.home,amount=this.model.homeClaimable;
     $('home-bank').textContent=`¥${amount.toLocaleString('zh-CN')}`;
-    $('home-rate').textContent=`¥${number(this.model.homeRatePerMinute)}/分 · ${h.bankSeconds>=7200?'已满':'上限2h'}`;
+    $('home-rate').textContent=`¥${number(this.model.homeRatePerMinute)}/分 · ${h.bankSeconds>=HOME_CAP_SECONDS?'已满':'8小时上限'}`;
     this.claim.disabled=this.claiming||!amount;this.double.disabled=this.claiming||!amount;
     this.double.textContent=this.claiming?'领取中…':'视频 ×2';
     this.double.setAttribute('aria-label','看激励视频，双倍领取房租储蓄罐金币');
@@ -296,7 +297,7 @@ export class HomeView {
     this.themeButtons.forEach(({button,theme})=>{const active=theme.id===this.themeId;button.classList.toggle('selected',active);button.setAttribute('aria-pressed',String(active));});
     const theme=HOME_THEMES.find(t=>t.id===this.themeId),progress=this.model.setProgress(this.themeId);
     const unlocked=this.model.isThemeUnlocked(theme.id);
-    $('home-set-progress').textContent=`${theme.name} ${progress.owned}/${progress.total} · 齐套 ×${number(theme.rentMultiplier)} / +${number(theme.smashBonus*100)}%${unlocked?'':` · 第${theme.unlockStage}关解锁`}`;
+    $('home-set-progress').textContent=`${theme.name} ${progress.owned}/${progress.total} · 齐套房租 +${number((theme.rentMultiplier-1)*100)}% / 砸猪 +${number(theme.smashBonus*100)}%${unlocked?'':` · 第${theme.unlockStage}关解锁`}`;
     $('home-set-progress').setAttribute('aria-label',`${$('home-set-progress').textContent}，${progress.complete?'羁绊已生效':'集齐解锁'}，${theme.note}`);
     $('home-bonds').textContent=`总加成：房租 ×${number(this.model.homeRentMultiplier)} · 砸猪 +${number(this.model.homeSetBonus*100)}%`;
     this.adopt.textContent=`领养奶猪 ¥${this.model.adoptionCost}`;this.adopt.disabled=!h.nest.includes(0)||s.wallet<this.model.adoptionCost;

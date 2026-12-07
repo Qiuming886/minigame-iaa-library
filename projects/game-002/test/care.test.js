@@ -67,15 +67,15 @@ test('care decays at the specified per-minute rates and produces a poop after 30
   const clean=c.clean;g.accrueHome(now+600_000);near(c.clean,clean-5*1.4);assert.equal(c.poops.length,3);
 });
 
-test('offline care caps decay at two hours, production at 600 seconds and floor at three',()=>{
+test('offline care caps decay at eight hours, production at 600 seconds and floor at three',()=>{
   const g=model(),c=g.state.home.care;c.clean=100;c.hunger=100;c.poops=[];
-  g.accrueHome(now+99_000_000);near(c.clean,28);near(c.hunger,4);assert.equal(c.poops.length,2);near(c.poopClock,0);
+  g.accrueHome(now+99_000_000);near(c.clean,0);near(c.hunger,0);assert.equal(c.poops.length,2);near(c.poopClock,0);
   const saved=g.save();for(const time of [NaN,Infinity,now,now+99_000_000])g.accrueHome(time);assert.equal(g.save(),saved);
   g.accrueHome(now+199_000_000);assert.equal(c.clean,0);assert.equal(c.hunger,0);assert.equal(c.poops.length,3);
 });
 
 test('care continues when the rent bank is full or the room earns no rent',()=>{
-  for(const full of [false,true]){const g=model(),c=g.state.home.care;if(full){g.state.home.bankSeconds=7200;g.state.home.nest[0]=1;}
+  for(const full of [false,true]){const g=model(),c=g.state.home.care;if(full){g.state.home.bankSeconds=28800;g.state.home.nest[0]=1;}
     g.accrueHome(now+600_000);assert.ok(c.clean<78);assert.ok(c.hunger<72);assert.equal(c.poops.length,3);
   }
 });

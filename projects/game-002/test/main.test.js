@@ -133,7 +133,7 @@ test('roadmap pauses a live bill, renders twelve states per chapter and returns 
  assert.equal(els('roadmap-nodes').children.length,12);assert.equal(els('roadmap-summary').textContent,'已还清 0/24 关');
  assert.match(els('roadmap-nodes').children[0].innerHTML,/丛林.*150.*当前/);
  assert.match(els('roadmap-nodes').children[0].attributes['aria-label'],/第1关.*本月奶茶续命债/);
- assert.equal(els('roadmap-nodes').children[0].attributes['aria-current'],'step');els('roadmap-chapter-1').dispatch('click');assert.match(els('roadmap-nodes').children[0].innerHTML,/13.*丛林.*3,848,000.*未解锁/);assert.match(els('roadmap-endless').textContent,/第25关起/);els('roadmap-chapter-0').dispatch('click');
+ assert.equal(els('roadmap-nodes').children[0].attributes['aria-current'],'step');els('roadmap-chapter-1').dispatch('click');assert.match(els('roadmap-nodes').children[0].innerHTML,/13.*丛林.*471,000.*未解锁/);assert.match(els('roadmap-endless').textContent,/第25关起/);els('roadmap-chapter-0').dispatch('click');
  frame(performance.now()+50);assert.equal(state.time,20);assert.equal(els('paw').disabled,true);
  els('home-open').dispatch('click');assert.equal(els('home-modal').hidden,true);
  key('Escape');assert.equal(els('roadmap-modal').hidden,true);assert.equal(document.activeElement,els('roadmap-open'));
@@ -364,7 +364,7 @@ for(const fury of [0,5])test(`V11.2 H5 pointer hits a pan and ${fury?'deflects':
   const p=scene.project(0,18/22,0);
   els('stage').dispatch('pointerdown',{clientX:p.x,clientY:p.y});els('stage').dispatch('pointerup',{clientX:p.x,clientY:p.y});
   assert.equal(state.traps.length,0);assert.equal(state.time,fury?15:13);assert.equal(state.combo,fury?8:0);
-  assert.equal(state.wallet,fury?59:0);assert.ok(bursts.some(args=>args[2]===(fury?'trapDeflect':'trapHit')));
+  assert.equal(state.wallet,fury?50:0);assert.ok(bursts.some(args=>args[2]===(fury?'trapDeflect':'trapHit')));
   for(const sound of fury?['crit','coin']:['trap'])assert.ok(sounds.includes(sound));
   assert.equal(scene.hitMark.mode,'hit');assert.ok(scene.fragments.some(f=>f.kind==='pan'));
   if(!fury)assert.ok(els('stage').classes.has('impact-shake'));

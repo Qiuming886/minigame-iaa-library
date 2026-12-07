@@ -32,12 +32,12 @@ function stageFixture(t,Model,Stage){
 }
 
 for(const [platform,Model,cfg,draw] of [['H5',GameModel,config,art],['WeChat',WxModel,wxConfig,wxArt]]){
-  test(`V15.1 ${platform} skills preserve base prices, scale by 2.55 and charge the quoted cost`,()=>{
+  test(`V15.1 ${platform} skills preserve base prices, scale by 1.92 and charge the quoted cost`,()=>{
     const m=new Model(null,()=>.5,NOW);
     for(const spec of cfg.SKILLS){
       assert.equal(m.skillCost(spec.id),spec.base);
       for(let level=0;level<spec.max;level++){
-        const cost=Math.round(spec.base*2.55**level);
+        const cost=Math.round(spec.base*1.92**level);
         assert.equal(m.skillCost(spec.id),cost);
         m.state.wallet=cost-1;assert.equal(m.upgrade(spec.id,NOW),false);
         assert.equal(m.state.wallet,cost-1);assert.equal(m.state.skills[spec.id],level);
@@ -73,7 +73,7 @@ for(const [platform,Model,cfg,draw] of [['H5',GameModel,config,art],['WeChat',Wx
       for(let i=1;i<items.length;i++)assert.ok(items[i].price>items[i-1].price);
       return items.reduce((sum,x)=>sum+x.price,0);
     });
-    assert.deepEqual(totals,[8300,53200,518000,4620000,25200000,168000000]);
+    assert.deepEqual(totals,[6200,38000,220000,1400000,8500000,52000000]);
     for(let i=1;i<totals.length;i++)assert.ok(totals[i]>totals[i-1]);
   });
 

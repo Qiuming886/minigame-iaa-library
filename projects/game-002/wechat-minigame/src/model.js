@@ -3,10 +3,10 @@ import { spot, depthScale, coverBounds } from './panorama.js';
 
 export const SAVE_KEY = 'piggy-smash-route-a-v1';
 export const STAMINA_MAX = 5;
-export const STAMINA_REGEN_MS = 180_000;
+export const STAMINA_REGEN_MS = 720_000;
 export const WORLD_BOUNDS = { minX: -5.4, maxX: 5.4, minZ: -2.35, maxZ: 2.25 };
 export const PIG_LIMIT = 8;
-export const HOME_CAP_SECONDS = 7200;
+export const HOME_CAP_SECONDS = 28800;
 export const POOP_INTERVAL = 300;
 const species = type => type === 'baby' ? BABY : PIGS[type];
 const roundEvents = () => ({ used: [], halfChecked: false, rareChecked: false, babyChecked: false, active: null });
@@ -62,10 +62,10 @@ export class GameModel {
       z: clamp(z + (this.rng()-.5)*.2 + (turn>=2 ? .04 : 0),-2.0,1.95),
       shake: 0, sneak: 0, sneakClock: 0 }));
   }
-  get duration() { return 25 + this.state.skills.time * 3; }
+  get duration() { return 25 + this.state.skills.time * 2; }
   get weaponTier() { return weaponTierFor(this.state.skills.weapon); }
   get weaponDamage() { return 1 + this.state.skills.weapon * .5; }
-  get stageCoinScale() { return Math.pow(1.68, Math.max(0, this.state.stage - 1)); }
+  get stageCoinScale() { return Math.pow(1.42, Math.max(0, this.state.stage - 1)); }
   get stageHpScale() { return 1 + Math.max(0, this.state.stage - 1) * .38; }
   get furyActive() { return this.state.fury > 0; }
 
@@ -73,7 +73,7 @@ export class GameModel {
   hasPerk(id) { return this.state.stage >= 2 && this.state.phase !== 'settled' && this.state.activePerks.includes(id); }
   get hitRadiusScale() { return this.hasPerk('bigHammer') ? 1.45 : 1; }
   get hamsterLevel() { return Math.max(this.state.skills.hamster, this.hasPerk('redbullHamster') ? 1 : 0); }
-  get hamsterInterval() { return Math.max(.55, 2.5 - this.hamsterLevel * .19) / (this.hasPerk('redbullHamster') ? 2 : 1); }
+  get hamsterInterval() { return Math.max(.55, 2.5 - this.hamsterLevel * .11) / (this.hasPerk('redbullHamster') ? 2 : 1); }
   rollPerks() {
     if (!this.needsPerk) return [];
     if (this.state.perkChoices.length === 3) return [...this.state.perkChoices];
@@ -631,7 +631,7 @@ export class GameModel {
   skillCost(id) {
     const spec = SKILLS.find(x => x.id === id);
     if (!spec) return Infinity;
-    return Math.round(spec.base * Math.pow(2.55, this.state.skills[id]));
+    return Math.round(spec.base * Math.pow(1.92, this.state.skills[id]));
   }
 
   upgrade(id, now = Date.now()) {
@@ -658,7 +658,7 @@ export class GameModel {
     s.activePerks = []; s.perkChoices = []; s.perkPicked = false; s.fever = 0; s.feverCooldown = 0;
     s.result = s.earned >= this.bill.target;
     s.maxStage = Math.max(s.maxStage, s.stage);
-    if (s.result && s.roundPaid) {
+    if (s.result && s.roundPaid && s.stage <= 3) {
       this.recoverStamina(now);
       s.stamina = Math.max(s.stamina, Math.min(STAMINA_MAX, s.stamina + 1));
       if (s.stamina === STAMINA_MAX) s.staminaUpdatedAt = now;
@@ -702,7 +702,7 @@ export class GameModel {
     return !!theme && Math.max(this.state.stage, this.state.maxStage) >= theme.unlockStage;
   }
   get activeHomeThemes() { return HOME_THEMES.filter(t => this.setProgress(t.id).complete); }
-  get homeRentMultiplier() { return this.activeHomeThemes.reduce((n,t) => n*t.rentMultiplier, 1); }
+  get homeRentMultiplier() { return Number((1 + this.activeHomeThemes.reduce((n, t) => n + (t.rentMultiplier - 1), 0)).toFixed(4)); }
   get homeSetBonus() { return this.activeHomeThemes.reduce((n,t) => n+t.smashBonus, 0); }
   get furnitureRatePerMinute() { return FURNITURE.filter(f => this.state.home.equipped[f.slot] === f.id).reduce((sum,f) => sum+f.ratePerMinute, 0); }
   get isHomeHappy() { const c = this.state.home.care; return c.clean >= 60 && c.hunger >= 60 && c.poops.length === 0; }

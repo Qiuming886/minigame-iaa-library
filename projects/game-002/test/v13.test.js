@@ -119,21 +119,23 @@ for(const Model of [GameModel,WxModel])test(`V13 ${Model===GameModel?'H5':'WeCha
   const m=new Model(null,()=>.99,NOW);m.state.wallet=1000;m.refreshDaily(NOW);m.state.daily.progress.smash=5;m.upgrade('weapon',NOW);assert.equal(m.state.daily.dayKey,localDayKey(NOW));assert.equal(m.state.daily.progress.smash,5);assert.equal(m.state.daily.progress.grow,1);
   m.upgrade('weapon',NOW+2000);assert.equal(m.state.daily.dayKey,localDayKey(NOW+2000));assert.equal(m.state.daily.progress.smash,0);assert.equal(m.state.daily.progress.grow,1);
 });
-for(const seed of [1,2,3,7,19])test(`V13 1–24 tightened curve, earned upgrades only, 5 taps/sec, seed ${seed}`,()=>{
-  const m=new GameModel(null,rngFor(seed),NOW);let clicks=0;
+for(const seed of [1,2,3,7,19])test(`V13 1–24 tightened curve, earned upgrades only, 5 taps/sec with hourly stamina recovery, seed ${seed}`,t=>{
+  let now=NOW; t.mock.method(Date,'now',()=>now);
+  const m=new GameModel(null,rngFor(seed),now);let clicks=0;
   for(let stage=1;stage<=24;stage++){
-    assert.equal(m.stageCoinScale,Math.pow(1.68,stage-1));assert.equal(m.stageHpScale,1+(stage-1)*.38);
-    if(m.needsPerk){m.rollPerks();m.pickPerk(m.state.perkChoices[0]);}m.startRound(NOW);
+    now=NOW+(stage-1)*3600000;m.recoverStamina(now);
+    assert.equal(m.stageCoinScale,Math.pow(1.42,stage-1));assert.equal(m.stageHpScale,1+(stage-1)*.38);
+    if(m.needsPerk){m.rollPerks();m.pickPerk(m.state.perkChoices[0]);}m.startRound(now);
     for(let tick=0;tick<1000&&m.state.phase==='playing'&&m.state.earned<m.bill.target;tick++){
       if(m.state.events.active?.type==='scratch')m.revealScratch();
       if(m.state.events.active?.type==='moneyRain'){m.tick(.1);m.tick(.1);continue;}
       if(m.state.shockCooldown===0)m.useSkill('shock');
       if(m.state.charge>=100)m.useSkill('blast');else if(m.state.charge>=55&&!m.furyActive)m.useSkill('paw');
-      const p=m.state.pigs.find(p=>p.type!=='baby'&&(!p.phased||m.furyActive));if(p)m.hit(p.id,NOW+(clicks++)*200,{wallNow:NOW});m.tick(.1);m.tick(.1);
+      const p=m.state.pigs.find(p=>p.type!=='baby'&&(!p.phased||m.furyActive));if(p)m.hit(p.id,now+(clicks++)*200,{wallNow:now});m.tick(.1);m.tick(.1);
     }
-    assert.equal(m.settle(NOW).paid,true,`stage ${stage}, ${m.state.earned}/${m.bill.target}`);
-    for(let n=0;n<100;n++){const spec=SKILLS.filter(s=>m.state.skills[s.id]<s.max).sort((a,b)=>m.skillCost(a.id)-m.skillCost(b.id))[0];if(!spec||!m.upgrade(spec.id,NOW))break;}
-    assert.ok(m.state.wallet>=0);assert.equal(m.nextStage(NOW),true);
+    assert.equal(m.settle(now).paid,true,`stage ${stage}, ${m.state.earned}/${m.bill.target}`);
+    for(let n=0;n<100;n++){const spec=SKILLS.filter(s=>m.state.skills[s.id]<s.max).sort((a,b)=>m.skillCost(a.id)-m.skillCost(b.id))[0];if(!spec||!m.upgrade(spec.id,now))break;}
+    assert.ok(m.state.wallet>=0);assert.equal(m.nextStage(now),true);
   }
   assert.equal(m.state.stage,25);assert.ok(clicks<24*275);assert.equal(titleCopy(m.state).play,'马上开砸！');
 });

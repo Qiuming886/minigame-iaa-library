@@ -66,10 +66,10 @@ for(const [host,Model] of [['H5',GameModel],['WeChat',WxModel]]){
     assert.deepEqual(m.hitPoint(1.05,0,1100),[]);m.state.activePerks=[];assert.deepEqual(m.hitPoint(.9,0,1200),[]);
   });
   test(`V12.1 ${host}: redbull hamster grants a temporary worker and doubles actual attack frequency`,()=>{
-    const m=make(Model);perk(m,'redbullHamster');const p=pig(m);assert.equal(m.state.skills.hamster,0);assert.equal(m.hamsterLevel,1);assert.equal(m.hamsterInterval,1.155);
-    m.state.hamsterClock=1.06;m.tick(.1);assert.ok(p.hp<100);assert.equal(m.state.skills.hamster,0);
-    m.state.skills.hamster=4;assert.equal(m.hamsterInterval,(2.5-4*.19)/2);
-    m.settle(day(3));assert.equal(m.hamsterLevel,4);assert.equal(m.hamsterInterval,2.5-4*.19);
+    const m=make(Model);perk(m,'redbullHamster');const p=pig(m);assert.equal(m.state.skills.hamster,0);assert.equal(m.hamsterLevel,1);assert.equal(m.hamsterInterval,1.195);
+    m.state.hamsterClock=1.10;m.tick(.1);assert.ok(p.hp<100);assert.equal(m.state.skills.hamster,0);
+    m.state.skills.hamster=4;assert.equal(m.hamsterInterval,(2.5-4*.11)/2);
+    m.settle(day(3));assert.equal(m.hamsterLevel,4);assert.equal(m.hamsterInterval,2.5-4*.11);
   });
   test(`V12.1 ${host}: critical gold rain adds 30 percent only to a critical shatter`,()=>{
     for(const critical of [true,false]){

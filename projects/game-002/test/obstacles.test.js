@@ -127,7 +127,7 @@ test('blast clears every pan without punishment, including when not in fury',()=
 });
 
 test('hamsters break armor and hit pigs without ever triggering a pan',()=>{
-  const m=round(3),s=m.state,p=armored(m),t=pan(m);s.covers=[];s.skills.hamster=10;
+  const m=round(3),s=m.state,p=armored(m),t=pan(m);s.covers=[];s.skills.hamster=18;
   m.fillTable();[s.pigs[0],s.pigs[4]]=[s.pigs[4],s.pigs[0]]; // RNG .5 targets the armored pig.
   const first=advance(m,1);assert.ok(first.some(e=>e.kind==='shieldBreak'&&e.hamster));assert.equal(p.hp,10);
   assert.ok(s.traps.some(other=>other.id===t.id));

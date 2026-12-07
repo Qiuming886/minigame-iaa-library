@@ -92,9 +92,9 @@ test('completed rewarded ad refills stamina and arms opening catpaw frenzy', () 
 test('six skills obey price, cap, and visible time and weapon growth', () => {
   const game = new GameModel(null, () => .5); game.state.wallet = 1e9;
   for (const id of ['weapon','resonance','hamster','rare','crit','time']) assert.equal(game.upgrade(id), true);
-  assert.equal(game.weaponTier, 2); assert.equal(game.duration, 28);
-  for (let i=0; i<10; i++) game.upgrade('hamster');
-  assert.equal(game.state.skills.hamster, 10);
+  assert.equal(game.weaponTier, 1); assert.equal(game.duration, 27);
+  for (let i=0; i<18; i++) game.upgrade('hamster');
+  assert.equal(game.state.skills.hamster, 18);
   assert.equal(game.upgrade('hamster'), false);
 });
 
@@ -132,7 +132,7 @@ test('blast clears table and awards coins, resonance chains to nearby pigs', () 
 test('save, load, malformed data and reset retain valid boundaries', () => {
   const game = new GameModel(null, () => .5); game.state.wallet = 281; game.state.skills.weapon = 3;
   const copy = new GameModel(game.save(), () => .5);
-  assert.equal(copy.state.wallet, 281); assert.equal(copy.weaponTier, 3);
+  assert.equal(copy.state.wallet, 281); assert.equal(copy.weaponTier, 2);
   assert.equal(copy.load('{bad'), false);
   copy.reset(); assert.equal(copy.state.stage, 1); assert.equal(copy.state.wallet, 0);
   assert.equal(copy.state.pigs.length, 8);

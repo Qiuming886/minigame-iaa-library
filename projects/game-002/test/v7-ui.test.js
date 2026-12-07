@@ -55,8 +55,8 @@ test('eight nest buttons support sequential tap merge and pointer drag merge, wi
 test('shop tab buys visible furniture immediately, updates wallet and marks the active item and updates equipment',async t=>{
   const f=setup(t),home=new HomeView(f.g,f.options);home.open();await f.$('tab-shop').dispatch('click');
   assert.equal(f.$('nest-panel').hidden,true);assert.equal(f.$('furniture-grid').hidden,false);assert.equal(f.$('tab-shop').attributes['aria-expanded'],'true');
-  await home.cards[0].button.dispatch('click');assert.equal(f.g.state.wallet,4550);assert.ok(f.g.state.home.ownedItems.includes('forest-wall'));assert.equal(home.cards[0].button.disabled,false);
-  assert.match(home.cards[0].label.textContent,/\n已装$/);assert.match(f.$('home-wallet').textContent,/4,550/);home.update(2000);assert.equal(home.room.ctx.depth,0);
+  await home.cards[0].button.dispatch('click');assert.equal(f.g.state.wallet,4650);assert.ok(f.g.state.home.ownedItems.includes('forest-wall'));assert.equal(home.cards[0].button.disabled,false);
+  assert.match(home.cards[0].label.textContent,/\n已装$/);assert.match(f.$('home-wallet').textContent,/4,650/);home.update(2000);assert.equal(home.room.ctx.depth,0);
   for(const card of home.cards)assert.equal(card.canvas.ctx.depth,0);assert.ok(f.saved>0);
 });
 
@@ -86,9 +86,9 @@ test('drawer opens collapsed, toggles either label, switches tabs in place and c
 test('six shop sublabels show six items, prices, slots, 6/6 progress and allow owned cross-theme re-equips',async t=>{
   const f=setup(t),home=new HomeView(f.g,f.options);f.g.state.wallet=1e6;f.g.state.stage=5;home.open();await f.$('tab-shop').dispatch('click');
   assert.equal(home.themeButtons.length,6);assert.equal(home.cards.filter(c=>!c.button.hidden).length,6);
-  assert.equal(home.cards[0].label.textContent,'奶油碎花墙纸\n¥450 · +1/分\n购买');assert.match(home.cards[0].button.attributes['aria-label'],/墙纸.*价格450元.*每分钟加1元/);
+  assert.equal(home.cards[0].label.textContent,'奶油碎花墙纸\n¥350 · +1/分\n购买');assert.match(home.cards[0].button.attributes['aria-label'],/墙纸.*价格350元.*每分钟加1元/);
   for(const {button} of home.cards.filter(c=>!c.button.hidden))await button.dispatch('click');
-  assert.equal(f.$('home-set-progress').textContent,'奶油森林 6/6 · 齐套 ×1.5 / +0%');assert.match(f.$('home-set-progress').attributes['aria-label'],/羁绊已生效/);assert.equal(f.$('home-bonds').textContent,'总加成：房租 ×1.5 · 砸猪 +0%');
+  assert.equal(f.$('home-set-progress').textContent,'奶油森林 6/6 · 齐套房租 +25% / 砸猪 +0%');assert.match(f.$('home-set-progress').attributes['aria-label'],/羁绊已生效/);assert.equal(f.$('home-bonds').textContent,'总加成：房租 ×1.25 · 砸猪 +0%');
   await home.themeButtons[1].button.dispatch('click');assert.equal(home.cards.filter(c=>!c.button.hidden).length,6);assert.equal(home.cards[0].button.hidden,true);
   await home.cards[6].button.dispatch('click');assert.equal(f.g.state.home.equipped.wall,'cat-wall');
   await home.themeButtons[0].button.dispatch('click');assert.equal(home.cards[0].button.disabled,false);assert.match(home.cards[0].label.textContent,/\n换上$/);
@@ -163,11 +163,11 @@ test('shop cards cycle purchase, uninstall and free re-equip while preserving bo
   for(const {button,label,spec} of home.cards.slice(0,6)){
     assert.equal(button.disabled,false);assert.match(label.textContent,/\n已装$/);assert.match(button.attributes['aria-label'],/点击卸下/);
     await button.dispatch('click');assert.equal(f.g.state.home.equipped[spec.slot],null);assert.match(label.textContent,/\n换上$/);
-    assert.ok(f.g.state.home.ownedItems.includes(spec.id));assert.equal(f.g.setProgress('forest').complete,true);assert.equal(f.g.homeRentMultiplier,1.5);
+    assert.ok(f.g.state.home.ownedItems.includes(spec.id));assert.equal(f.g.setProgress('forest').complete,true);assert.equal(f.g.homeRentMultiplier,1.25);
   }
   home.drawRoom(1,0);assert.ok(home.room.ctx.calls.some(c=>c[0]==='fillText'&&c[1]==='易碎 勿压'));
   for(const {button} of home.cards.slice(0,6))await button.dispatch('click');assert.equal(f.g.state.wallet,wallet);
-  assert.match(f.$('home-rate').textContent,/¥33\/分 · 上限2h/);assert.doesNotMatch(f.$('home-bonus').textContent,/秒/);
+  assert.match(f.$('home-rate').textContent,/¥27\.5\/分 · 8小时上限/);assert.doesNotMatch(f.$('home-bonus').textContent,/秒/);
 });
 
 test('locked themes can be previewed, show the correct gate and become purchasable at bill three/five',async t=>{

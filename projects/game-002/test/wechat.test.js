@@ -50,7 +50,7 @@ for(const fury of [0,5])test(`V11.2 native WeChat touch handles pan ${fury?'defl
   const f=setup(t),a=f.app,s=a.model.state,sounds=[];a.skipSplash();a.playFromTitle();a.update(.55);t.mock.method(a.audio,'play',kind=>sounds.push(kind));
   Object.assign(s,{stage:2,phase:'playing',time:15,combo:8,fury,covers:[],pigs:[],traps:[{id:800,x:0,z:0,age:0,life:3.8,kind:'pan'}]});
   const p=a.scene.project(0,18/22,0);f.tap(p.x,p.y+a.stageTop);
-  assert.equal(s.traps.length,0);assert.equal(s.time,fury?15:13);assert.equal(s.combo,fury?8:0);assert.equal(s.wallet,fury?59:0);
+  assert.equal(s.traps.length,0);assert.equal(s.time,fury?15:13);assert.equal(s.combo,fury?8:0);assert.equal(s.wallet,fury?50:0);
   assert.ok(a.vfx.items.some(item=>item.label===(fury?'反杀老板!':'背黑锅! -2秒')));
   for(const sound of fury?['crit','coin']:['trap'])assert.ok(sounds.includes(sound));
   assert.ok(a.scene.fragments.some(fragment=>fragment.kind==='pan'));assert.equal(a.scene.hitMark.mode,'hit');

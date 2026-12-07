@@ -23,15 +23,15 @@ const make=(Model=GameModel,stage=1)=>{
 const running=(g,type)=>{const p=g.spawn(type);assert.ok(p,type);Object.assign(p,{status:'running',coverId:null,exposedTimer:0});return p;};
 const rngFor=initial=>{let seed=initial;return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};};
 
-test('V12 preserves twelve original targets and adds twelve named bills at 1.45–1.50 growth; infinity starts at 25',()=>{
+test('V12 uses V17 targets and adds twelve named bills at rounded 1.52 growth; infinity starts at 25',()=>{
   assert.equal(BILLS.length,24);assert.deepEqual(BILLS.slice(12).map(b=>b.name),newBills);
-  assert.deepEqual(BILLS.slice(0,12).map(b=>b.target),[150,450,1200,3000,7500,18000,45000,95000,210000,480000,1100000,2600000]);
+  assert.deepEqual(BILLS.slice(0,12).map(b=>b.target),[150,420,1050,2400,5200,10500,20000,36000,64000,110000,185000,310000]);
   for(let stage=13;stage<=24;stage++){
-    const ratio=billFor(stage).target/billFor(stage-1).target;assert.ok(ratio>=1.45&&ratio<=1.5);
+    const ratio=billFor(stage).target/billFor(stage-1).target;assert.ok(ratio>=1.519&&ratio<=1.521);
     const g=make(GameModel,stage);assert.equal(g.theme.id,THEMES[(stage-1)%12].id);assert.ok(Number.isFinite(g.stageCoinScale));
   }
   assert.equal(billFor(25).name,'打工人第25月生存账单');assert.equal(billFor(26).name,'打工人第26月生存账单');
-  assert.equal(billFor(25).target,Math.round(BILLS[23].target*1.48/500)*500);
+  assert.equal(billFor(25).target,Math.round(BILLS[23].target*1.52/500)*500);
 });
 
 test('V12 six rank titles cover every boundary and remain at the final rank in endless play',()=>{
@@ -58,15 +58,15 @@ for(const [host,Model] of [['H5',GameModel],['WeChat',WxModel]]){
   test(`V12 ${host}: rank promotions survive settlement/reload and never repeat on retries`,()=>{
     const g=make(Model);const promotions=[];
     for(let stage=1;stage<=24;stage++){
-      g.recoverStamina(1000+stage*180000);
-      g.state.earned=g.bill.target;g.settle(1000);assert.equal(g.nextStage(1000),true);
+      const now=1000+(stage-1)*3600000;g.recoverStamina(now);
+      g.state.earned=g.bill.target;g.settle(now);assert.equal(g.nextStage(now),true);
       if(g.state.rankPromotion){
         promotions.push(g.state.stage);assert.equal(g.state.rankPromotion,rankFor(g.state.stage));
-        g.startRound(1000);g.settle(1000);
-        const copy=new Model(g.save(),()=>.99,1000);assert.equal(copy.state.rankPromotion,rankFor(g.state.stage));
-        assert.equal(g.nextStage(1000),true);assert.equal(g.state.rankPromotion,null); // failed retry
+        g.startRound(now);g.settle(now);
+        const copy=new Model(g.save(),()=>.99,now);assert.equal(copy.state.rankPromotion,rankFor(g.state.stage));
+        assert.equal(g.nextStage(now),true);assert.equal(g.state.rankPromotion,null); // failed retry
       }
-      g.startRound(1000);
+      g.startRound(now);
     }
     assert.deepEqual(promotions,[4,8,12,16,21]);
   });
@@ -201,24 +201,26 @@ for(const [host,Model] of [['H5',GameModel],['WeChat',WxModel]]){
   });
 }
 
-for(const seed of [1,2,3])test(`V12 complete 24-stage run, seed ${seed}: earned upgrades and five taps/sec, no ad rewards or forced kills`,()=>{
-  const g=new GameModel(null,rngFor(seed),1000);let clicks=0;
+for(const seed of [1,2,3])test(`V12 complete 24-stage run, seed ${seed}: earned upgrades and five taps/sec, hourly stamina recovery, no ad rewards or forced kills`,t=>{
+  let now=1000; t.mock.method(Date,'now',()=>now);
+  const g=new GameModel(null,rngFor(seed),now);let clicks=0;
   for(let stage=1;stage<=24;stage++){
-    assert.equal(g.state.stage,stage);g.startRound(1000);
+    now=1000+(stage-1)*3600000;g.recoverStamina(now);
+    assert.equal(g.state.stage,stage);g.startRound(now);
     for(let tick=0;tick<1000&&g.state.phase==='playing'&&g.state.earned<g.bill.target;tick++){
       if(g.state.events.active?.type==='scratch')g.revealScratch();
       if(g.state.events.active?.type==='moneyRain'){g.tick(.1);g.tick(.1);continue;}
       if(g.state.shockCooldown===0)g.useSkill('shock');
       if(g.state.charge>=100)g.useSkill('blast');else if(g.state.charge>=55&&!g.furyActive)g.useSkill('paw');
       const pig=g.state.pigs.find(p=>p.type!=='baby'&&(!p.phased||g.furyActive));
-      if(pig)g.hit(pig.id,1000+(clicks++)*200,{wallNow:1000});g.tick(.1);g.tick(.1);
+      if(pig)g.hit(pig.id,now+(clicks++)*200,{wallNow:now});g.tick(.1);g.tick(.1);
     }
-    assert.equal(g.settle(1000).paid,true,`seed ${seed}, stage ${stage}`);
+    assert.equal(g.settle(now).paid,true,`seed ${seed}, stage ${stage}`);
     for(let n=0;n<100;n++){
       const skill=SKILLS.filter(s=>g.state.skills[s.id]<s.max).sort((a,b)=>g.skillCost(a.id)-g.skillCost(b.id))[0];
       if(!skill||!g.upgrade(skill.id))break;
     }
-    assert.equal(g.nextStage(1000),true);
+    assert.equal(g.nextStage(now),true);
   }
   assert.equal(g.state.stage,25);assert.ok(clicks<24*125);
 });

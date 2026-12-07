@@ -180,7 +180,7 @@ function updateHUD() {
   els.staminaHudTimer.hidden = !recovery; els.staminaHudTimer.textContent = recovery;
   els.stamina.setAttribute('aria-label', `体力 ${s.stamina}/5${recovery ? `，${recovery} 后恢复 1 点` : ''}，查看恢复方式`);
   els.staminaTitle.textContent = s.stamina ? '体力补给站': '体力耗尽啦！';
-  els.staminaDescription.textContent = `当前体力 ${s.stamina}/5 · 每 3 分钟免费恢复 1 点`;
+  els.staminaDescription.textContent = `当前体力 ${s.stamina}/5 · 每 12 分钟免费恢复 1 点`;
   els.staminaNext.hidden = !recovery; els.staminaModalTimer.textContent = recovery || '00:00';
   els.wallet.textContent = Math.floor(s.wallet).toLocaleString('zh-CN');
   els.combo.textContent = `${s.combo} 连砸`; els.combo.classList.toggle('hot', s.combo >= 10);
@@ -257,7 +257,7 @@ function showResult(paid) {
     ? (lastSpeedBonus > 0 ? '闪电还清！太强了！': '账单还清！')
     : (model.state.earned >= model.bill.target * .7 ? `只差 ¥${shortfall.toLocaleString('zh-CN')} 就还清！` : '差一点就还清！');
   renderResultSummary(paid);
-  els.staminaReturn.hidden = !paid;
+  els.staminaReturn.hidden = !(paid && model.state.stage <= 3);
   els.extend.hidden = paid || model.state.adExtended;
   $('result-route').hidden = !els.extend.hidden;
   renderAlbum(); renderSkills(); audio.setMode('chill'); audio.play('stamp');

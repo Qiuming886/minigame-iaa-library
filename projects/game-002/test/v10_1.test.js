@@ -7,7 +7,7 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
 test('V10.1 static entry copy uses the brief labels and preserves accessible Canvas and controls',()=>{
   const html=read('index.html');
-  for(const [id,text] of Object.entries({tip:'拍草找猪 · 左右拖','home-rate':'¥0/分 · 上限2h','home-adopt':'领养奶猪 ¥80','home-bubble':'戳一戳，或抱到家具上','home-status':'点两只同级猪合成','stamina-ad':'看视频回满体力 + 暴走','stamina-tree':'升级技能','scratch-note':'刮开涂层领大奖','scratch-all':'全刮开','scratch-close':'收下继续'})){
+  for(const [id,text] of Object.entries({tip:'拍草找猪 · 左右拖','home-rate':'¥0/分 · 8小时上限','home-adopt':'领养奶猪 ¥80','home-bubble':'戳一戳，或抱到家具上','home-status':'点两只同级猪合成','stamina-ad':'看视频回满体力 + 暴走','stamina-tree':'升级技能','scratch-note':'刮开涂层领大奖','scratch-all':'全刮开','scratch-close':'收下继续'})){
     const plain=html.replace(/<span data-doodle="[^"]+"[^>]*><\/span>\s*/g,'');
     const content=plain.match(new RegExp(`id="${id}"[^>]*>([^<]*)<`));assert.equal(content?.[1],text,id);
   }
@@ -17,11 +17,11 @@ test('V10.1 static entry copy uses the brief labels and preserves accessible Can
   assert.match(read('styles.css'),/\.home-set-progress\{[^}]*white-space:nowrap;overflow-x:auto/);
 });
 
-test('V10.1 savings displays the real minute rate, switches exactly at two hours and resets to the short defaults',t=>{
+test('V10.1 savings displays the real minute rate, switches exactly at eight hours and resets to the short defaults',t=>{
   const {g,home,$}=makeHome(t);
-  g.state.home.nest.fill(0);home.renderBank();assert.equal($('home-rate').textContent,'¥0/分 · 上限2h');
-  g.state.home.nest[0]=1;g.state.home.bankSeconds=7199;home.renderBank();assert.equal($('home-rate').textContent,'¥6/分 · 上限2h');
-  g.state.home.bankSeconds=7200;home.renderBank();assert.equal($('home-rate').textContent,'¥6/分 · 已满');
+  g.state.home.nest.fill(0);home.renderBank();assert.equal($('home-rate').textContent,'¥0/分 · 8小时上限');
+  g.state.home.nest[0]=1;g.state.home.bankSeconds=28799;home.renderBank();assert.equal($('home-rate').textContent,'¥6/分 · 8小时上限');
+  g.state.home.bankSeconds=28800;home.renderBank();assert.equal($('home-rate').textContent,'¥6/分 · 已满');
   g.state.home.nest.fill(0);home.renderBank();assert.equal($('home-rate').textContent,'¥0/分 · 已满');
   home.reset();assert.equal($('home-bubble').textContent,'戳一戳，或抱到家具上');assert.equal($('home-status').textContent,'点两只同级猪合成');
 });
@@ -42,12 +42,12 @@ test('V10.1 theme labels show real configured bonuses, current unlock gates and 
   const {g,home,$}=makeHome(t);g.state.wallet=1e9;
   for(const theme of HOME_THEMES){
     home.themeId=theme.id;g.state.stage=1;home.render();
-    const core=`${theme.name} 0/6 · 齐套 ×${theme.rentMultiplier} / +${Math.round(theme.smashBonus*100)}%`;
+    const core=`${theme.name} 0/6 · 齐套房租 +${Math.round((theme.rentMultiplier-1)*100)}% / 砸猪 +${Math.round(theme.smashBonus*100)}%`;
     assert.equal($('home-set-progress').textContent,core+(theme.unlockStage>1?` · 第${theme.unlockStage}关解锁`:''));
     g.state.stage=theme.unlockStage;home.render();assert.equal($('home-set-progress').textContent,core);
   }
   g.state.stage=16;for(const {spec} of home.cards)g.buyFurniture(spec.id,1000);home.render();
-  assert.equal($('home-bonds').textContent,'总加成：房租 ×22.7 · 砸猪 +90%');
+  assert.equal($('home-bonds').textContent,'总加成：房租 ×3.25 · 砸猪 +85%');
   assert.match($('home-set-progress').textContent,/6\/6/);assert.match($('home-set-progress').attributes['aria-label'],/羁绊已生效/);
 });
 
