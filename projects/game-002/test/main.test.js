@@ -278,7 +278,7 @@ test('release-only horizontal displacement still pans, while a long stationary p
 test('BGM follows combo, fury, final six seconds and overlays, then returns to play',async t=>{
  const modes=[];t.mock.method(GameAudio.prototype,'setMode',m=>modes.push(m));
  const {els,state,frame}=await fixture();const tick=()=>frame(performance.now()+30);
- assert.equal(modes.at(-1),'play');state.phase='playing';state.time=20;state.events.halfChecked=true;state.events.babyChecked=true;
+ assert.equal(modes.at(-1),'chill');els('title-screen').hidden=true;tick();assert.equal(modes.at(-1),'play');state.phase='playing';state.time=20;state.events.halfChecked=true;state.events.babyChecked=true;
  state.combo=12;tick();assert.equal(modes.at(-1),'rush');state.combo=0;state.fury=3;tick();assert.equal(modes.at(-1),'rush');
  state.fury=0;state.time=5;tick();assert.equal(modes.at(-1),'rush');state.time=20;tick();assert.equal(modes.at(-1),'play');
  els('home-open').dispatch('click');assert.equal(modes.at(-1),'chill');els('home-close').dispatch('click');assert.equal(modes.at(-1),'play');

@@ -161,7 +161,8 @@ function handle(events, impactPoint = null) {
 
 function updateHUD() {
   const s = model.state, bill = model.bill;
-  audio.setMode(album.isOpen || rewards?.blocking || home?.isOpen || roadmap.isOpen || s.phase==='settled'|| eventView?.blocking || !els.staminaModal.hidden ? 'chill': s.fever>0 || s.fury>0 || s.combo>=12 || (s.phase==='playing'&& s.time<=6) ? 'rush': 'play');
+  const onTitle = title?.visible && s.phase !== 'playing' && s.combo === 0 && s.fury <= 0 && s.fever <= 0;
+  audio.setMode(onTitle || album.isOpen || rewards?.blocking || home?.isOpen || roadmap.isOpen || s.phase==='settled'|| eventView?.blocking || !els.staminaModal.hidden ? 'chill': s.fever>0 || s.fury>0 || s.combo>=12 || (s.phase==='playing'&& s.time<=6) ? 'rush': 'play');
   rewards?.update();
   album.render();
   $('home-dot').hidden = !model.homeAttention;
