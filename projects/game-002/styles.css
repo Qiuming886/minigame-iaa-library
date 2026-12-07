@@ -356,21 +356,19 @@ button{min-height:44px;touch-action:manipulation}
 #title-art{display:block;position:relative;z-index:0;width:100%;height:auto;aspect-ratio:9/10;margin:-28px 0 0;flex:none;align-self:center;cursor:pointer;touch-action:manipulation;background:transparent;border:0;padding:0;box-shadow:none}
 .title-ground{position:absolute;z-index:2;bottom:0;width:100%;padding:36px 0 max(16px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#f1e1bc00 0%,#f1e1bc 26%,#f1e1bc 100%)}
 .title-cta{position:relative;width:calc(100% - 48px);margin:0 auto;isolation:isolate}
-.title-ticket{position:relative;z-index:2;display:table;max-width:100%;margin:0 auto 12px;padding:5px 14px;font:700 12px/1.5 "Kaiti","PingFang SC",sans-serif;color:#73462e;background:#fff8e7;border:1.3px solid #b29770;border-radius:4px 7px 5px 8px;box-shadow:0 2px 3px #73462e1a;transform:rotate(-2deg);white-space:normal}
-.title-play{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:76px;padding:12px 18px;font-size:28px;font-weight:900;color:#fffaf0;background:linear-gradient(180deg,#ffce54 0%,#ff9838 56%,#ef6937 100%);border:3.5px solid #2b2420;border-radius:22px 30px 24px 28px / 28px 22px 28px 24px;box-shadow:0 7px 0 #2b2420,0 13px 20px rgba(43,36,32,.26);animation:cta-tempt 2.2s ease-in-out infinite;transition:box-shadow .1s,transform .1s;overflow:visible;isolation:isolate;cursor:pointer}
-.title-play b{position:relative;z-index:2;font:900 31px/1.15 "Kaiti","STKaiti","PingFang SC",sans-serif;letter-spacing:3px;color:#fffaf0;text-shadow:-2px -2px 0 #2b2420,2px -2px 0 #2b2420,-2px 2px 0 #2b2420,2px 2px 0 #2b2420,0 4px 0 #2b2420}
-.title-play::before{content:"";position:absolute;z-index:1;inset:5px;border:2px dashed rgba(255,248,231,.72);border-radius:17px 24px 19px 22px / 22px 17px 22px 19px;pointer-events:none}
-.cta-sheen{position:absolute;z-index:1;inset:2px;border-radius:19px 26px 21px 24px;overflow:hidden;pointer-events:none}
-.cta-sheen::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-45%;width:38%;background:linear-gradient(105deg,rgba(255,255,255,0) 0%,rgba(255,252,232,.62) 50%,rgba(255,255,255,0) 100%);transform:skewX(-18deg);animation:cta-sheen 2.4s ease-in-out infinite}
-.title-play .title-mallet{position:relative;z-index:2;width:44px;height:44px;stroke-width:2.1;filter:drop-shadow(0 2px 0 rgba(43,36,32,.35));animation:mallet-smash 2.2s ease-in-out infinite;transform-origin:78% 84%}
-.cta-poke{position:absolute;z-index:3;right:-6px;top:-15px;padding:3px 9px;font:900 12px/1.25 "Kaiti","STKaiti","PingFang SC",sans-serif;color:#2b2420;background:#fff4b8;border:2.2px solid #2b2420;border-radius:11px 14px 10px 13px;box-shadow:2px 3px 0 #2b2420;transform:rotate(7deg);pointer-events:none;animation:poke-bob 1.5s ease-in-out infinite}
-.title-play:active{animation:none;transform:translateY(5px) rotate(-1deg) scale(.98);box-shadow:0 2px 0 #2b2420,0 4px 8px rgba(43,36,32,.2)}
-.cta-ring{position:absolute;z-index:-1;left:-3px;right:-3px;bottom:-6px;height:82px;border:3px dashed #e89b3c;border-radius:26px 34px 28px 32px;pointer-events:none;animation:cta-ring 2.2s ease-out infinite}
-@keyframes cta-ring{0%{transform:scale(.97);opacity:.72}78%,100%{transform:scale(1.11,1.26);opacity:0}}
-@keyframes cta-tempt{0%,100%{transform:rotate(-1deg) scale(1)}46%{transform:rotate(-1deg) scale(1.035)}56%{transform:rotate(-.3deg) scale(.985,1.02)}66%{transform:rotate(-1.2deg) scale(1.025)}}
-@keyframes cta-sheen{0%,45%{left:-45%}85%,100%{left:125%}}
-@keyframes mallet-smash{0%,38%,100%{transform:rotate(-10deg) scale(1)}48%{transform:rotate(20deg) scale(1.12)}57%{transform:rotate(-26deg) scale(1.05)}68%{transform:rotate(4deg) scale(1)}}
-@keyframes poke-bob{0%,100%{transform:rotate(7deg) translateY(0)}50%{transform:rotate(4deg) translateY(-4px) scale(1.06)}}
+.title-ticket{position:relative;z-index:2;display:table;max-width:100%;margin:0 auto 10px;padding:4px 14px;font:800 12px/1.45 "Kaiti","STKaiti","PingFang SC",sans-serif;color:#7a5236;background:#fffaf0eb;border:1.5px solid #c9af86;border-radius:999px;box-shadow:0 2px 6px rgba(115,70,46,.1);white-space:normal}
+.title-play{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:70px;padding:12px 20px;font-size:28px;font-weight:900;color:#fffaf0;background:linear-gradient(180deg,#ff9a73 0%,#f46952 62%,#e55243 100%);border:2.5px solid #73462e;border-radius:26px 24px 28px 25px;box-shadow:0 5px 0 #9d3f2e,0 10px 18px rgba(115,70,46,.22);animation:cta-tempt 2.6s ease-in-out infinite;transition:box-shadow .1s,transform .1s;overflow:hidden;isolation:isolate;cursor:pointer}
+.title-play b{position:relative;z-index:2;font:900 28px/1.15 "Kaiti","STKaiti","PingFang SC",sans-serif;letter-spacing:3px;color:#fffaf0;text-shadow:0 2.5px 0 #9d3f2e}
+.title-play::before{content:"";position:absolute;z-index:1;left:18px;right:18px;top:5px;height:10px;border-radius:999px;background:linear-gradient(180deg,rgba(255,250,236,.52) 0%,rgba(255,250,236,0) 100%);pointer-events:none}
+.cta-sheen{position:absolute;z-index:1;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.cta-sheen::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-45%;width:34%;background:linear-gradient(105deg,rgba(255,255,255,0) 0%,rgba(255,252,238,.52) 50%,rgba(255,255,255,0) 100%);transform:skewX(-18deg);animation:cta-sheen 2.8s ease-in-out infinite}
+.title-play .title-mallet{position:relative;z-index:2;width:36px;height:36px;stroke:#73462e;stroke-width:2;filter:drop-shadow(0 2px 0 rgba(115,70,46,.28));animation:mallet-smash 2.6s ease-in-out infinite;transform-origin:78% 84%}
+.title-play:active{animation:none;transform:translateY(4px) scale(.985);box-shadow:0 1px 0 #9d3f2e,0 3px 8px rgba(115,70,46,.18)}
+.cta-ring{position:absolute;z-index:-1;left:-2px;right:-2px;bottom:-4px;height:76px;border:2.5px solid #f2a265;border-radius:30px;pointer-events:none;animation:cta-ring 2.6s ease-out infinite}
+@keyframes cta-ring{0%{transform:scale(.97);opacity:.6}78%,100%{transform:scale(1.09,1.24);opacity:0}}
+@keyframes cta-tempt{0%,100%{transform:scale(1)}50%{transform:scale(1.028)}}
+@keyframes cta-sheen{0%,48%{left:-45%}86%,100%{left:125%}}
+@keyframes mallet-smash{0%,42%,100%{transform:rotate(-8deg)}52%{transform:rotate(14deg)}60%{transform:rotate(-18deg)}70%{transform:rotate(3deg)}}
 .title-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:20px 22px 0;margin:0}
 .title-shortcuts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:62px;padding:8px 3px;font-size:13px;font-weight:800;color:#67482f;background:#fff8e7;border:1.5px solid #9c8266;border-radius:13px 11px 14px 12px;box-shadow:0 3px #c5b18b;white-space:nowrap;transition:transform .12s}
 .title-shortcuts button .doodle-icon{width:25px;height:25px}

@@ -94,7 +94,7 @@ test('V15 SVG five round path letters wave independently; stamp and stars animat
 test('V15 independent CTA ticket, crescent highlight, coral gradient, ring and single compact title layout',()=>{
   const html=read('index.html'),css=read('styles.css');assert.match(html,/id="title-ticket"[\s\S]*class="cta-ring"[\s\S]*id="title-play"/);
   assert.match(css,/#title-art\{[^}]*margin:-28px 0 0;flex:none/);assert.doesNotMatch(css,/justify-content:space-between[^}]*\}[^]*\.title-inner h1\{margin:4px 6px/);
-  assert.match(css,/linear-gradient\(180deg,#ffce54 0%,#ff9838 56%,#ef6937 100%\)/);assert.match(css,/\.title-play::before\{[^}]*border:2px dashed/);
+  assert.match(css,/linear-gradient\(180deg,#ff9a73 0%,#f46952 62%,#e55243 100%\)/);assert.match(css,/\.title-play::before\{[^}]*border-radius:999px/);
   assert.match(css,/\.title-ground\{[^}]*linear-gradient\(180deg,#f1e1bc00/);
 });
 test('V15 toast belongs to stage below HUD, and live tutorial has an accessible status',()=>{
