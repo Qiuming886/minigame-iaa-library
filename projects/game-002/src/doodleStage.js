@@ -98,164 +98,168 @@ export function drawPigPreview(c,type,unlocked,x=0,y=0,scale=1){
   }finally{c.restore();boil=previousBoil;}
 }
 
-// Legacy callers retain their default width; both hosts share the same desk coordinates.
+// Drawing and hit testing share the same curved horizon on both hosts.
 export const TITLE_ART = Object.freeze({width:360,height:400});
+export const TITLE_EARTH = Object.freeze({x:180,y:252,r:162});
 export const TITLE_RUNNERS = Object.freeze([
-  {kind:'pink',x:184,y:214,r:74}, {kind:'hamster',x:66,y:274,r:34}, {kind:'gold',x:298,y:266,r:34}
+  {kind:'pink',x:156,y:68,r:34}, {kind:'gold',x:224,y:74,r:36}, {kind:'hamster',x:96,y:96,r:28}
 ]);
 export function titleRunnerPose(runner,time=0,reducedMotion=false,pokes={}){
   const age=time-(pokes[runner.kind]??-Infinity),active=age>=0&&age<1.1;
-  // The bank recoils after contact. Drawing and hit testing use this exact pose.
-  const hop=!reducedMotion&&active?Math.sin(clamp((age-(runner.kind==='pink'?.1:0))/(runner.kind==='pink'?.4:.6),0,1)*Math.PI)*38:0;
-  return {...runner,y:runner.y-(reducedMotion?0:Math.abs(Math.sin(time*1.8+runner.x))*1.2)-hop,age:active?age:null};
+  const hop=!reducedMotion&&active?Math.sin(Math.min(1,age/.6)*Math.PI)*38:0;
+  const bob=reducedMotion?0:Math.abs(Math.sin(time*9+runner.x))*3.5;
+  return {...runner,y:runner.y-bob-hop,age:active?age:null};
 }
-function titleBill(c){
-  wobblyBlob(c,180,350,142,16,rgba(P.soft,.13),null,500);
-  c.save();c.translate(180,266);c.rotate(-.05);
-  tear(c,-129,-78,266,168,'#d6c19b',null,501);
-  tear(c,-133,-84,266,168,'#fffdf5',P.ink,501);
-  for(let y=-51;y<75;y+=24)wobblyLine(c,-118,y,118,y,rgba(P.soft,.17),.8,502+y,.45);
-  wobblyLine(c,-118,-57,118,-57,P.red,1.7,510,.7);
-  // Extra-wide translucent tape leaves its torn ends visible around the bank.
-  c.save();c.translate(0,-84);c.rotate(.11);c.globalAlpha=.72;
-  tear(c,-84,-10,168,22,'#f2d896',null,512);
-  c.setLineDash([2,3]);wobblyLine(c,-81,-9,-81,10,P.soft,1,513,.8);wobblyLine(c,81,-9,81,10,P.soft,1,514,.8);c.setLineDash([]);c.restore();
-  c.save();c.translate(-101,-26);c.rotate(-.17);
-  tear(c,-19,-19,38,38,'#fffdf5',P.red,515);txt(c,'急!',0,0,23,P.red,-.04,516,'center');c.restore();
-  txt(c,'本月待还账单',0,39,20,P.ink,-.025,517,'center');
-  txt(c,'¥¥¥',-83,66,18,P.red,.04,518,'center');
-  for(let i=0;i<3;i++)wobblyLine(c,-42+i*51,64,2+i*51,64,P.soft,1.3,520+i,1.1);
-  c.restore();
-}
-function titleMallet(c,x,y,angle,scale=1){
-  c.save();c.translate(x,y);c.rotate(angle);c.scale(scale,scale);
-  wobblyBlob(c,0,33,8,32,'#c89a68',P.ink,530,'squircle',2.6);
-  wobblyLine(c,-2,20,-1,54,'#a5754c',1.3,531,.8);
-  wobblyBlob(c,0,0,28,17,'#e85a4a',P.ink,532,'squircle',3.2);
-  for(const side of [-1,1])wobblyBlob(c,side*26,0,7,18,'#f4cd58',P.ink,533+side,'squircle',2.6);
-  wobblyLine(c,-15,-9,15,-9,'#fff8e7',2,537,.8);
-  star(c,0,1,7,P.gold,P.ink,538);c.restore();
-}
-function titleBank(c,pose,t,reducedMotion){
-  const age=pose.age===null?null:reducedMotion?.12:pose.age;
-  const impact=age!==null&&age<.25?Math.sin(age/.25*Math.PI):0;
-  const sx=1+impact*.2,sy=1-impact*.2,s=62;
-  c.save();c.translate(pose.x,pose.y);c.scale(sx,sy);
-  // The tucked coin is painted behind the body, then the slot closes its lower half.
-  c.save();c.translate(0,-51);c.rotate(reducedMotion?-.12:-.12+Math.sin(t*2.5)*.09);
-  coin(c,0,-8,14,P,540);star(c,12,-20,4,P.pale,P.ink,541);c.restore();
-  wobblyLine(c,-55,-5,-71,-13,P.ink,2.4,542);
-  spiral(c,-73,-15,10,{...P,red:P.ink},543);
-  for(const side of [-1,1]){
-    wobblyBlob(c,side*35,-43,15,23,P.pink,P.ink,544+side,'spiky',2.8);
-    wobblyBlob(c,side*35,-46,7,12,'#e87992',null,547+side);
-    wobblyBlob(c,side*29,47,14,10,P.pink,P.ink,550+side,'squircle',2.7);
-    wobblyLine(c,side*29,48,side*29,54,P.ink,1.5,553+side,.5);
+const TITLE_BILLS = Object.freeze(['奶茶 ¥28','房租 ¥2500','宵夜 ¥68','外卖 ¥45','咖啡 ¥32','花呗 ¥888','猫粮 ¥120','水电 ¥160']);
+function titleSky(c,t){
+  for(const [i,x,y] of [[0,38,59],[1,303,111]]){
+    wobblyBlob(c,x,y,25,8,'#fffdf6',null,500+i);
+    wobblyBlob(c,x-7,y-5,12,10,'#fffdf6',null,502+i);
+    wobblyBlob(c,x+8,y-3,10,8,'#fffdf6',null,504+i);
+    wobblyLine(c,x-19,y+9,x+15,y+8,rgba(P.soft,.3),1,506+i,.6);
   }
-  wobblyBlob(c,0,0,s*1.08,s*.82,P.pink,P.ink,556,'pear',3.7);
-  crayonStipple(c,0,0,s,s*.8,P.red,557,95);
-  if(impact>0){c.save();c.globalAlpha=impact*.65;shape(c,0,0,s*1.08,s*.82,556,'pear');c.fillStyle='#ffffff';c.fill();c.restore();}
-  wobblyLine(c,-14,-47,14,-48,P.ink,5,558,.65);
-  wobblyLine(c,-11,-49,12,-50,'#b95a72',1.4,559,.4);
-  for(const side of [-1,1])wobblyBlob(c,side*43,12,14,9,'#ed778f',null,560+side);
-  for(const [i,x] of [-25,16].entries()){
-    if(age!==null){
-      wobblyBlob(c,x,-16,10,12,P.pale,P.ink,565+i,'oval',1.7);
-      wobblyBlob(c,x+2,-14,3.2,5,P.ink,null,568+i);
-      wobblyLine(c,x-9,-32,x+4,-36,P.ink,2,571+i,.5);
-    }else{
-      wobblyBlob(c,x,-15,3.5,5,P.ink,null,565+i);
-      wobblyLine(c,x-9,-26,x+6,-23,P.ink,2.3,571+i,.6);
-      wobblyBlob(c,x-1,-17,1.2,1.5,P.pale,null,575+i);
-    }
+  for(const [i,x,y] of [[0,29,114],[1,273,33],[2,330,143],[3,112,19]]){
+    c.save();c.globalAlpha=.6+Math.sin(t*2+i)*.16;
+    star(c,x,y,4+i%2,P.gold,P.soft,510+i);c.restore();
   }
-  c.save();c.translate(19,11);c.rotate(-.09);
-  wobblyBlob(c,0,0,27,18,'#f8b8af',P.ink,578,'oval',2.5);
-  for(const side of [-1,1])wobblyBlob(c,side*10,0,3.6,5,P.ink,null,580+side);
-  c.restore();
-  if(age!==null){
-    // A single zigzag ceramic crack and crossed tape stay visible for the reaction.
-    const points=[[-48,-29],[-39,-19],[-46,-8],[-33,1],[-37,12]];
-    for(let i=1;i<points.length;i++)wobblyLine(c,...points[i-1],...points[i],P.ink,1.8,584+i,.4);
-    c.save();c.translate(-37,20);c.rotate(.24);
-    tear(c,-13,-4,26,8,'#fff0bf',P.soft,590);tear(c,-4,-13,8,26,'#fff0bf',P.soft,591);
-    for(const side of [-1,1])wobblyBlob(c,side*8,0,.7,.7,P.soft,null,592+side);c.restore();
-    for(const [i,x,y] of [[0,-72,-30],[1,65,-24]]){
-      c.save();c.translate(x,y);c.rotate(i?.4:-.4);
-      wobblyBlob(c,0,0,3.5,8,'#a8d9dd',P.ink,596+i,'pear',1.2);c.restore();
-    }
-    wobblyBlob(c,2,34,5,6,P.ink,null,598);
+  // Two curves make a crescent without painting over the sketchbook background.
+  c.save();c.translate(313,34);c.rotate(-.25);
+  c.beginPath();c.moveTo(6,-14);c.bezierCurveTo(-19,-18,-19,18,6,14);
+  c.bezierCurveTo(-7,9,-7,-9,6,-14);c.closePath();
+  c.fillStyle='#f7dc83';c.fill();c.strokeStyle=P.ink;c.lineWidth=1.6;c.stroke();c.restore();
+  for(const [i,x,y] of [[0,53,21],[1,282,80],[2,337,64]]){
+    c.save();c.globalAlpha=.8;coin(c,x,y+Math.sin(t*1.8+i)*3,7,P,520+i);c.restore();
+  }
+}
+function titleReceiptDoodle(c,kind,seed){
+  if(kind==='coin'){coin(c,0,0,8,P,seed);return;}
+  c.save();c.rotate(-.12);
+  // Tiny boba / coffee cups printed between the bill's ruled lines.
+  tear(c,-9,-8,18,20,kind==='boba'?'#f1d9ad':'#fff8e7',P.soft,seed);
+  wobblyLine(c,-10,-9,10,-9,P.ink,1.4,seed+1,.4);
+  if(kind==='boba'){
+    wobblyLine(c,3,-4,6,-18,P.red,2,seed+2,.3);
+    for(const [i,x,y] of [[0,-4,5],[1,4,5],[2,0,9]])wobblyBlob(c,x,y,1.5,1.5,P.ink,null,seed+3+i);
   }else{
-    c.beginPath();c.moveTo(-9,28);c.quadraticCurveTo(0,39,10,31);c.strokeStyle=P.ink;c.lineWidth=2;c.stroke();
+    wobblyBlob(c,12,-1,5,6,null,P.soft,seed+3,'oval',1.2);
+    wobblyLine(c,-4,-14,-1,-19,P.soft,1,seed+4,.7);
+    wobblyLine(c,3,-14,6,-20,P.soft,1,seed+5,.7);
   }
   c.restore();
-  return {x:pose.x,y:pose.y-50*sy};
+}
+function titleBillWheel(c,t){
+  const {x,y,r}=TITLE_EARTH;
+  c.save();c.translate(x,y);c.rotate(-t*.16);
+  // Alternating shallow teeth keep the silhouette circular, like torn receipt paper.
+  c.beginPath();
+  for(let i=0;i<144;i++){
+    const a=-Math.PI/2+i*TAU/144,rr=r-(i%2?3:0)+Math.sin(a*5)*.55;
+    const px=Math.cos(a)*rr,py=Math.sin(a)*rr;
+    i?c.lineTo(px,py):c.moveTo(px,py);
+  }
+  c.closePath();c.fillStyle='#fffdf4';c.fill();c.strokeStyle=P.ink;c.lineWidth=3;c.lineJoin='round';c.stroke();
+  c.beginPath();
+  for(let i=0;i<=96;i++){
+    const a=i*TAU/96,rr=r-10+Math.sin(a*7)*.6;
+    i?c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):c.moveTo(rr,0);
+  }
+  c.closePath();c.strokeStyle='#e8d8b8';c.lineWidth=2;c.stroke();
+  crayonStipple(c,0,0,r-12,r-12,'#c8a77a',530,110);
+  for(let i=0;i<48;i++){
+    const a=i*TAU/48,co=Math.cos(a),si=Math.sin(a);
+    wobblyLine(c,co*(r-8),si*(r-8),co*(r-14)-si*3,si*(r-14)+co*3,rgba(P.soft,.16),1.2,540+i,.5);
+  }
+  for(const [i,label] of TITLE_BILLS.entries()){
+    c.save();c.rotate(i*TAU/TITLE_BILLS.length);
+    c.save();c.rotate(Math.PI/8);c.setLineDash([3,5]);
+    wobblyLine(c,0,-62,0,-148,'rgba(156,130,102,0.45)',1,600+i,.55);c.restore();
+    txt(c,label,0,-128,15,P.ink,-.025,610+i,'center');
+    for(let row=0;row<2;row++)wobblyLine(c,-25,-111+row*7,25-row*9,-111+row*7,rgba(P.soft,.22),.8,620+i*2+row,.45);
+    if(i%2===1){
+      c.save();c.translate(0,-82);c.rotate(i%3?-.17:.13);
+      c.strokeStyle=P.red;c.lineWidth=1.2;c.strokeRect(-17,-10,34,20);
+      txt(c,i%3?'待还':'急!',0,0,13,P.red,0,640+i,'center');c.restore();
+    }else{
+      c.save();c.translate(0,-83);titleReceiptDoodle(c,i===0?'boba':i===4?'coffee':'coin',650+i*10);c.restore();
+    }
+    c.restore();
+  }
+  // A faint rubber-stamp hub stays in the paper's rotating coordinate system.
+  c.save();c.rotate(-.14);c.globalAlpha=.22;
+  for(const radius of [49,44]){
+    c.beginPath();c.arc(0,0,radius,0,TAU);c.strokeStyle=P.red;c.lineWidth=radius===49?2:1;c.stroke();
+  }
+  txt(c,'月底账单 · PAID?',0,-4,11,P.red,0,700,'center');
+  wobblyLine(c,-26,10,26,10,P.red,1,701,.5);star(c,0,25,6,P.red,P.red,702);
+  c.restore();c.restore();
+}
+function titleDust(c,runner,t){
+  // Dust stays on the horizon when its runner hops.
+  const ground=TITLE_EARTH.y-Math.sqrt(TITLE_EARTH.r**2-(runner.x-TITLE_EARTH.x)**2);
+  for(let i=0;i<(runner.kind==='pink'?2:1);i++){
+    const drift=(t*2+i*.4)%1;
+    c.save();c.globalAlpha=.5-drift*.25;
+    wobblyBlob(c,runner.x-25-i*11-drift*8,ground-1-drift*4,5+drift*3,3+drift*2,'#fffdf6','#cbb99a',710+i,'oval',.9);
+    c.restore();
+  }
 }
 function titleCoinBurst(c,pose,reducedMotion){
-  const age=reducedMotion?.4:pose.age;
+  const age=reducedMotion?.35:pose.age;
   c.save();c.globalAlpha=reducedMotion?1:Math.min(1,(1.1-age)*4);
-  // A gravity arc ends in two diminishing desk bounces. Every coin starts at the slot.
-  for(let i=0;i<5;i++){
-    const vx=(i-2)*66,vy=-210-(2-Math.abs(i-2))*32,originY=164,floor=327-i%2*9,g=900;
-    const landing=(-vy+Math.sqrt(vy*vy+2*g*(floor-originY)))/g;
-    let x,y;
-    if(reducedMotion){const angle=Math.PI*1.1+i*Math.PI*.2;x=pose.x+Math.cos(angle)*104;y=pose.y-52+Math.sin(angle)*76;}
-    else{
-      x=184+vx*age;
-      if(age<=landing)y=originY+vy*age+g*age*age/2;
-      else{const bounce=age-landing;y=floor-Math.abs(Math.sin(bounce*Math.PI/.2))*Math.max(0,26*(1-bounce/.4));}
-    }
-    c.save();c.translate(x,y);c.rotate(reducedMotion?(i-2)*.18:age*(i%2?5:-4));coin(c,0,0,9+i%2*2,P,610+i);c.restore();
+  for(let i=0;i<3;i++){
+    const spread=i-1;
+    // A short outward hop settles into two shrinking bounces alongside the runner.
+    const lift=age<.6?Math.sin(age/.6*Math.PI)*20:Math.abs(Math.sin((age-.6)*Math.PI/.22))*Math.max(0,8*(1-(age-.6)/.5));
+    const x=pose.x+spread*(22+age*17),y=pose.y+20-lift-(i===1?9:0);
+    c.save();c.translate(x,y);c.rotate(reducedMotion?spread*.18:spread*age*3);
+    coin(c,0,0,6+i%2,P,720+i);c.restore();
   }
   c.restore();
+}
+function titleRunner(c,pose,t){
+  c.save();c.translate(pose.x,pose.y);
+  if(pose.kind==='hamster'){
+    drawHamster(c,{x:0,y:24,z:0},{run:Math.sin(t*11),eyesClosed:t%5>4.8});
+  }else{
+    // The shared pose owns the body bob; only drawPig's alternating legs animate here.
+    const phase=pose.kind==='pink'?0:1.4;
+    drawPig({c,p:P,style:'a',idx:0},{type:pose.kind,x:0,y:-Math.sin(t*5+phase)*2.5,
+      size:pose.kind==='pink'?29:30,phase,vx:1,legLength:9,hp:10,maxHp:10,quiet:true,preview:true},t);
+    wobblyBlob(c,-18,4,6,4,'#ed778f',null,730);
+    if(pose.kind==='pink'&&pose.age===null){
+      c.save();c.translate(28,-23);c.rotate(-.35);
+      wobblyBlob(c,0,0,2.5,5,'#a8d9dd',P.ink,731,'pear',1);c.restore();
+    }
+  }
+  c.restore();
+}
+function titleRunnerReaction(c,pose,reducedMotion){
+  if(pose.age===null)return;
+  const lift=reducedMotion?0:Math.sin(pose.age/1.1*Math.PI)*5;
+  if(pose.kind==='hamster'){
+    heart(c,pose.x-22,pose.y-31-lift,8,P.pink,740);
+    star(c,pose.x+23,pose.y-25-lift,5,P.gold,P.ink,741);
+  }else{
+    star(c,pose.x+(pose.kind==='gold'?29:-31),Math.max(10,pose.y-22-lift),8,P.gold,P.ink,742);
+    titleCoinBurst(c,pose,reducedMotion);
+    if(pose.kind==='pink'){
+      // Keep the speech pill to the left so it remains visible at the hop's apex.
+      c.save();c.translate(pose.x-61,Math.max(14,pose.y-22));
+      tear(c,-23,-11,46,22,'#fffdf6',P.ink,743);
+      wobblyLine(c,20,9,29,16,P.ink,1,744,.3);
+      txt(c,'哎哟!',0,0,13,P.ink,-.04,745,'center');c.restore();
+    }
+  }
 }
 export function drawTitleArt(c,time=0,reducedMotion=false,pokes={},width=300){
   const t=reducedMotion?0:time,previousBoil=boil;boil=Math.floor(t*7);c.save();
   try{
     c.scale(width/TITLE_ART.width,width/TITLE_ART.width);
-    // Quiet pencil accents leave the bank and the tempting mallet as the focal point.
-    for(const [i,x,y] of [[0,38,53],[1,321,48],[2,23,164],[3,329,174]]){
-      c.save();c.globalAlpha=.55;star(c,x,y+(reducedMotion?0:Math.sin(t*1.5+i)*2),4+i%2,P.gold,P.soft,620+i);c.restore();
-    }
-    for(const [i,x,y] of [[0,64,27],[1,308,118]]){
-      c.save();c.globalAlpha=.65;coin(c,x,y+(reducedMotion?0:Math.sin(t*1.8+i)*3),7,P,625+i);c.restore();
-    }
-    titleBill(c);
-    const poses=TITLE_RUNNERS.map(r=>titleRunnerPose(r,time,reducedMotion,pokes)),hero=poses[0];
-    for(const p of poses.slice(1)){
-      c.save();c.translate(p.x,p.y);
-      if(p.kind==='hamster'){
-        drawHamster(c,{x:0,y:24,z:0},{eyesClosed:!reducedMotion&&t%5>4.8});
-        titleMallet(c,22,-17,-.4,.32);
-        wobblyBlob(c,20,1,4,3,'#f7d9aa',P.ink,630,'oval',1.1);
-      }else drawPig({c,p:P,style:'a',idx:0},{type:'gold',x:0,y:0,size:27,phase:1,vx:1,hp:10,maxHp:10,resting:true,quiet:true,preview:true},0);
-      c.restore();
-      if(p.age!==null){
-        const lift=reducedMotion?0:p.age*22;
-        if(p.kind==='hamster'){heart(c,p.x-9,p.y-43-lift,8,P.pink,632);star(c,p.x+16,p.y-35-lift,5,P.gold,P.ink,633);}
-        else coin(c,p.x,p.y-45-lift,10,P,634);
-      }
-    }
-    const contact=titleBank(c,hero,t,reducedMotion);
-    // A torn speech pill and pencil arrow teach the interaction without another button.
-    c.save();c.translate(83,115);c.rotate(-.08);
-    tear(c,-61,-17,122,32,'#fffdf5',P.ink,640);
-    wobblyLine(c,35,16,48,30,P.ink,1.6,641);wobblyLine(c,48,30,47,16,P.ink,1.6,642);
-    txt(c,hero.age!==null?'哎哟! 爆金币!':'休想砸我!',0,0,hero.age!==null?15:18,P.ink,0,643,'center');c.restore();
-    txt(c,'戳猪试砸!',171,53,19,P.red,-.08,644,'center');
-    c.save();c.setLineDash([4,5]);c.beginPath();c.moveTo(162,70);c.quadraticCurveTo(127,67,145,151);c.strokeStyle=P.soft;c.lineWidth=1.7;c.stroke();c.setLineDash([]);
-    wobblyLine(c,145,151,135,141,P.soft,1.8,645);wobblyLine(c,145,151,150,138,P.soft,1.8,646);c.restore();
-    const age=hero.age===null?null:reducedMotion?.1:hero.age;
-    const whack=age!==null&&age<.35?(age<.1?age/.1:1-(age-.1)/.25):0;
-    const idleX=258,idleY=92+(reducedMotion?0:Math.sin(t*2.4)*3),idleAngle=.2+(reducedMotion?0:Math.sin(t*2)*.1);
-    titleMallet(c,idleX+(contact.x+8-idleX)*whack,idleY+(contact.y-27-idleY)*whack,idleAngle+(-.65-idleAngle)*whack);
-    if(age!==null&&(reducedMotion||age>=.07&&age<.22)){
-      star(c,contact.x,contact.y,24,P.gold,P.ink,650);star(c,contact.x,contact.y,12,P.pale,P.pale,651);
-      for(const [i,dx,dy] of [[0,-31,-9],[1,27,-14],[2,5,-34]])wobblyLine(c,contact.x+dx,contact.y+dy,contact.x+dx*1.3,contact.y+dy*1.3,P.red,2.3,652+i);
-    }else if(age===null){
-      for(let i=0;i<2;i++){c.beginPath();c.arc(255,95,43+i*8,-1.4,-.65);c.strokeStyle=P.soft;c.lineWidth=1.3;c.stroke();}
-    }
-    if(hero.age!==null)titleCoinBurst(c,hero,reducedMotion);
+    titleSky(c,t);titleBillWheel(c,t);
+    const poses=TITLE_RUNNERS.map(r=>titleRunnerPose(r,time,reducedMotion,pokes));
+    for(const runner of TITLE_RUNNERS)titleDust(c,runner,t);
+    for(const pose of poses)titleRunner(c,pose,t);
+    for(const pose of poses)titleRunnerReaction(c,pose,reducedMotion);
   }finally{c.restore();boil=previousBoil;}
 }
 

@@ -17,17 +17,18 @@ const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`);
 const NOW=new Date(2026,11,4,12).getTime();
 
 for(const [platform,draw] of [['H5',drawTitleArt],['WeChat',wxTitleArt]]){
-  test(`V14 ${platform} taped paper desk, complete cast, finite geometry and balanced Canvas`,()=>{
+  test(`V14 ${platform} rolling receipt, complete cast, finite geometry and balanced Canvas`,()=>{
     const a=canvasMock().ctx,b=canvasMock().ctx,colors=[];
     Object.defineProperty(a,'fillStyle',{set:v=>colors.push(v),get:()=>colors.at(-1)});
     draw(a,0,false,{},TITLE_ART.width);draw(b,2,false,{},TITLE_ART.width);
-    assert.ok(colors.includes('#fffdf5'));assert.ok(colors.includes('#f2d896'));assert.ok(colors.includes('#e85a4a'));
+    assert.ok(colors.includes('#fffdf4'));assert.ok(colors.includes('#fffdf6'));
     for(const color of ['#f295a8','#f4cd58','#f2c98a'])assert.ok(colors.includes(color));
-    assert.notDeepEqual(a.calls,b.calls);assert.ok(b.calls.some(([k,v])=>k==='rotate'&&v===-.05),'bill rests at a hand-drawn tilt');
+    assert.notDeepEqual(a.calls,b.calls);assert.ok(b.calls.some(([k,v])=>k==='rotate'&&v===-2*.16),'bill turns counterclockwise');
+    for(const label of ['奶茶 ¥28','房租 ¥2500'])assert.ok(a.calls.some(([k,v])=>k==='fillText'&&v===label));
     assert.equal(a.depth,0);assert.equal(b.depth,0);assert.ok(a.calls.some(([k,v])=>k==='fillText'&&v==='¥'));
     const legacy=canvasMock().ctx;draw(legacy);assert.ok(legacy.calls.some(([k,x,y])=>k==='scale'&&x===300/360&&y===300/360));
   });
-  test(`V14 ${platform} reduced motion freezes desk, mallet, coin and boiling strokes`,()=>{
+  test(`V14 ${platform} reduced motion freezes wheel, runners, coins and boiling strokes`,()=>{
     const a=canvasMock().ctx,b=canvasMock().ctx;draw(a,0,true);draw(b,123,true);
     assert.deepEqual(a.calls,b.calls);assert.equal(a.depth,0);assert.equal(b.depth,0);
   });

@@ -25,7 +25,7 @@ export class TitleView {
     this.canvas.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.poke(TITLE_CAST[(this.keyPoke??0)%3].kind);this.keyPoke=(this.keyPoke??0)+1;}});
     const dpr=Math.min(2,globalThis.devicePixelRatio||1);this.dpr=dpr;
     this.canvas.width=TITLE_ART.width*dpr;this.canvas.height=TITLE_ART.height*dpr;this.c=this.canvas.getContext('2d');
-    // Keep the desk above the controls even on short screens; preserve the hit-map ratio.
+    // Keep the horizon above the controls even on short screens; preserve the hit-map ratio.
     const fitArt=()=>{
       const screen=this.screen.getBoundingClientRect(),art=this.canvas.getBoundingClientRect(),ground=this.screen.querySelector('.title-ground').getBoundingClientRect();
       if(screen.width&&ground.top>art.top)this.canvas.style.width=`${Math.min(screen.width,ground.top-art.top+16)}px`;

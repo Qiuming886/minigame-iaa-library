@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { GameModel, SAVE_KEY } from '../src/model.js';
 import { GameModel as WxModel } from '../wechat-minigame/src/model.js';
-import { DoodleStage, drawTitleArt, TITLE_ART, TITLE_RUNNERS } from '../src/doodleStage.js';
+import { DoodleStage, drawTitleArt, TITLE_ART, TITLE_EARTH, TITLE_RUNNERS } from '../src/doodleStage.js';
 import { DoodleStage as WxStage, drawTitleArt as wxArt } from '../wechat-minigame/src/doodleStage.js';
 import { drawTitleLogo, titleLogoSVG } from '../src/titleLogo.js';
 import { WxGameApp } from '../wechat-minigame/wxApp.js';
@@ -18,13 +18,14 @@ function stage(t,Stage,model){
   const s=new Stage(canvasMock(),{width:360,height:470,dpr:1});s.sync(model.state);t.after(()=>s.destroy());return s;
 }
 for(const [platform,Model,Stage,art] of [['H5',GameModel,DoodleStage,drawTitleArt],['WeChat',WxModel,WxStage,wxArt]]){
-  test(`V15 ${platform} sketchbook bill and giant bank render finite balanced idle frames`,()=>{
-    assert.deepEqual(TITLE_ART,{width:360,height:400});assert.deepEqual(TITLE_RUNNERS[0],{kind:'pink',x:184,y:214,r:74});
+  test(`V15 ${platform} sketchbook receipt horizon and running trio render finite balanced idle frames`,()=>{
+    assert.deepEqual(TITLE_ART,{width:360,height:400});assert.deepEqual(TITLE_EARTH,{x:180,y:252,r:162});
+    assert.deepEqual(TITLE_RUNNERS.map(r=>r.kind),['pink','gold','hamster']);
     for(const time of [0,2,21,42,63,84]){
       const c=canvasMock().ctx;art(c,time,false,{},360);
-      assert.ok(c.calls.some(([k,x,y])=>k==='translate'&&x===180&&y===266));
-      assert.ok(c.calls.some(([k,text])=>k==='fillText'&&text==='本月待还账单'));
-      assert.ok(c.calls.some(([k,text])=>k==='fillText'&&text==='戳猪试砸!'));
+      assert.ok(c.calls.some(([k,x,y])=>k==='translate'&&x===TITLE_EARTH.x&&y===TITLE_EARTH.y));
+      assert.ok(c.calls.some(([k,text])=>k==='fillText'&&text==='月底账单 · PAID?'));
+      assert.ok(c.calls.some(([k,text])=>k==='fillText'&&text==='房租 ¥2500'));
       assert.equal(c.depth,0);
     }
     const a=canvasMock().ctx,b=canvasMock().ctx;art(a,0,true);art(b,123,true);assert.deepEqual(a.calls,b.calls);
