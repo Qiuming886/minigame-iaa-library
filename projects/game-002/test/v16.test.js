@@ -157,7 +157,7 @@ test('V16.1 H5 paper, native fade, accessible description and generated modules 
   assert.match(css,/radial-gradient\(circle at 50% 34%,#fffaf0 0%,#faf0d7 58%,#f1e1bc 100%\)/);
   assert.match(css,/repeating-linear-gradient\([^}]*rgba\(156,130,102,0\.08\)[^}]*28px/);
   assert.match(css,/\.title-ground\{[^}]*#f1e1bc00 0%,#f1e1bc 26%,#f1e1bc 100%/);
-  assert.match(css,/\.title-shortcuts button\{[^}]*box-shadow:0 3px #c5b18b/);
+  assert.match(css,/\.title-shortcuts button \[data-doodle\]\{[^}]*box-shadow:0 3px 0 #c5b18b/);
   assert.match(html,/aria-label="布丁仓鼠、粉猪和皇冠金猪在滚动账单上奔跑；戳小猪跳跃爆金币，逗仓鼠冒爱心/);assert.doesNotMatch(ui,/#cfe3be|#b4c69e/);
   for(const file of ['doodleStage','titleLogo','titleView'])assert.equal(read(`src/${file}.js`),read(`wechat-minigame/src/${file}.js`));
 });

@@ -192,7 +192,7 @@ test('V12.2 H5 markup/CSS provide paper cover, 360×400 full-globe art, scrollab
   assert.match(html,/<section id="title-screen"[^>]*>/);assert.doesNotMatch(html.match(/<section id="title-screen"[^>]*>/)[0],/hidden/);
   assert.match(html,/<canvas id="title-art" width="360" height="400"/);assert.match(html,/<button class="result-album" id="album-result"/);
   assert.match(css,/\.album-grid\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)[^}]*overflow-y:auto/);
-  assert.match(css,/\.title-play\{[^}]*min-height:70px[^}]*font-size:28px/);assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
+  assert.match(css,/\.title-play\{[^}]*min-height:112px[^}]*font-size:28px/);assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
   for(const file of ['albumView','titleView','doodleStage','model'])assert.equal(readFileSync(`src/${file}.js`,'utf8'),readFileSync(`wechat-minigame/src/${file}.js`,'utf8'));
 });
 

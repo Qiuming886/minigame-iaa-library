@@ -90,28 +90,26 @@ export class WxUI {
     desk?.addColorStop(0,'#f1e1bc00');desk?.addColorStop(.26,'#f1e1bc');desk?.addColorStop(1,'#f1e1bc');
     c.fillStyle=desk||'#f1e1bc';c.fillRect(0,playY-68,w,a.height-playY+68);
     for(const runner of TITLE_CAST){const p=titleRunnerPose(runner,a.elapsed,a.reducedMotion,a.titlePokes),size=Math.max(44,p.r*1.6*scale);a.hits.push({id:'title-poke-'+p.kind,x:artX+p.x*scale-size/2,y:artY+p.y*scale-size/2,w:size,h:size,action:()=>a.pokeTitle(p.kind)});}
-    const pressed=a.pointer?.hit?.id==='title-play'&&!a.pointer.cancelled,pulse=a.reducedMotion||pressed?1:1+Math.sin(a.elapsed*2.4)*.018;
-    // Independent paper ticket: outside the button and its breathing transform.
-    const ticketWidth=Math.min(w-44,copy.subtitle.length*12+24);
-    c.save();c.translate(w/2,playY-23);c.rotate(-.035);this.paper(-ticketWidth/2,-14,ticketWidth,28,P.pale);this.text(copy.subtitle,0,0,12,'#73462e','center',ticketWidth-14);c.restore();
+    const pressed=a.pointer?.hit?.id==='title-play'&&!a.pointer.cancelled,pulse=a.reducedMotion||pressed?1:1+Math.sin(a.elapsed*2.4)*.03;
+    const cx=w/2,cy=playY+24,rx=62,ry=56;
     const ring=a.reducedMotion?.3:(a.elapsed/2.6)%1;
-    c.save();c.translate(w/2,playY+35);c.scale(1+ring*.09,1+ring*.24);c.globalAlpha=a.reducedMotion?.18:(1-ring)*.58;
-    this.rounded(-w/2+20,-35,w-40,74,29,null,'#f2a265',2.5);c.restore();
-    c.save();c.translate(w/2,playY+35+(pressed?4:0));c.scale(pulse,pulse);c.translate(-w/2,-playY-35);
-    this.rounded(22,playY+(pressed?1:5),w-44,70,25,'#9d3f2e');
-    const fill=c.createLinearGradient?.(0,playY,0,playY+70);fill?.addColorStop(0,'#ff9a73');fill?.addColorStop(.62,'#f46952');fill?.addColorStop(1,'#e55243');
-    this.rounded(22,playY,w-44,70,25,fill||'#f46952','#73462e',2.5);
-    this.rounded(40,playY+5,w-80,9,5,'rgba(255,250,236,.42)');
-    c.save();c.translate(w/2-68,playY+35);c.rotate(a.reducedMotion?-.12:Math.sin(a.elapsed*3.2)*.18-.08);drawIcon(c,'mallet',-18,-18,36);c.restore();
-    this.text(copy.play,w/2+20,playY+38,28,'#9d3f2e','center');this.text(copy.play,w/2+20,playY+35.5,28,'#fffaf0','center');
-    c.restore();
-    a.hits.push({id:'title-play',x:22,y:playY,w:w-44,h:78,action:()=>a.playFromTitle()});
-    const bw=(w-60)/3;
+    c.save();c.translate(cx,cy);c.scale(1+ring*.26,1+ring*.26);c.globalAlpha=a.reducedMotion?.18:(1-ring)*.6;
+    c.beginPath();c.ellipse(0,0,rx,ry,0,0,Math.PI*2);c.strokeStyle='#f2a265';c.lineWidth=2.5;c.stroke();c.restore();
+    c.save();c.translate(cx,cy+(pressed?5:0));c.scale(pulse,pulse);
+    c.beginPath();c.ellipse(0,pressed?2:7,rx,ry,0,0,Math.PI*2);c.fillStyle='#94392a';c.fill();
+    const fill=c.createLinearGradient?.(0,-ry,0,ry);fill?.addColorStop(0,'#ffad86');fill?.addColorStop(.58,'#f46b53');fill?.addColorStop(1,'#dd493b');
+    c.beginPath();c.ellipse(0,0,rx,ry,0,0,Math.PI*2);c.fillStyle=fill||'#f46b53';c.fill();c.strokeStyle='#73462e';c.lineWidth=3;c.stroke();
+    c.beginPath();c.ellipse(0,0,rx-6,ry-6,0,0,Math.PI*2);c.strokeStyle='rgba(255,248,231,.58)';c.lineWidth=1.8;c.stroke();
+    c.save();c.translate(0,-14);c.rotate(a.reducedMotion?-.12:Math.sin(a.elapsed*3.2)*.2-.1);drawIcon(c,'mallet',-17,-17,34);c.restore();
+    this.text(copy.play,0,22,20,'#94392a','center',108);this.text(copy.play,0,20,20,'#fffaf0','center',108);c.restore();
+    this.text(copy.subtitle,cx,cy+ry+16,12,'#7a5236','center',w-32);
+    a.hits.push({id:'title-play',x:cx-rx,y:cy-ry,w:rx*2,h:ry*2,action:()=>a.playFromTitle()});
     [['home','涂鸦小屋','home'],['album','小猪图鉴','book'],['checkin','福利任务','gift']].forEach(([id,label,icon],i)=>{
-      const x=22+i*(bw+8),by=playY+99;
-      this.rounded(x,by+3,bw,55,12,'#c5b18b');this.rounded(x,by,bw,55,12,[P.pale,'#fff2cf','#f9e4df'][i],'#9c8266',1.5);
-      drawIcon(c,icon,x+bw/2-11,by+5,22);this.text(label,x+bw/2,by+41,12,'#67482f','center',bw-6);
-      a.hits.push({id:'title-'+id,x,y:by,w:bw,h:55,action:()=>{a.audio.play('uiClick');a.titleShortcut(id);}});
+      const sx=cx+(i-1)*82,sy=a.bottom-40;
+      c.beginPath();c.arc(sx,sy+3,24,0,Math.PI*2);c.fillStyle='#c5b18b';c.fill();
+      c.beginPath();c.arc(sx,sy,24,0,Math.PI*2);c.fillStyle=[P.pale,'#fff3d1','#fce6e2'][i];c.fill();c.strokeStyle='#8c6a4a';c.lineWidth=1.8;c.stroke();
+      drawIcon(c,icon,sx-12,sy-12,24);this.text(label,sx,sy+34,11.5,'#6e4b32','center',74);
+      a.hits.push({id:'title-'+id,x:sx-24,y:sy-24,w:48,h:62,action:()=>{a.audio.play('uiClick');a.titleShortcut(id);}});
     });
   }
   rounded(x,y,w,h,r,fill,stroke=null,lineWidth=1.5){
