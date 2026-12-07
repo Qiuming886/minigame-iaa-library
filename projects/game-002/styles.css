@@ -194,7 +194,7 @@ body{background:#e5d8bd}
 .home-care-dock button[aria-pressed="true"]{background:#d2eadd;border:2px solid #527f73;animation:care-pop 240ms ease-out}
 .home-care-dock button:focus-visible,.home-room:focus-visible{outline:3px solid #527f73;outline-offset:2px}
 .home-care-dock .care-poop-badge{position:absolute;right:-2px;top:-4px;min-width:18px;height:18px;padding:1px 4px;border:1px solid #2b2420;border-radius:50%;background:#b74742;color:#fff8e7;font-size:12px;line-height:14px}
-.home-stage .home-bubble{top:auto;bottom:10px;left:12px;right:66px;background:#f6eedbf2}
+.home-stage .home-bubble{top:auto;bottom:12px;left:50%;right:auto;width:max-content;max-width:calc(100% - 96px);transform:translateX(-54%) rotate(-1deg);padding:6px 14px;border:1.8px solid #2b2420;border-radius:14px 12px 15px 11px;background:#fff9ecf5;color:#543e2a;font-weight:800;box-shadow:2px 3px 0 rgba(43,36,32,.18)}
 .home-room.bath-mode{touch-action:none;cursor:crosshair}
 @keyframes care-pop{50%{transform:scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.home-care-dock button{transition:none;animation:none!important;transform:none!important}}
