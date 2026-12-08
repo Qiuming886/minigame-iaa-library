@@ -32,7 +32,7 @@ export class WxGameApp {
   }
   resize({width=this.width,height=this.height,dpr=this.dpr,safeTop=this.safeTop,safeBottom=this.safeBottom}) {
     this.width=width;this.height=height;this.dpr=dpr;this.safeTop=safeTop;this.safeBottom=safeBottom;
-    this.bottom=height-safeBottom-8;this.stageTop=safeTop+174;this.stageHeight=Math.max(120,this.bottom-this.stageTop-66);
+    this.bottom=height-safeBottom-8;this.stageTop=safeTop+132;this.stageHeight=Math.max(120,this.bottom-this.stageTop-66);
     this.canvas.width=Math.round(width*dpr);this.canvas.height=Math.round(height*dpr);this.c.setTransform(dpr,0,0,dpr,0,0);
     this.scene.resize(width,this.stageHeight,dpr);this.vfx.resize(width,height,dpr);
     this.touchCancel();this.render(0);
@@ -96,12 +96,26 @@ export class WxGameApp {
   playFromTitle(){
     if(this.screen!=='title'||this.modal||this.adBusy)return;
     this.coinTransition(()=>{
-      this.screen='play';this.guideElapsed=0;
+      this.screen='play';this.titleResumePending=false;this.guideElapsed=0;
       if(this.model.state.phase==='settled')this.advanceRound();
       else{this.announceNewPig();this.openPerks();}
       if(!this.modal)this.handle(this.model.encounterVisiblePigs());
       this.scene.sync(this.model.state);
     });
+  }
+  backToTitle(){
+    if(this.adBusy||this.vfx.transitioning||this.destroyed)return false;
+    this.titleResumePending=this.model.state.phase==='playing';
+    this.touchCancel();this.modal=null;this.resetPending=false;this.drawer=null;this.renameSlot=null;this.bath=false;this.selectedNest=null;
+    this.celebrationRemaining=0;this.hitstop=0;this.lastTargets.clear();this.toast=null;
+    this.screen='title';this.previous=this.now();this.audio.setMode('chill');this.save();this.render();return true;
+  }
+  resetProgress(){
+    if(this.modal!=='settings'||this.adBusy)return false;
+    if(!this.resetPending){this.resetPending=true;this.render();return false;}
+    this.model.reset(this.now());this.roundStarted=false;this.settlementTracked=false;this.lastSpeedBonus=0;
+    this.residents=[];this.scratchCells.clear();this.scratchEvent=null;this.scene.resetView();this.scene.sync(this.model.state);
+    this.backToTitle();return true;
   }
   titleShortcut(name){
     if(this.screen!=='title'||this.modal||this.adBusy)return;
@@ -111,8 +125,8 @@ export class WxGameApp {
   hide(){this.hidden=true;this.touchCancel();if(this.frameId!=null)this.cancelFrame(this.frameId);this.frameId=null;this.audio.setBackground(true);this.save();}
   show(){if(this.destroyed)return;this.hidden=false;this.previous=this.now();this.model.recoverStamina(this.now());this.model.accrueHome(this.now());this.audio.setBackground(false);this.schedule();this.render();}
   destroy(){this.hide();this.destroyed=true;this.running=false;this.unbind?.();this.scene.destroy();this.vfx.destroy();this.audio.destroy();}
-  open(name,fromTitle=false){if(this.adBusy||this.modal==='perks'||!fromTitle&&this.model.state.events.active||this.screen==='splash')return;this.touchCancel();this.modal=name;this.drawer=null;this.renameSlot=null;this.bath=false;this.selectedNest=null;if(name==='album')this.albumPage=0;if(name==='roadmap')this.roadmapChapter=chapterFor(this.model.state.stage);this.model.accrueHome(this.now());this.render();}
-  close(){if(this.adBusy||this.modal==='perks')return;this.touchCancel();this.modal=null;this.drawer=null;this.renameSlot=null;this.bath=false;if(this.screen==='play')this.openPerks();this.save();this.render();}
+  open(name,fromTitle=false){if(this.adBusy||this.modal==='perks'||!fromTitle&&name!=='settings'&&this.model.state.events.active||this.screen==='splash')return;this.touchCancel();this.modal=name;this.resetPending=false;this.audio.setMode('chill');this.drawer=null;this.renameSlot=null;this.bath=false;this.selectedNest=null;if(name==='album')this.albumPage=0;if(name==='roadmap')this.roadmapChapter=chapterFor(this.model.state.stage);this.model.accrueHome(this.now());this.render();}
+  close(){if(this.adBusy||this.modal==='perks')return;this.touchCancel();this.modal=null;this.resetPending=false;this.drawer=null;this.renameSlot=null;this.bath=false;if(this.screen==='play')this.openPerks();this.save();this.render();}
   vibrate(type='light'){
     if(this.hidden||this.destroyed||this.adBusy||this.audio.muted||this.now()-this.lastVibration<40)return false;
     try{if(typeof this.wx?.vibrateShort!=='function')return false;this.lastVibration=this.now();this.wx.vibrateShort({type});return true;}catch{return false;}
@@ -132,7 +146,7 @@ export class WxGameApp {
   claimDaily(id){
     if(this.adBusy||this.hidden)return {ok:false};
     const r=this.model.claimDailyQuest(id,this.now());
-    if(r.ok){this.track('daily_claim',{id,coins:r.coins,stamina:r.stamina});this.notice(r.coins?`金币 +${r.coins}`:`体力 +${r.stamina}`);this.audio.play('jackpot');this.save();this.render();}return r;
+    if(r.ok){this.track('daily_claim',{id,coins:r.coins,stamina:r.stamina});this.notice(r.coins?`+¥${r.coins.toLocaleString('zh-CN')}`:`体力 +${r.stamina}`);this.audio.play('jackpot');this.save();this.render();}return r;
   }
   get guide(){
     if(this.screen!=='play'||this.modal||this.adBusy||this.hidden||this.vfx.transitioning)return null;
@@ -144,10 +158,11 @@ export class WxGameApp {
     if(this.hidden||this.adBusy||this.pointer||this.vfx.transitioning)return;
     const p=this.point(event);if(!p)return;this.audio.unlock();
     if(this.screen==='splash'){this.skipSplash();return;}
-    const hit=[...this.hits].reverse().find(r=>contains(r,p.x,p.y));
+    const candidates=[...this.hits].reverse().filter(r=>contains(r,p.x,p.y));
+    const hit=candidates[0]?.id.startsWith('title-poke-')?candidates.filter(r=>r.id.startsWith('title-poke-')).sort((a,b)=>Math.hypot(p.x-a.x-a.w/2,p.y-a.y-a.h/2)-Math.hypot(p.x-b.x-b.w/2,p.y-b.y-b.h/2))[0]:candidates[0];
     this.pointer={...p,startX:p.x,startY:p.y,time:this.now(),mode:'pending',hit};
     if(hit){this.pointer.mode='button';this.render();return;}
-    if(!this.modal&&this.model.state.events.active){this.pointer.mode='event';this.eventAt(p);return;}
+    if(this.screen==='play'&&!this.modal&&this.model.state.events.active){this.pointer.mode='event';this.eventAt(p);return;}
     if(this.modal==='home'&&!this.drawer&&this.renameSlot===null){this.pointer.mode='care';this.careAt(p,false);return;}
     if(this.screen!=='play'||this.modal||this.model.state.phase==='settled'){this.pointer=null;return;}
     if(p.y<this.stageTop||p.y>this.stageTop+this.stageHeight){this.pointer=null;return;}
@@ -260,7 +275,7 @@ export class WxGameApp {
       if(kind==='rent')this.claimRent(2);
       if(kind==='extend'&&this.model.extendReward())this.settlementTracked=false;
       if(kind==='perks'&&!this.pickPerk(null,true))return false;
-      if(kind==='double'){const bonus=this.model.doubleRoundEarnings();if(!bonus)return false;this.notice(`本局翻倍 +¥${bonus}`);this.vfx.coinFlight(this.width/2,this.height*.45,28,this.safeTop+24,12,i=>this.walletArrival(i));this.audio.play('jackpot');this.audio.play('coinShower');}
+      if(kind==='double'){const bonus=this.model.doubleRoundEarnings();if(!bonus)return false;this.notice(`本局翻倍 +¥${bonus.toLocaleString('zh-CN')}`);this.vfx.coinFlight(this.width/2,this.height*.45,28,this.safeTop+24,12,i=>this.walletArrival(i));this.audio.play('jackpot');this.audio.play('coinShower');}
       if(kind==='paw'||kind==='blast'){this.model.state.charge=Math.max(this.model.state.charge,kind==='paw'?55:100);this.handle(this.model.useSkill(kind));}
       this.track('ad_reward',{placement:kind});this.save();return true;
     }catch{this.notice('视频暂不可用，请稍后再试');return false;}
@@ -268,7 +283,7 @@ export class WxGameApp {
   }
   checkIn(multiplier=1){const result=this.model.claimCheckIn(multiplier,this.now());if(result.ok){this.notice(`第 ${result.day} 天已领：${result.reward.name}`);this.audio.play('jackpot');this.save();}return result;}
   share(){this.host.shareAppMessage?.({title:'月底救急：狂砸小猪罐 · 来我的涂鸦小屋做客',query:'from=stamina'});this.notice('分享面板已打开，返回可继续游戏');}
-  claimRent(multiplier=1){const n=this.model.claimHome(multiplier,this.now());this.notice(n?`房租到账 +¥${n}`:'小猪正在攒房租');if(n)this.audio.play('coin');this.save();return n;}
+  claimRent(multiplier=1){const n=this.model.claimHome(multiplier,this.now());this.notice(n?`房租到账 +¥${n.toLocaleString('zh-CN')}`:'小猪正在攒房租');if(n)this.audio.play('coin');this.save();return n;}
   scoop(id=null){const r=this.model.scoopPoop(id,this.now());if(r.ok){this.track('home_care',{action:'scoop'});this.sweeps.push({...r,age:0});this.audio.play('scoop');this.notice('地板干净啦 +¥15');this.save();}return r;}
   feed(kind='apple'){const r=this.model.feedResidents(kind,this.now());this.track('home_care',{action:'feed'});this.snack={kind,age:0};this.audio.play('eat');this.notice('开饭啦！');this.save();return r;}
   careAt(p,moving){

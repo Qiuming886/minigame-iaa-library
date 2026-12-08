@@ -25,7 +25,7 @@ for(const [platform,Model,Stage,art] of [['H5',GameModel,DoodleStage,drawTitleAr
       const c=canvasMock().ctx;art(c,time,false,{},360);
       assert.ok(c.calls.some(([k,x,y])=>k==='translate'&&x===TITLE_EARTH.x&&y===TITLE_EARTH.y));
       assert.ok(c.calls.some(([k,text])=>k==='fillText'&&text==='月底账单 · PAID?'));
-      assert.ok(c.calls.some(([k,text])=>k==='fillText'&&text==='房租 ¥2500'));
+      assert.ok(c.calls.some(([k,text])=>k==='fillText'&&text==='房租 ¥2,500'));
       assert.equal(c.depth,0);
     }
     const a=canvasMock().ctx,b=canvasMock().ctx;art(a,0,true);art(b,123,true);assert.deepEqual(a.calls,b.calls);

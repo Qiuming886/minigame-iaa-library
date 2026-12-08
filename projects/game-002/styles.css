@@ -436,3 +436,40 @@ button:focus-visible,#title-art:focus-visible,#home-room:focus-visible{outline:3
 @media(max-height:650px){.title-logo{max-width:310px}.title-play{min-height:66px}.title-play b{font-size:27px}.title-shortcuts{padding-top:17px}.title-shortcuts button{min-height:54px}.title-ground{padding-bottom:max(12px,env(safe-area-inset-bottom))}.title-ticket{margin-bottom:10px}.cta-ring{height:72px}}
 @media(max-height:500px){.title-meta{padding-top:4px}.title-logo{max-width:225px}.title-play{min-height:48px;padding:6px}.title-play b{font-size:21px}.title-play .title-mallet{width:30px;height:30px}.title-ticket{font-size:11px;padding:2px 6px;margin-bottom:6px}.title-shortcuts{padding:12px 16px 0;gap:6px}.title-shortcuts button{min-height:44px;font-size:11px;gap:2px;padding:4px}.title-shortcuts button .doodle-icon{width:18px;height:18px}.title-ground{padding-bottom:8px}.cta-ring{height:54px}}
 @media(prefers-reduced-motion:reduce){.logo-letter,.logo-stamp,.logo-sparkle,.title-play,.title-mallet,.cta-ring{animation:none!important}.cta-ring{opacity:.2}.title-play{transition:none}}
+
+/* V18: quiet hub chrome, matte tickets and money-first receipts. */
+.hud-top{height:44px;flex-shrink:0;gap:8px;grid-template-columns:60px minmax(0,1fr) 60px 54px}
+.hud-top #home-open,.hud-top #roadmap-open,.hud-top #welfare-open,.hud-top #mute,.hud-top #stage-label{display:none}
+.hud-top .icon-button{display:flex;align-items:center;justify-content:center;gap:2px;min-width:44px;width:auto;height:44px;flex-shrink:0}
+.hud-top .icon-button small{font-size:12px;white-space:nowrap}.hud-top .coin-pill{max-width:none;min-width:0;flex:1;font-size:18px;transform:none}.hud-top .coin-pill .coin-icon{flex-shrink:0}
+.hud-top .stamina-pill{height:44px;margin:0;transform:none}.hud-top .stamina-pill b{display:flex;align-items:center;font-size:13px}.hud-top #stamina-hud-timer{display:none}
+.hud{height:calc(140px + env(safe-area-inset-top,0px));min-height:140px}.hud>.rank-title{display:none}.hud .bill-row{margin-top:12px}.stage{top:calc(140px + env(safe-area-inset-top,0px))}
+.title-meta{padding:8px 10px 0;gap:6px;flex:none;align-items:center}
+.title-nav,.title-balances{display:flex;align-items:center;gap:6px;min-width:0}
+.title-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;height:48px;padding:0;border:0;background:transparent;box-shadow:none}
+.title-nav small{font-size:10px}.title-balances{flex:1;justify-content:center;flex-wrap:wrap;gap:2px}
+.title-wallet-pill,#title-stamina{display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;border:1px solid #b59b78;border-radius:24px;background:#fff8e7;padding:4px 7px;font-size:13px}
+.title-wallet-pill{min-width:80px;max-width:100%}.title-wallet-pill b{overflow:hidden;text-overflow:ellipsis}.title-balances .doodle-icon{width:19px;height:19px;flex-shrink:0}
+#title-stamina{min-height:44px;border:0;background:transparent;padding:0 5px}
+#title-music{display:none}.title-tools{flex-shrink:0}.title-age{padding:5px}
+#title-rank{align-self:center;margin:3px 0 0;padding:2px 8px;border:0;background:transparent;color:#674d38;font-size:11px}
+#title-art{margin:8px 0 16px;min-height:0;max-height:100%;object-fit:contain}
+.title-ground{padding-top:8px;background:#f1e1bc}.title-inner{overflow:hidden}
+.title-play{animation:none;filter:drop-shadow(2px 3px 0 #2b242033);box-shadow:none;border:0;border-radius:0}
+.title-play::before{background:#f4cd58}.title-play::after{border-color:#8b6936}.title-play b{color:#2b2420;text-shadow:none}.title-play .title-mallet{animation:none}.cta-ring{display:none}
+.title-play:focus-visible{outline:0;filter:drop-shadow(0 0 4px #416f65) drop-shadow(2px 3px 0 #2b242033)}
+.title-shortcuts button{position:relative}.title-shortcuts i{position:absolute;top:0;right:7px;width:9px;height:9px;border:1.5px solid #fff8e7;border-radius:50%;background:#bd494c}.title-shortcuts i[hidden]{display:none}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:24px 0;font-size:16px}.settings-row button{min-width:80px;min-height:44px;background:#d7e9d6}
+.settings-danger{margin-top:32px;border-top:1px dashed #b59b78;padding-top:16px}.settings-danger p{font-size:13px;color:#674d38}.settings-danger #reset{width:100%;min-height:48px;background:#fff8e7;color:#a23238;border:1.5px solid #a23238;font-size:14px}
+#settings-modal{z-index:45}
+.result #album-result,.result #result-home,.result #result-route,.result #result-journey,.result #result-roadmap,.result #result-desc,.result #paid-stamp{display:none}
+.result-earned{margin:10px 0 16px;display:flex;flex-direction:column;align-items:center;gap:8px}.result-earned>div{display:flex;align-items:center;justify-content:center;gap:8px;width:100%}.result-earned .doodle-icon{width:48px;height:48px;flex-shrink:0}.result-earned strong{font-size:clamp(30px,8vw,42px);line-height:1.2;overflow-wrap:anywhere}.result-earned .result-wallet{padding:5px 12px;border:1px solid #b59b78;border-radius:20px;background:#fff8e7;font-size:14px}.result-earned small{font-size:12px;color:#674d38}
+.result-actions{display:flex;flex-direction:column;gap:8px}.result-actions>button,.result-secondary button{min-height:44px;width:100%;margin:0}.result-secondary{display:contents}.result-actions #next{background:#f4cd58}.result-actions #result-back-title{background:transparent;border:1px dashed #b59b78;font-size:15px}.result-actions #double-earnings{font-size:16px}.result h2{font-size:15px;margin:16px 0 8px}.result-card{max-height:calc(100% - 24px);overflow-y:auto}
+.checkin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.checkin-card{position:relative;min-height:126px;padding:10px 4px 24px;border:1.5px solid #b59b78;border-radius:6px 9px 5px 7px;background:#fff8e7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.checkin-card small{font-size:12px}.checkin-card>.doodle-icon{width:38px;height:38px}.checkin-card b{font-size:13px;line-height:1.3}.checkin-card.today{border:2px solid #b77a12;background:#fff2cf;box-shadow:0 0 0 3px #f4cd5840}.checkin-card.claimed{background:#eee8d8}.checkin-stamp{position:absolute;right:4px;bottom:5px;transform:rotate(-12deg);border:1.5px solid #ad3f42;padding:1px 4px;color:#ad3f42;font-size:12px;font-style:normal}.checkin-badge{position:absolute;bottom:5px;font-size:11px;color:#76500e;font-style:normal}.checkin-day7{grid-column:1 / -1;min-height:100px;display:grid;grid-template-columns:48px 1fr;gap:6px 10px;text-align:left;padding:12px 14px 24px}.checkin-day7>.doodle-icon{grid-column:1;grid-row:1 / 3;width:44px;height:44px}.checkin-day7>small,.checkin-day7>b{grid-column:2}.checkin-day7 .checkin-badge{right:12px}
+#progress-label .doodle-icon,.skill em .doodle-icon,.daily-quest small .doodle-icon{width:16px;height:16px;vertical-align:middle}
+@media(max-height:650px){.title-logo{max-width:270px}.title-meta{padding-top:4px}.title-shortcuts{padding-top:10px}.title-ground{padding-bottom:10px}.result-earned{margin:6px 0 10px}.result-earned strong{font-size:32px}.result-earned .doodle-icon{width:38px;height:38px}.result-card .skill{min-height:56px}.checkin-card{min-height:108px}.checkin-day7{min-height:88px}}
+@media(max-height:500px){.title-inner{overflow-y:auto}.title-logo{max-width:220px}#title-art{width:190px!important;max-height:none}.title-ground{position:relative;margin-top:auto}.title-meta{padding-top:4px}.title-screen{overflow-y:auto}.title-inner{height:auto;min-height:100%}}
+
+#home-wallet .doodle-icon,#home-bank .doodle-icon,.furniture-card span .doodle-icon,#home-adopt .doodle-icon{width:16px;height:16px;vertical-align:middle;margin-right:3px}

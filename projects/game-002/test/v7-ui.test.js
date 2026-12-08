@@ -18,6 +18,10 @@ function context(){
   },set(o,k,v){o[k]=v;return true;}});
 }
 class Element {
+  // Match DOM textContent when a price label gains decorative inline SVG.
+  set innerHTML(value){this.markup=value;this.textContent=value.replace(/<[^>]*>/g,'');}
+  get innerHTML(){return this.markup;}
+
   constructor(id='',tag='div'){
     this.id=id;this.tagName=tag;this.hidden=false;this.disabled=false;this.inert=false;this.children=[];this.listeners={};this.attributes={};this.style={};this.ctx=context();this.width=360;this.height=204;
     this.rect={left:0,top:0,width:360,height:470};this.classes=new Set();this.classList={add:x=>this.classes.add(x),remove:x=>this.classes.delete(x),toggle:(x,on)=>on?this.classes.add(x):this.classes.delete(x)};
@@ -86,7 +90,7 @@ test('drawer opens collapsed, toggles either label, switches tabs in place and c
 test('six shop sublabels show six items, prices, slots, 6/6 progress and allow owned cross-theme re-equips',async t=>{
   const f=setup(t),home=new HomeView(f.g,f.options);f.g.state.wallet=1e6;f.g.state.stage=5;home.open();await f.$('tab-shop').dispatch('click');
   assert.equal(home.themeButtons.length,6);assert.equal(home.cards.filter(c=>!c.button.hidden).length,6);
-  assert.equal(home.cards[0].label.textContent,'奶油碎花墙纸\n¥350 · +1/分\n购买');assert.match(home.cards[0].button.attributes['aria-label'],/墙纸.*价格350元.*每分钟加1元/);
+  assert.equal(home.cards[0].label.textContent,'奶油碎花墙纸\n¥350 · +¥1/分\n购买');assert.match(home.cards[0].button.attributes['aria-label'],/墙纸.*价格350元.*每分钟加1元/);
   for(const {button} of home.cards.filter(c=>!c.button.hidden))await button.dispatch('click');
   assert.equal(f.$('home-set-progress').textContent,'奶油森林 6/6 · 齐套房租 +25% / 砸猪 +0%');assert.match(f.$('home-set-progress').attributes['aria-label'],/羁绊已生效/);assert.equal(f.$('home-bonds').textContent,'总加成：房租 ×1.25 · 砸猪 +0%');
   await home.themeButtons[1].button.dispatch('click');assert.equal(home.cards.filter(c=>!c.button.hidden).length,6);assert.equal(home.cards[0].button.hidden,true);

@@ -35,11 +35,11 @@ export class RewardsView {
     try{if(await this.reward()&&this.model.pickAllPerks())this.finishPick();}
     finally{this.busy=false;this.$('perk-all').disabled=false;}
   }
-  open() {
+  open(returnFocus=this.$('welfare-open')) {
     if(this.blocking||!this.canOpen())return;
-    this.modal.hidden=false;this.$('welfare-open').setAttribute('aria-expanded','true');this.render();this.$('welfare-close').focus();
+    this.returnFocus=returnFocus;this.modal.hidden=false;this.$('welfare-open').setAttribute('aria-expanded','true');this.render();this.$('welfare-close').focus();
   }
-  close() { if(this.busy)return;this.modal.hidden=true;this.$('welfare-open').setAttribute('aria-expanded','false');this.$('welfare-open').focus();this.changed(); }
+  close() { if(this.busy)return;this.modal.hidden=true;this.$('welfare-open').setAttribute('aria-expanded','false');this.returnFocus?.focus();this.changed(); }
   reset() { this.modal.hidden=true;this.perkModal.hidden=true; }
   async checkIn(double=false) {
     if(this.busy||this.modal.hidden||!this.model.canCheckIn())return;
@@ -54,17 +54,25 @@ export class RewardsView {
     const $=this.$,s=this.model.state,daily=this.model.refreshDaily();
     for(const tab of ['checkin','daily']){$('welfare-'+tab).setAttribute('aria-selected',String(this.tab===tab));$('welfare-'+tab+'-panel').hidden=this.tab!==tab;}
     const rows=$('checkin-days');rows.replaceChildren();
-    CHECKIN_REWARDS.forEach((r,i)=>{const row=document.createElement('div');row.className='checkin-day';row.textContent=`${i<s.checkin.days?'✓':'第'} ${i+1} 天 · ${r.name}`;rows.append(row);});
     const can=this.model.canCheckIn();
+    rows.className='checkin-grid';
+    CHECKIN_REWARDS.forEach((r,i)=>{
+      const row=document.createElement('div'),claimed=i<s.checkin.days,today=can&&i===s.checkin.days;
+      row.className=`checkin-card${i===6?' checkin-day7':''} ${claimed?'claimed':today?'today':'locked'}`;
+      row.setAttribute('data-day',String(i+1));
+      const label=r.coins?`¥${r.coins.toLocaleString('zh-CN')}${r.staminaFull?' + 开局暴走':''}`:r.pigLevel?`Lv.${r.pigLevel} 小猪`:'体力补满 + 暴走';
+      row.innerHTML=`<small>第 ${i+1} 天${i===6?' · 逆袭大奖':''}</small>${iconSVG(r.pigLevel?'pig':r.staminaFull&&!r.coins?'bolt':'coin')}<b>${label}</b>${claimed?'<em class="checkin-stamp">已领</em>':today?'<em class="checkin-badge">今日可领</em>':''}`;
+      rows.append(row);
+    });
     $('checkin-claim').textContent=can?'领取今日奖励':s.checkin.days===7?'七日已领完':'今日已签到';
     $('checkin-claim').disabled=$('checkin-double').disabled=this.busy||!can;
     const quests=$('daily-quests');quests.replaceChildren();
     for(const q of DAILY_QUESTS){
       const row=document.createElement('div'),label=document.createElement('span'),button=document.createElement('button');row.className='daily-quest';
-      label.innerHTML=`<b>${q.name}</b><small>${daily.progress[q.id]}/${q.target} · ${q.coins?'金币 +'+q.coins:'体力 +'+q.stamina}</small>`;
+      label.innerHTML=`<b>${q.name}</b><small>${daily.progress[q.id]}/${q.target} · ${q.coins?iconSVG('coin')+' +¥'+q.coins.toLocaleString('zh-CN'):'体力 +'+q.stamina}</small>`;
       const claimed=daily.claimed.includes(q.id);button.textContent=claimed?'已领取':daily.progress[q.id]>=q.target?'领取':'未完成';
       button.disabled=this.busy||claimed||daily.progress[q.id]<q.target;
-      button.addEventListener('click',()=>{if(this.busy||this.modal.hidden)return;const r=this.model.claimDailyQuest(q.id);if(r.ok){if(r.coins)this.coins(r.coins);this.notice(r.coins?`金币 +${r.coins}`:`体力 +${r.stamina}`);this.changed();this.render();}});
+      button.addEventListener('click',()=>{if(this.busy||this.modal.hidden)return;const r=this.model.claimDailyQuest(q.id);if(r.ok){if(r.coins)this.coins(r.coins);this.notice(r.coins?`+¥${r.coins.toLocaleString('zh-CN')}`:`体力 +${r.stamina}`);this.changed();this.render();}});
       row.append(label,button);quests.append(row);
     }
     this.dayKey=daily.dayKey;

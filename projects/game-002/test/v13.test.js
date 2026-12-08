@@ -62,7 +62,7 @@ test('V13 H5 title music button persists and synchronizes both switches; keyboar
 });
 test('V13 native cover uses all three hit targets and independent music switch',t=>{
   const f=native(t);for(const kind of ['pink','gold','hamster']){f.click('title-poke-'+kind);assert.equal(f.app.screen,'title');assert.ok(Object.hasOwn(f.app.titlePokes,kind));}
-  assert.deepEqual(f.sounds.map(s=>s[0]),['hit','oink','oink','poke']);f.click('title-music');assert.equal(f.audio.muted,true);assert.equal(f.app.model.state.stamina,5);
+  assert.deepEqual(f.sounds.map(s=>s[0]),['hit','oink','oink','poke']);f.click('title-settings');f.click('settings-music');assert.equal(f.audio.muted,true);assert.equal(f.app.model.state.stamina,5);
 });
 test('V13 coin batches bounce then follow arcs to exact HUD center, arrive once and make gold stars',()=>{
   const fx=new VFX2D(canvasMock(),{width:390,height:844,dpr:1}),arrivals=[];fx.coinFlight(230,500,28,24,8,i=>arrivals.push(i));
@@ -82,7 +82,7 @@ test('V13 native celebration is idempotent, pauses when hidden and reveals resul
   const f=native(t),a=f.app;a.playFromTitle();a.update(.55);a.model.startRound(NOW);Object.assign(a.model.state,{earned:150,wallet:150,time:10});a.update(.05);
   assert.equal(a.celebrationRemaining,WIN_CELEBRATION_SECONDS);assert.ok(a.vfx.items.some(p=>p.type==='winStamp'));assert.ok(!a.hits.some(h=>h.id==='next'));
   a.handle([a.model.settle(NOW)]);assert.equal(f.sounds.filter(s=>s[0]==='win').length,1);a.hide();a.update(10);assert.equal(a.celebrationRemaining,1.4);a.show();
-  a.update(1.39);assert.ok(!a.hits.some(h=>h.id==='next'));a.update(.01);assert.ok(a.hits.some(h=>h.id==='result-map'));assert.ok(a.hits.some(h=>h.id==='next'));assert.equal(a.model.state.earned,190);
+  a.update(1.39);assert.ok(!a.hits.some(h=>h.id==='next'));a.update(.01);assert.ok(a.hits.some(h=>h.id==='result-back-title'));assert.ok(!a.hits.some(h=>h.id==='result-map'));assert.ok(a.hits.some(h=>h.id==='next'));assert.equal(a.model.state.earned,190);
 });
 for(const [stage,result,to] of [[1,true,2],[12,true,13],[24,true,25],[25,true,26],[7,false,7]])test(`V13 journey ${stage}/${result} has correct next station`,()=>{
   const state={stage,result},j=journeyFor(state);assert.equal(j.to.stage,to);assert.equal(j.paid,result);assert.match(journeySVG(state),new RegExp(`第 ${to} 关`));

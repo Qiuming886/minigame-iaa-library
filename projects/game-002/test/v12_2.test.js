@@ -92,7 +92,7 @@ test('V12.2 H5 initial cover remains until an explicit entry, primary unlocks au
   const f=await h5Fixture(t);let unlocks=0;t.mock.method(GameAudio.prototype,'unlock',()=>unlocks++);
   assert.equal(f.el('title-screen').hidden,false);assert.match(f.el('title-play').innerHTML,/<b>开砸！<\/b>/);assert.equal(f.el('title-art').width,360);
   f.el('home-open').dispatch('click');assert.equal(f.el('home-modal').hidden,false);assert.equal(f.el('title-screen').hidden,false);f.el('home-close').dispatch('click');
-  f.el('shock').dispatch('click');assert.equal(f.state.phase,'playing');assert.equal(f.el('title-screen').hidden,false);
+  f.el('shock').dispatch('click');assert.equal(f.state.phase,'ready');assert.equal(f.el('title-screen').hidden,false);
   const stamina=f.state.stamina;f.el('title-play').dispatch('click');f.finishTransition();assert.equal(f.el('title-screen').hidden,true);assert.ok(unlocks>0);assert.equal(f.state.stamina,stamina);
   assert.ok(f.state.album.length>0,'entering the stage records actual encounters');
 });
@@ -177,8 +177,8 @@ test('V12.2 WeChat both codex pages show ten unknowns and all ten live colors; c
   f.click('album-prev');assert.equal(a.albumPage,0);f.click('album-next');assert.equal(a.albumPage,1);
   a.model.state.album=types;
   for(let page=0;page<2;page++){a.albumPage=page;a.c.calls=[];a.render();assert.equal(f.texts().filter(s=>s==='???'||s==='?').length,0);for(const type of types.slice(page*5,page*5+5))assert.ok(f.texts().includes(PIGS[type].name));}
-  f.click('close');a.screen='play';Object.assign(a.model.state,{phase:'settled',result:false});a.render();f.click('result-album');assert.equal(a.modal,'album');assert.equal(a.albumPage,0);
-  a.update(.1);assert.equal(a.model.state.phase,'settled');f.click('close');assert.ok(a.hits.some(h=>h.id==='next'));assert.equal(a.model.state.result,false);assert.equal(a.c.depth,0);
+  f.click('close');a.screen='play';Object.assign(a.model.state,{phase:'settled',result:false});a.render();f.click('result-back-title');f.click('title-album');assert.equal(a.modal,'album');assert.equal(a.albumPage,0);
+  a.update(.1);assert.equal(a.model.state.phase,'settled');f.click('close');assert.equal(a.screen,'title');assert.ok(a.hits.some(h=>h.id==='title-play'));assert.equal(a.model.state.result,false);assert.equal(a.c.depth,0);
 });
 
 for(const [width,height] of [[320,568],[375,667],[390,844],[430,932]])test(`V12.2 native title and both codex pages fit ${width}×${height} with >=44px controls`,t=>{

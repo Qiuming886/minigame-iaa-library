@@ -11,15 +11,15 @@ export function titleCopy(state){
 export const TITLE_CAST=TITLE_RUNNERS;
 export function titleHit(x,y,time=0,reducedMotion=true,pokes={}){return [...TITLE_CAST].reverse().map(p=>titleRunnerPose(p,time,reducedMotion,pokes)).find(p=>Math.hypot(p.x-x,p.y-y)<=p.r)?.kind||null;}
 export class TitleView {
-  constructor(model,{play,home,album,welfare,audio,toggleMusic}){
-    this.model=model;this.audio=audio;const doc=globalThis.document,$=id=>doc.getElementById(id);
+  constructor(model,{play,home,album,welfare,settings,roadmap,stamina,audio,toggleMusic}){
+    this.model=model;this.audio=audio;const doc=globalThis.document,$=id=>doc.getElementById(id);this.$=$;
     this.screen=$('title-screen');this.canvas=$('title-art');this.badge=$('title-rank');this.playButton=$('title-play');this.ticket=$('title-ticket');this.music=$('title-music');
     this.motion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');this.pokes={};
     if(!this.screen)return;
     $('title-heading').innerHTML=titleLogoSVG();this.screen.hidden=false;
     this.music.addEventListener('click',()=>{if(this.visible){toggleMusic?.();this.updateMusic();}});
-    for(const [id,action] of [['title-play',play],['title-home',home],['title-album',album],['title-welfare',welfare]]){
-      $(id).addEventListener('click',()=>{if(this.screen.hidden)return;action();});
+    for(const [id,action] of [['title-settings',settings],['title-roadmap',roadmap],['title-stamina',stamina],['title-play',play],['title-home',home],['title-album',album],['title-welfare',welfare]]){
+      $(id).addEventListener('click',()=>{if(this.screen.hidden)return;action?.();});
     }
     this.canvas.addEventListener('click',e=>{const r=this.canvas.getBoundingClientRect();this.poke(titleHit((e.clientX-r.left)*TITLE_ART.width/r.width,(e.clientY-r.top)*TITLE_ART.height/r.height,performance.now()/1000,!!this.motion?.matches,this.pokes));});
     this.canvas.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.poke(TITLE_CAST[(this.keyPoke??0)%3].kind);this.keyPoke=(this.keyPoke??0)+1;}});
@@ -28,7 +28,7 @@ export class TitleView {
     // Keep the horizon above the controls even on short screens; preserve the hit-map ratio.
     const fitArt=()=>{
       const screen=this.screen.getBoundingClientRect(),art=this.canvas.getBoundingClientRect(),ground=this.screen.querySelector('.title-ground').getBoundingClientRect();
-      if(screen.width&&ground.top>art.top)this.canvas.style.width=`${Math.min(screen.width,ground.top-art.top+16)}px`;
+      if(screen.width&&ground.top>art.top)this.canvas.style.width=`${Math.min(screen.width,(ground.top-art.top-16)*TITLE_ART.width/TITLE_ART.height)}px`;
     };
     if(globalThis.ResizeObserver){
       this.layoutObserver=new globalThis.ResizeObserver(fitArt);
@@ -49,6 +49,12 @@ export class TitleView {
     const copy=titleCopy(this.model.state);this.badge.textContent=copy.badge;
     const key=copy.play+copy.subtitle;
     if(key!==this.copyKey){this.copyKey=key;this.playButton.innerHTML=`<span class="cta-sheen" aria-hidden="true"></span>${iconSVG('mallet','title-mallet')}<b>${copy.play}</b>`;this.ticket.textContent=copy.subtitle;this.playButton.setAttribute('aria-label',`${copy.play} ${copy.subtitle}`);}
+    const $=this.$,s=this.model.state;
+    $('title-wallet').textContent=`¥${Math.floor(s.wallet).toLocaleString('zh-CN')}`;
+    $('title-stamina-count').textContent=`${s.stamina}/5`;
+    $('title-stamina').setAttribute('aria-label',`体力 ${s.stamina}/5，查看恢复方式`);
+    $('title-home-dot').hidden=!this.model.homeAttention;
+    $('title-welfare-dot').hidden=!this.model.dailyAttention;
     this.updateMusic();
     const active=Object.values(this.pokes).some(t=>now/1000-t<1.1);
     const frame=this.motion?.matches&&!active?0:Math.floor(now/33);

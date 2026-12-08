@@ -3,6 +3,8 @@ const ink = '#2b2420', gold = '#f4cd58', pink = '#f295a8', cream = '#fff8e7', mi
 const path = (d, fill = 'none') => ({ d, fill });
 const oval = (x,y,rx,ry,fill) => path(`M ${x-rx} ${y} C ${x-rx} ${y-ry*1.34} ${x+rx} ${y-ry*1.34} ${x+rx} ${y} C ${x+rx} ${y+ry*1.34} ${x-rx} ${y+ry*1.34} ${x-rx} ${y} Z`,fill);
 export const ICONS = Object.freeze({
+  gear:[path('M 9 2 L 15 2 L 16 6 L 20 5 L 23 10 L 20 13 L 22 17 L 18 21 L 14 19 L 11 23 L 6 21 L 6 17 L 2 15 L 3 9 L 7 8 Z',cream),oval(12,12,4,4,gold)],
+  back:[path('M 10 4 L 2 12 L 10 20 M 3 12 L 16 12 Q 22 12 21 20')],
   coin:[oval(12,12,9,9,gold),path('M 8 7 L 12 12 L 16 7 M 8 12 L 16 12 M 8 15 L 16 15 M 12 12 L 12 18')],
   bolt:[path('M 14 2 L 4 14 L 11 13 L 9 22 L 21 9 L 14 10 Z',gold)],
   home:[path('M 5 11 L 4 21 L 20 20 L 19 10 Z',cream),path('M 2 12 L 12 3 L 22 12',pink),path('M 10 21 L 10 14 L 15 14 L 15 20',mint)],

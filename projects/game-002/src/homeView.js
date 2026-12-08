@@ -265,7 +265,7 @@ export class HomeView {
       if(double&&!await this.iaa.showRewardedAd()){this.status.textContent='未完成视频，金币还在储蓄罐里。';return;}
       if(double)await this.audio.setPaused?.(false);
       const amount=this.model.claimHome(double?2:1);
-      this.status.textContent=amount?`已收下 ¥${amount}${double?'，双倍到账！':'，房租稳了！'}`:'储蓄罐正在努力攒钱。';
+      this.status.textContent=amount?`已收下 ¥${amount.toLocaleString('zh-CN')}${double?'，双倍到账！':'，房租稳了！'}`:'储蓄罐正在努力攒钱。';
       if(amount){this.audio.play('coin');this.onCoins(amount,this.claim);}
       this.onChange();
     }catch{this.status.textContent='视频暂时不可用，金币仍在罐里。';}
@@ -273,7 +273,7 @@ export class HomeView {
   }
   renderBank(){
     const $=id=>document.getElementById(id),h=this.model.state.home,amount=this.model.homeClaimable;
-    $('home-bank').textContent=`¥${amount.toLocaleString('zh-CN')}`;
+    $('home-bank').innerHTML=`${iconSVG('coin')} ¥${amount.toLocaleString('zh-CN')}`;
     $('home-rate').textContent=`¥${number(this.model.homeRatePerMinute)}/分 · ${h.bankSeconds>=HOME_CAP_SECONDS?'已满':'8小时上限'}`;
     this.claim.disabled=this.claiming||!amount;this.double.disabled=this.claiming||!amount;
     this.double.textContent=this.claiming?'领取中…':'视频 ×2';
@@ -292,7 +292,7 @@ export class HomeView {
       const active=this.drawerOpen&&this.tab===tab;
       $('tab-'+tab).setAttribute('aria-expanded',String(active));$('tab-'+tab).setAttribute('aria-pressed',String(active));$('tab-'+tab).classList.toggle('selected',active);
     }
-    $('home-wallet').textContent=`钱包 ¥${Math.floor(s.wallet).toLocaleString('zh-CN')}`;
+    $('home-wallet').innerHTML=`${iconSVG('coin')}钱包 ¥${Math.floor(s.wallet).toLocaleString('zh-CN')}`;
     $('home-bonus').textContent=`¥${number(this.model.homeRatePerMinute)}/分 · 砸猪 +${number(this.model.homeBonus*100)}%`;
     this.themeButtons.forEach(({button,theme})=>{const active=theme.id===this.themeId;button.classList.toggle('selected',active);button.setAttribute('aria-pressed',String(active));});
     const theme=HOME_THEMES.find(t=>t.id===this.themeId),progress=this.model.setProgress(this.themeId);
@@ -300,7 +300,7 @@ export class HomeView {
     $('home-set-progress').textContent=`${theme.name} ${progress.owned}/${progress.total} · 齐套房租 +${number((theme.rentMultiplier-1)*100)}% / 砸猪 +${number(theme.smashBonus*100)}%${unlocked?'':` · 第${theme.unlockStage}关解锁`}`;
     $('home-set-progress').setAttribute('aria-label',`${$('home-set-progress').textContent}，${progress.complete?'羁绊已生效':'集齐解锁'}，${theme.note}`);
     $('home-bonds').textContent=`总加成：房租 ×${number(this.model.homeRentMultiplier)} · 砸猪 +${number(this.model.homeSetBonus*100)}%`;
-    this.adopt.textContent=`领养奶猪 ¥${this.model.adoptionCost}`;this.adopt.disabled=!h.nest.includes(0)||s.wallet<this.model.adoptionCost;
+    this.adopt.innerHTML=`${iconSVG('coin')}领养奶猪 ¥${this.model.adoptionCost.toLocaleString('zh-CN')}`;this.adopt.disabled=!h.nest.includes(0)||s.wallet<this.model.adoptionCost;
     this.slots.forEach(({button,label,rename},i)=>{
       const lv=h.nest[i],name=h.pigNames[i]||PIG_LABELS[lv-1],rate=(MERGE_PIGS[lv-1]?.ratePerMinute||0)*(h.shiny[i]?1.5:1);
       button.classList.toggle('selected',this.selected===i);button.setAttribute('aria-pressed',String(this.selected===i));
@@ -313,7 +313,7 @@ export class HomeView {
       button.hidden=spec.themeId!==this.themeId;button.disabled=!owned&&(!unlocked||s.wallet<spec.price);
       button.classList.toggle('owned',owned);button.classList.toggle('equipped',equipped);
       const state=equipped?'已装':owned?'换上':!unlocked?`第${theme.unlockStage}关解锁`:'购买';
-      label.textContent=`${spec.name}\n¥${spec.price.toLocaleString('zh-CN')} · +${spec.ratePerMinute}/分\n${state}`;
+      label.innerHTML=`${spec.name}\n${iconSVG('coin')}¥${spec.price.toLocaleString('zh-CN')} · +¥${number(spec.ratePerMinute)}/分\n${state}`;
       button.setAttribute('aria-label',`${spec.name}，${SLOT_NAMES[spec.slot]}，${state}${equipped?'，点击卸下':owned?'，已拥有':''}，${owned?'':`价格${spec.price}元，`}每分钟加${spec.ratePerMinute}元，${spec.note}`);
       button.setAttribute('aria-pressed',String(equipped));
     });

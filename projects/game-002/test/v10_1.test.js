@@ -57,7 +57,7 @@ test('V10.1 furniture retains all four short states and exact price/rent; equipp
     home.themeId=theme.id;g.state.stage=1;home.render();
     for(const card of home.cards.filter(c=>c.spec.themeId===theme.id)){
       const {button,label,spec}=card,lines=label.textContent.split('\n');assert.equal(lines.length,3);
-      assert.equal(lines[0],spec.name);assert.equal(lines[1],`¥${spec.price.toLocaleString('zh-CN')} · +${spec.ratePerMinute}/分`);
+      assert.equal(lines[0],spec.name);assert.equal(lines[1],`¥${spec.price.toLocaleString('zh-CN')} · +¥${spec.ratePerMinute.toLocaleString('zh-CN')}/分`);
       assert.equal(lines[2],theme.unlockStage>1?`第${theme.unlockStage}关解锁`:'购买');
       assert.equal(button.disabled,theme.unlockStage>1);
     }

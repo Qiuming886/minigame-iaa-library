@@ -24,7 +24,7 @@ for(const [platform,draw] of [['H5',drawTitleArt],['WeChat',wxTitleArt]]){
     assert.ok(colors.includes('#fffdf4'));assert.ok(colors.includes('#fffdf6'));
     for(const color of ['#f295a8','#f4cd58','#f2c98a'])assert.ok(colors.includes(color));
     assert.notDeepEqual(a.calls,b.calls);assert.ok(b.calls.some(([k,v])=>k==='rotate'&&v===-2*.16),'bill turns counterclockwise');
-    for(const label of ['奶茶 ¥28','房租 ¥2500'])assert.ok(a.calls.some(([k,v])=>k==='fillText'&&v===label));
+    for(const label of ['奶茶 ¥28','房租 ¥2,500'])assert.ok(a.calls.some(([k,v])=>k==='fillText'&&v===label));
     assert.equal(a.depth,0);assert.equal(b.depth,0);assert.ok(a.calls.some(([k,v])=>k==='fillText'&&v==='¥'));
     const legacy=canvasMock().ctx;draw(legacy);assert.ok(legacy.calls.some(([k,x,y])=>k==='scale'&&x===300/360&&y===300/360));
   });

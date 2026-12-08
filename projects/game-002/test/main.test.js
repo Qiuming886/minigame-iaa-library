@@ -38,6 +38,8 @@ async function fixture(paid=null){
  let scheduledFrame;globalThis.requestAnimationFrame=callback=>{scheduledFrame=callback;};
  const storage=new Map([[SAVE_KEY,model.save()]]);globalThis.localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)};
  await import(`../src/main.js?test=${++nonce}`);
+ // This legacy fixture exercises the gameplay surface, bypassing the title transition.
+ elements.get('title-screen').hidden=true;
  return {els:id=>elements.get(id),scene:captured,state:captured.state, storage,docEvent:(type,event={})=>dispatch(documentListeners,type,event),winEvent:type=>dispatch(windowListeners,type),frame:now=>scheduledFrame(now),key:(key,extra={})=>dispatch(documentListeners,'keydown',{key,preventDefault(){},...extra})};
 }
 
@@ -395,7 +397,7 @@ test('V10 minimal settlement renders two-line skill buttons, compact album and w
     const {els}=await fixture(paid);
     assert.match(els('album-result').innerHTML,/data-icon="book".*图鉴 2\/10/);assert.equal(els('skills').children.length,6);
     for(const button of els('skills').children){
-      assert.match(button.innerHTML,/^<b><svg.*?<\/svg>[^<]+<span>Lv\.\d+<\/span><\/b><small>[^<]{4,6}<em>(?:¥\d+|已满级)<\/em><\/small>$/);
+      assert.match(button.innerHTML,/^<b><svg.*?<\/svg>[^<]+<span>Lv\.\d+<\/span><\/b><small>[^<]{4,6}<em>(?:<svg.*?<\/svg> ¥[\d,]+|已满级)<\/em><\/small>$/);
       assert.ok(button.attributes['aria-label'].includes('升级'));assert.doesNotMatch(button.innerHTML,/<p>/);
     }
     assert.equal(els('extend').hidden,paid);assert.equal(els('result-route').hidden,!paid);

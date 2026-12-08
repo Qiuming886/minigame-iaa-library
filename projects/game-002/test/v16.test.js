@@ -67,7 +67,7 @@ for(const [platform,draw] of [['H5',drawTitleArt],['WeChat',wxArt]]){
       const c=recording();draw(c,time,reduced,{pink:0,hamster:0,gold:0},360);
       assert.equal(c.depth,0);
       for(const color of ['#fffdf4','#fffdf6','#e8d8b8','#f295a8','#f2c98a','#f4cd58','#f7dc83'])assert.ok(hasPaint(c,color),color);
-      for(const label of ['奶茶 ¥28','房租 ¥2500','宵夜 ¥68','外卖 ¥45','咖啡 ¥32','花呗 ¥888','猫粮 ¥120','水电 ¥160','月底账单 · PAID?','急!','待还'])assert.ok(hasText(c,label),label);
+      for(const label of ['奶茶 ¥28','房租 ¥2,500','宵夜 ¥68','外卖 ¥45','咖啡 ¥32','花呗 ¥888','猫粮 ¥120','水电 ¥160','月底账单 · PAID?','急!','待还'])assert.ok(hasText(c,label),label);
     }
   });
   test(`V16.1 ${platform} serrated paper and its eight entries rotate counterclockwise beneath the runners`,()=>{

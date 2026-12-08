@@ -34,6 +34,8 @@ const model = new GameModel(saved);
 const roadmap = new RoadmapView(model);
 const album = new AlbumView(model);
 let title;
+const settingsModal=$('settings-modal');settingsModal.hidden=true;
+let settingsReturnFocus=null;
 let titleResumePending=model.state.phase==='playing', titleShortcutActive=false;
 els.staminaModal.hidden = true;els.result.hidden=true;
 const scene = new DoodleStage($('scene'));
@@ -50,7 +52,7 @@ function at(x, y) { const r = vfx.canvas.getBoundingClientRect(); return { x: x-
 function pigPoint(pig) { const p = scene.project(pig.x, 1.25, pig.z); return at(p.x, p.y); }
 function countdown(ms) { const seconds = Math.ceil(ms / 1000); return `${String(Math.floor(seconds / 60)).padStart(2,'0')}:${String(seconds % 60).padStart(2,'0')}`; }
 function openStamina() {
-  if (album.isOpen || rewards?.blocking || home?.isOpen || roadmap.isOpen || adBusy || eventView?.blocking || model.state.events.active) return;
+  if (!settingsModal.hidden || album.isOpen || rewards?.blocking || home?.isOpen || roadmap.isOpen || adBusy || !title?.visible&&(eventView?.blocking || model.state.events.active)) return;
   model.recoverStamina();
   els.staminaModal.hidden = false;
   els.staminaSkills.hidden = true;
@@ -161,8 +163,8 @@ function handle(events, impactPoint = null) {
 
 function updateHUD() {
   const s = model.state, bill = model.bill;
-  const onTitle = title?.visible && s.phase !== 'playing' && s.combo === 0 && s.fury <= 0 && s.fever <= 0;
-  audio.setMode(onTitle || album.isOpen || rewards?.blocking || home?.isOpen || roadmap.isOpen || s.phase==='settled'|| eventView?.blocking || !els.staminaModal.hidden ? 'chill': s.fever>0 || s.fury>0 || s.combo>=12 || (s.phase==='playing'&& s.time<=6) ? 'rush': 'play');
+  const onTitle = title?.visible || titleResumePending;
+  audio.setMode(onTitle || !settingsModal.hidden || album.isOpen || rewards?.blocking || home?.isOpen || roadmap.isOpen || s.phase==='settled'|| eventView?.blocking || !els.staminaModal.hidden ? 'chill': s.fever>0 || s.fury>0 || s.combo>=12 || (s.phase==='playing'&& s.time<=6) ? 'rush': 'play');
   rewards?.update();
   album.render();
   $('home-dot').hidden = !model.homeAttention;
@@ -182,14 +184,14 @@ function updateHUD() {
   els.staminaTitle.textContent = s.stamina ? '体力补给站': '体力耗尽啦！';
   els.staminaDescription.textContent = `当前体力 ${s.stamina}/5 · 每 12 分钟免费恢复 1 点`;
   els.staminaNext.hidden = !recovery; els.staminaModalTimer.textContent = recovery || '00:00';
-  els.wallet.textContent = Math.floor(s.wallet).toLocaleString('zh-CN');
+  els.wallet.textContent = `¥${Math.floor(s.wallet).toLocaleString('zh-CN')}`;
   els.combo.textContent = `${s.combo} 连砸`; els.combo.classList.toggle('hot', s.combo >= 10);
   els.name.textContent = bill.name; els.stageLabel.textContent = `第 ${s.stage} 张账单 · ${model.theme.name}`;
   $('rank-title').textContent = rankFor(s.stage);
   els.timer.textContent = String(Math.ceil(s.time)).padStart(2, '0');
   els.timer.classList.toggle('urgent', s.phase === 'playing'&& s.time <= 6);
   els.fill.style.width = `${Math.min(100, s.earned / bill.target * 100)}%`;
-  els.progress.textContent = `¥${Math.floor(s.earned).toLocaleString('zh-CN')} / ¥${bill.target.toLocaleString('zh-CN')}`;
+  els.progress.innerHTML = `${iconSVG('coin')} ¥${Math.floor(s.earned).toLocaleString('zh-CN')} / ¥${bill.target.toLocaleString('zh-CN')}`;
   els.tip.hidden = s.phase !== 'ready';
   els.tip.textContent = '拍草找猪 · 左右拖';
   if(s.phase==='settled')renderResultSummary(s.result);
@@ -217,7 +219,7 @@ function showAlbumToast(name) {
   albumToastTimer = setTimeout(()=>{ els.albumToast.hidden = true; },2200);
 }
 
-let lastSpeedBonus = 0, celebrationRemaining = 0;
+let lastSpeedBonus = 0, celebrationRemaining = 0, resultEarnedKey='';
 function beginResult(paid){
   if(!els.result.hidden||celebrationRemaining>0)return;
   pointer=null;scene.endPan();
@@ -239,6 +241,12 @@ function renderResultSummary(paid) {
   $('rank-promotion').hidden = !model.state.rankPromotion;
   $('rank-promotion').textContent = model.state.rankPromotion ? `晋升新头衔：${model.state.rankPromotion}！` : '';
   const bonus = paid && lastSpeedBonus > 0 ? `（含省时奖 ¥${lastSpeedBonus.toLocaleString('zh-CN')}）` : '';
+  const earnedKey=[model.state.earned,model.state.wallet,bonus].join('|');
+  if(earnedKey!==resultEarnedKey){
+    resultEarnedKey=earnedKey;
+    $('result-earned').innerHTML=`<div>${iconSVG('coin')}<strong>+¥${Math.floor(model.state.earned).toLocaleString('zh-CN')}</strong></div><span class="result-wallet">钱包 ¥${Math.floor(model.state.wallet).toLocaleString('zh-CN')}</span>`;
+    $('result-earned').innerHTML+=bonus?`<small>${bonus}</small>`:'';
+  }
   els.resultDesc.textContent = `本局 ¥${Math.floor(model.state.earned).toLocaleString('zh-CN')}${bonus} · 钱包 ¥${Math.floor(model.state.wallet).toLocaleString('zh-CN')}${paid?'':' · 升级再战'}`;
 }
 
@@ -271,10 +279,10 @@ function renderSkills(container = els.skills) {
     const level = model.state.skills[spec.id], cost = model.skillCost(spec.id);
     const button = document.createElement('button'); button.className = 'skill';
     button.disabled = level >= spec.max || model.state.wallet < cost;
-    button.setAttribute('aria-label',`${spec.name} Lv.${level}，${spec.note}，${level>=spec.max?'已满级':`升级 ¥${cost}`}`);
-    button.innerHTML = `<b>${iconSVG(spec.icon)} ${spec.short} <span>Lv.${level}</span></b><small>${spec.tag}<em>${level >= spec.max ? '已满级': `¥${cost}`}</em></small>`;
+    button.setAttribute('aria-label',`${spec.name} Lv.${level}，${spec.note}，${level>=spec.max?'已满级':`升级 ¥${cost.toLocaleString('zh-CN')}`}`);
+    button.innerHTML = `<b>${iconSVG(spec.icon)} ${spec.short} <span>Lv.${level}</span></b><small>${spec.tag}<em>${level >= spec.max ? '已满级': `${iconSVG('coin')} ¥${cost.toLocaleString('zh-CN')}`}</em></small>`;
     button.addEventListener('click', () => {
-      if(adBusy||rewards?.blocking)return;
+      if(!settingsModal.hidden||adBusy||rewards?.blocking)return;
       if (model.upgrade(spec.id)) { audio.play('upgrade'); scene.sync(model.state); renderSkills(); if (!els.staminaSkills.hidden) renderSkills(els.staminaSkills); updateHUD(); save(); }
     });
     container.append(button);
@@ -282,10 +290,9 @@ function renderSkills(container = els.skills) {
 }
 
 function inputBlocked() {
-  return vfx.transitioning||album.isOpen||rewards?.blocking||pageHidden||document.hidden||model.state.phase==='settled'||model.state.events.active||eventView?.blocking||home?.isOpen||roadmap.isOpen||adBusy||!els.staminaModal.hidden;
+  return !settingsModal.hidden||title?.visible||vfx.transitioning||album.isOpen||rewards?.blocking||pageHidden||document.hidden||model.state.phase==='settled'||model.state.events.active||eventView?.blocking||home?.isOpen||roadmap.isOpen||adBusy||!els.staminaModal.hidden;
 }
 function whiffAt(clientX,clientY) {
-  titleResumePending=false;
   if(inputBlocked()||scene.pick(clientX,clientY,88))return;
   const point=scene.worldPoint(clientX,clientY),p=at(clientX,clientY);
   audio.unlock();scene.swingAt(point.x,point.z,'miss');audio.play('miss');vfx.whiff(p.x,p.y);
@@ -307,7 +314,7 @@ function hitAt(clientX, clientY, swipe = false) {
 // Gesture ownership is chosen at the start: creatures -> smash, empty ground -> pan.
 // Once a drag owns the camera it cannot accidentally hit a pig passing underneath.
 els.stage.addEventListener('pointerdown', event => {
-  titleResumePending=false;
+  if(!settingsModal.hidden||title?.visible)return;
   if (rewards?.blocking || pointer || event.target.closest('button,input') || event.button !== 0 || home.isOpen || roadmap.isOpen || eventView.blocking || adBusy || !els.staminaModal.hidden) return;
   event.preventDefault(); els.stage.setPointerCapture(event.pointerId);
   if(eventView.swipe(event.clientX,event.clientY)){scene.endPan();pointer={id:event.pointerId,x:event.clientX,y:event.clientY,mode:'rain'};return;}
@@ -360,7 +367,6 @@ els.stage.addEventListener('keydown',event=>{
 });
 
 async function activate(which) {
-  titleResumePending=false;
   if(inputBlocked())return;
   audio.unlock();
   let events = model.useSkill(which);
@@ -381,9 +387,37 @@ $('shock').addEventListener('click', () => activate('shock'));
 $('blast').addEventListener('click', () => activate('blast'));
 try{audio.muted=localStorage.getItem('piggy-muted')==='true';}catch{}
 function toggleMusic(){audio.setMuted(!audio.muted);try{localStorage.setItem('piggy-muted',String(audio.muted));}catch{}syncMusic();}
-function syncMusic(){$('mute').innerHTML=iconSVG(audio.muted?'muted':'music');$('mute').setAttribute('aria-label',audio.muted?'开启声音':'关闭声音');$('mute').setAttribute('aria-pressed',String(!audio.muted));title?.updateMusic();}
+function syncMusic(){$('settings-music').textContent=audio.muted?'已关闭':'已开启';$('settings-music').setAttribute('aria-pressed',String(!audio.muted));$('mute').innerHTML=iconSVG(audio.muted?'muted':'music');$('mute').setAttribute('aria-label',audio.muted?'开启声音':'关闭声音');$('mute').setAttribute('aria-pressed',String(!audio.muted));title?.updateMusic();}
 $('mute').addEventListener('click',toggleMusic);syncMusic();
-$('reset').addEventListener('click', () => { if(adBusy||home.claiming)return; if (window.confirm('重置全部账单、钱包、技能、图鉴、猪窝与装修？')) { model.reset(); celebrationRemaining=0;lastSpeedBonus=0;home.reset();eventView.reset();rewards.reset();lastSpeedBonus=0;announceNewPig(); scene.resetView(); els.result.hidden = true; scene.sync(model.state); renderAlbum(); updateHUD(); save(); } });
+function openSettings() {
+  if(adBusy||vfx.transitioning||home.claiming||album.isOpen||rewards.blocking||home.isOpen||roadmap.isOpen||!els.staminaModal.hidden||eventView.blocking)return;
+  settingsReturnFocus=title?.visible?$('title-settings'):$('settings-open');
+  pointer=null;scene.endPan();scene.camera.velocity=0;settingsModal.hidden=false;syncMusic();updateHUD();$('settings-close').focus();
+}
+function closeSettings() {settingsModal.hidden=true;previous=performance.now();updateHUD();settingsReturnFocus?.focus();}
+function backToTitle() {
+  if(adBusy||home.claiming||vfx.transitioning)return;
+  titleResumePending=model.state.phase==='playing';
+  pointer=null;scene.endPan();scene.camera.velocity=0;lastTargets.clear();hitstop=0;celebrationRemaining=0;
+  settingsModal.hidden=true;els.staminaModal.hidden=true;els.result.hidden=true;
+  title.screen.hidden=false;
+  album.close();roadmap.close();home.reset();rewards.reset();
+  // Hide event presentation without consuming or discarding the pending reward.
+  eventView.activeScratch=null;eventView.pointer=null;$('scratch-modal').hidden=true;$('rain-canvas').hidden=true;$('rain-banner').hidden=true;$('rain-catch').hidden=true;
+  audio.setMode('chill');previous=performance.now();save();updateHUD();title.update(previous);$('title-play').focus();
+}
+$('settings-open').addEventListener('click',openSettings);
+$('settings-close').addEventListener('click',closeSettings);
+$('settings-music').addEventListener('click',toggleMusic);
+settingsModal.addEventListener('click',event=>{if(event.target===settingsModal)closeSettings();});
+$('back-title').addEventListener('click',backToTitle);
+$('result-back-title').addEventListener('click',backToTitle);
+$('reset').addEventListener('click', () => {
+  if(adBusy||home.claiming||settingsModal.hidden)return;
+  if(window.confirm('重置全部账单、钱包、技能、图鉴、猪窝与装修？')){
+    model.reset();lastSpeedBonus=0;eventView.reset();scene.resetView();scene.sync(model.state);renderAlbum();backToTitle();
+  }
+});
 function coinTransition(action){
   if(vfx.transitioning)return false;
   audio.unlock();scene.endPan();pointer=null;
@@ -395,7 +429,7 @@ function advanceRound(){
   lastSpeedBonus=0;announceNewPig();scene.resetView();els.result.hidden=true;scene.sync(model.state);rewards.openPerks();updateHUD();save();
 }
 function nextRound(){
-  if(vfx.transitioning||celebrationRemaining>0||album.isOpen||rewards.blocking||adBusy||home.isOpen||roadmap.isOpen||eventView.blocking||model.state.events.active)return;
+  if(!settingsModal.hidden||vfx.transitioning||celebrationRemaining>0||album.isOpen||rewards.blocking||adBusy||home.isOpen||roadmap.isOpen||eventView.blocking||model.state.events.active)return;
   coinTransition(advanceRound);
 }
 $('next').addEventListener('click',nextRound);
@@ -442,7 +476,7 @@ function rewardCoins(amount){
   vfx.coinFlight(r.width/2,r.height*.45,wt.x,wt.y,12,bumpWallet);audio.play('jackpot');audio.play('coinShower');
 }
 rewards=new RewardsView(model,{
-  canOpen:()=>!album.isOpen&&!adBusy&&!home.isOpen&&!roadmap.isOpen&&(titleShortcutActive||!eventView.blocking&&!model.state.events.active)&&els.staminaModal.hidden,
+  canOpen:()=>settingsModal.hidden&&!album.isOpen&&!adBusy&&!home.isOpen&&!roadmap.isOpen&&(titleShortcutActive||!eventView.blocking&&!model.state.events.active)&&els.staminaModal.hidden,
   reward:rewardVideo,changed(){scene.sync(model.state);updateHUD();save();},notice:showNotice,coins:rewardCoins,
   start(){if(!model.startRound())openStamina();}
 });
@@ -450,19 +484,19 @@ $('double-earnings').addEventListener('click',async()=>{
   const s=model.state;
   if(adBusy||home.isOpen||roadmap.isOpen||rewards.blocking||s.phase!=='settled'||!s.result||s.adDoubled||s.earned<=0)return;
   $('double-earnings').disabled=true;
-  try{if(await rewardVideo()){const bonus=model.doubleRoundEarnings();if(bonus){rewardCoins(bonus);showNotice(`本局翻倍 +¥${bonus}`);renderSkills();updateHUD();save();}}}
+  try{if(await rewardVideo()){const bonus=model.doubleRoundEarnings();if(bonus){rewardCoins(bonus);showNotice(`本局翻倍 +¥${bonus.toLocaleString('zh-CN')}`);renderSkills();updateHUD();save();}}}
   finally{$('double-earnings').disabled=false;}
 });
-function openHome(fromTitle=false){if(album.isOpen||rewards.blocking||roadmap.isOpen||adBusy||(fromTitle!==true&&(eventView.blocking||model.state.events.active))||!els.staminaModal.hidden)return;scene.endPan();pointer=null;home.open();}
-function openRoadmap(){if(album.isOpen||rewards.blocking||adBusy||home.isOpen||eventView.blocking||model.state.events.active||!els.staminaModal.hidden)return;scene.endPan();pointer=null;roadmap.open();}
+function openHome(fromTitle=false){if(!settingsModal.hidden||album.isOpen||rewards.blocking||roadmap.isOpen||adBusy||(fromTitle!==true&&(eventView.blocking||model.state.events.active))||!els.staminaModal.hidden)return;scene.endPan();pointer=null;home.open();}
+function openRoadmap(){if(!settingsModal.hidden||album.isOpen||rewards.blocking||adBusy||home.isOpen||!title?.visible&&(eventView.blocking||model.state.events.active)||!els.staminaModal.hidden)return;scene.endPan();pointer=null;roadmap.open();}
 $('roadmap-open').addEventListener('click',openRoadmap);$('result-roadmap').addEventListener('click',openRoadmap);$('result-route').addEventListener('click',openRoadmap);$('result-journey').addEventListener('click',openRoadmap);
 $('home-open').addEventListener('click',openHome);$('result-home').addEventListener('click',openHome);
 $('capture-net').addEventListener('click',()=>{if(!inputBlocked()){audio.unlock();handle(model.captureBaby());}});
 // Trap focus in the active notebook card, including an all-scratch keyboard alternative.
 document.addEventListener('keydown',event=>{
-  const modal=(album.isOpen?album.modal:null)||rewards.activeModal|| (roadmap.isOpen?roadmap.modal:eventView.blocking?$('scratch-modal'):home.isOpen?(home.renameOpen?home.renameDialog:$('home-modal')):!els.staminaModal.hidden?els.staminaModal:title?.visible?title.screen:null);
+  const modal=(!settingsModal.hidden?settingsModal:null)||(album.isOpen?album.modal:null)||rewards.activeModal|| (roadmap.isOpen?roadmap.modal:eventView.blocking?$('scratch-modal'):home.isOpen?(home.renameOpen?home.renameDialog:$('home-modal')):!els.staminaModal.hidden?els.staminaModal:title?.visible?title.screen:null);
   if(!modal||adBusy||home.claiming)return;
-  if(event.key==='Escape'){if(album.isOpen){album.close();return;}if(rewards.blocking){if(!rewards.modal.hidden)rewards.close();return;}if(roadmap.isOpen)roadmap.close();else if(home.isOpen){if(home.renameOpen)home.closeRename();else if(home.drawerOpen)home.collapseDrawer();else home.close();}else if(eventView.blocking)eventView.dismiss();return;}
+  if(event.key==='Escape'){if(!settingsModal.hidden){closeSettings();return;}if(album.isOpen){album.close();return;}if(rewards.blocking){if(!rewards.modal.hidden)rewards.close();return;}if(roadmap.isOpen)roadmap.close();else if(home.isOpen){if(home.renameOpen)home.closeRename();else if(home.drawerOpen)home.collapseDrawer();else home.close();}else if(eventView.blocking)eventView.dismiss();return;}
   if(event.key!=='Tab'||!modal.querySelectorAll)return;
   const buttons=[...modal.querySelectorAll('button:not(:disabled),input:not(:disabled),[tabindex="0"]')].filter(b=>b.getClientRects().length&&!b.closest('[inert]'));
   if(!buttons.length)return;
@@ -487,18 +521,18 @@ document.addEventListener('click',event=>{
 },{capture:true});
 document.addEventListener('keydown',event=>{if(vfx.transitioning){event.preventDefault();event.stopImmediatePropagation();}},{capture:true});
 document.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key))audio.unlock();},{capture:true});
-function canUpdateEvents(){return !vfx.transitioning&&(!title?.visible||!titleResumePending)&&!home?.isOpen&&!album.isOpen&&!rewards?.blocking;}
+function canUpdateEvents(){return settingsModal.hidden&&!title?.visible&&!vfx.transitioning&&!home?.isOpen&&!album.isOpen&&!rewards?.blocking;}
 
 function openAlbum(returnFocus=$('album-result'),fromTitle=false){
-  if(rewards.blocking||adBusy||home.isOpen||roadmap.isOpen||!els.staminaModal.hidden||!fromTitle&&(eventView.blocking||model.state.events.active))return;
+  if(!settingsModal.hidden||rewards.blocking||adBusy||home.isOpen||roadmap.isOpen||!els.staminaModal.hidden||!fromTitle&&(eventView.blocking||model.state.events.active))return;
   scene.endPan();pointer=null;album.open(returnFocus);
 }
 $('album-result').addEventListener('click',()=>openAlbum());
-title=new TitleView(model,{audio,toggleMusic,
+title=new TitleView(model,{audio,toggleMusic,settings:openSettings,roadmap:openRoadmap,stamina:openStamina,
   play(){coinTransition(()=>{title.screen.hidden=true;titleResumePending=false;if(model.state.phase==='settled')advanceRound();else {announceNewPig();rewards.openPerks();$('stage').focus();}if(!rewards.blocking)handle(model.encounterVisiblePigs());updateHUD();});},
   home(){audio.unlock();openHome(true);},
   album(){audio.unlock();openAlbum($('title-album'),true);},
-  welfare(){audio.unlock();titleShortcutActive=true;try{rewards.open();}finally{titleShortcutActive=false;}}
+  welfare(){audio.unlock();titleShortcutActive=true;try{rewards.open($('title-welfare'));}finally{titleShortcutActive=false;}}
 });
 if(!audio.muted&&!document.hidden){audio.setMode('chill');audio.tryAutoplay();}
 if(!title.visible)rewards.openPerks();
@@ -511,11 +545,11 @@ function frame(now) {
   const dt = document.hidden||pageHidden ? 0 : Math.max(0, Math.min(.05, (now-previous)/1000 || 0)); previous = now;
   if (model.recoverStamina()) save();
   const visualDt=hitstop>0?0:dt;hitstop=Math.max(0,hitstop-dt);
-  if(celebrationRemaining>0&&dt>0&&!adBusy&&!home.isOpen&&!roadmap.isOpen&&!album.isOpen&&!rewards.blocking){
+  if(settingsModal.hidden&&!title?.visible&&celebrationRemaining>0&&dt>0&&!adBusy&&!home.isOpen&&!roadmap.isOpen&&!album.isOpen&&!rewards.blocking){
     celebrationRemaining=Math.max(0,celebrationRemaining-dt);
     if(celebrationRemaining<=1e-8){celebrationRemaining=0;showResult(true);}
   }
-  if(!vfx.transitioning&&(!title?.visible||!titleResumePending)&&!album.isOpen&&!rewards.blocking&&!roadmap.isOpen&&!home.isOpen&&!eventView.blocking&&!adBusy&&els.staminaModal.hidden&&!document.hidden&&!pageHidden){
+  if(settingsModal.hidden&&!vfx.transitioning&&!title?.visible&&!album.isOpen&&!rewards.blocking&&!roadmap.isOpen&&!home.isOpen&&!eventView.blocking&&!adBusy&&els.staminaModal.hidden&&!document.hidden&&!pageHidden){
     if(!title?.visible)handle(model.encounterVisiblePigs());
     finishEarlyWin();
     handle(model.tick(dt));
@@ -529,7 +563,7 @@ function frame(now) {
   vfx.canvas.classList.toggle('coin-transition',vfx.transitioning);els.game.classList.toggle('coin-transitioning',vfx.transitioning);
   if(canUpdateEvents())eventView.update(now);home.update(now);
   if(!document.hidden&&!pageHidden)title?.update(now);
-  if(!vfx.transitioning&&!title?.visible&&!album.isOpen&&!home.isOpen&&!roadmap.isOpen&&!eventView.blocking&&!adBusy&&els.staminaModal.hidden&&!rewards.blocking)rewards.openPerks();
+  if(settingsModal.hidden&&!vfx.transitioning&&!title?.visible&&!album.isOpen&&!home.isOpen&&!roadmap.isOpen&&!eventView.blocking&&!adBusy&&els.staminaModal.hidden&&!rewards.blocking)rewards.openPerks();
   updateHUD();
   if (now-previousSave > 4000) { model.accrueHome();save(); previousSave = now; }
   requestAnimationFrame(frame);

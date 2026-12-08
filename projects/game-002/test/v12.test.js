@@ -256,14 +256,15 @@ function native(t,width=375,height=812){
 }
 
 test('V12 native roadmap auto-locates current chapter, switches both ways, and displays rank and 10-species album',t=>{
-  const {a,click}=native(t);Object.assign(a.model.state,{stage:16,maxStage:16});click('roadmap');assert.equal(a.roadmapChapter,1);
+  const {a,click}=native(t);Object.assign(a.model.state,{stage:16,maxStage:16});click('back-title');click('title-roadmap');assert.equal(a.roadmapChapter,1);
   click('chapter-0');assert.equal(a.roadmapChapter,0);click('chapter-1');assert.equal(a.roadmapChapter,1);click('close');
-  a.c.calls=[];a.render();const texts=a.c.calls.filter(c=>c[0]==='fillText').map(c=>c[1]);assert.ok(texts.includes(rankFor(16)));assert.ok(a.model.state.album.length>0,'entering the stage discovers visible pigs');assert.ok(texts.includes(`图鉴 ${a.model.state.album.length}/10`));
+  a.c.calls=[];a.render();const texts=a.c.calls.filter(c=>c[0]==='fillText').map(c=>c[1]);assert.ok(texts.some(text=>text.includes(rankFor(16))));assert.ok(a.model.state.album.length>0,'entering the stage discovers visible pigs');assert.ok(a.hits.some(h=>h.id==='title-album'));
+  a.screen='play';
   Object.assign(a.model.state,{phase:'settled',result:true,rankPromotion:rankFor(16)});a.c.calls=[];a.render();assert.ok(a.c.calls.some(c=>c[1]===`晋升新头衔：${rankFor(16)}！`));
 });
 
 for(const [width,height] of [[320,568],[375,812],[430,932]])test(`V12 native ${width}×${height}: pencil/presets/editable modal cancel and custom save; no DOM or out-of-safe-area controls`,t=>{
-  const {a,wx,click}=native(t,width,height);a.model.receiveBaby(1000);click('home');click('nest');click('rename-0');assert.equal(a.renameSlot,0);
+  const {a,wx,click}=native(t,width,height);a.model.receiveBaby(1000);click('back-title');click('title-home');click('nest');click('rename-0');assert.equal(a.renameSlot,0);
   for(const r of a.hits){assert.ok(r.w>=44&&r.h>=44);assert.ok(r.x>=0&&r.x+r.w<=width);assert.ok(r.y>=80&&r.y+r.h<=a.bottom);}
   click('rename-name-0');assert.equal(a.model.state.home.pigNames[0],'暴富');
   click('rename-0');let options;wx.showModal=o=>{options=o;};click('rename-custom');assert.equal(options.editable,true);

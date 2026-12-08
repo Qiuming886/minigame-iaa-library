@@ -275,6 +275,6 @@ test('V12.1 H5 welfare refreshes its task rows at local midnight',async t=>{
 
 test('V12.1 H5 Fever switches to rush and keeps its celebration off the welfare modal',async t=>{
   const modes=[],fevers=[];t.mock.method(GameAudio.prototype,'setMode',m=>modes.push(m));t.mock.method(VFX2D.prototype,'update',(dt,combo,fever)=>fevers.push(fever));
-  const f=await h5Fixture(t);Object.assign(f.state,{phase:'playing',fever:4,time:20});f.frame(performance.now()+30);assert.equal(modes.at(-1),'rush');assert.ok(fevers.at(-1)>0);
+  const f=await h5Fixture(t);f.el('title-screen').hidden=true;Object.assign(f.state,{phase:'playing',fever:4,time:20});f.frame(performance.now()+30);assert.equal(modes.at(-1),'rush');assert.ok(fevers.at(-1)>0);
   f.el('welfare-open').dispatch('click');f.frame(performance.now()+60);assert.equal(modes.at(-1),'chill');assert.equal(fevers.at(-1),0);
 });

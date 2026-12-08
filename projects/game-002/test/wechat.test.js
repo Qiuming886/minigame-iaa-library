@@ -123,9 +123,9 @@ test('Native touch kills pig, settles a bill, upgrades skills and advances witho
 test('Pan gesture, cancelled button, multiple fingers and modal input isolation',t=>{
   const f=setup(t),a=f.app;a.skipSplash();a.playFromTitle();a.update(.55);a.model.state.covers=[];a.model.state.pigs=[];
   const y=a.stageTop+80,before=a.scene.cameraX;f.start(190,y);f.move(270,y);f.end(270,y);assert.ok(a.scene.cameraX<before);
-  a.render();const b=a.hits.find(h=>h.id==='home');f.start(b.x+10,b.y+10);f.move(b.x+80,b.y+10);f.end(b.x+10,b.y+10);assert.equal(a.modal,null);
+  a.render();const b=a.hits.find(h=>h.id==='settings-open');f.start(b.x+10,b.y+10);f.move(b.x+80,b.y+10);f.end(b.x+10,b.y+10);assert.equal(a.modal,null);
   f.start(100,y);f.start(200,y,2);f.end(200,y,2);assert.equal(a.pointer.id,1);f.wx.emit('TouchCancel',{});assert.equal(a.pointer,null);assert.equal(a.scene.camera.velocity,0);
-  f.click('home');const wallet=a.model.state.wallet;f.tap(a.width/2,a.bottom-4);assert.equal(a.model.state.wallet,wallet);
+  f.click('back-title');f.click('title-home');const wallet=a.model.state.wallet;f.tap(a.width/2,a.bottom-4);assert.equal(a.model.state.wallet,wallet);
 });
 
 for(const version of [1,2,3,5,6,7,7.5,7.6,8])test(`Check-in migrates legacy save v${version}`,()=>{
@@ -158,13 +158,13 @@ test('Check-in uses local midnight and cumulative days rather than consecutive-d
 });
 
 test('Native check-in popup claims once; completed video doubles and cancelled video grants nothing',async t=>{
-  const f=setup(t),a=f.app;a.skipSplash();a.playFromTitle();a.update(.55);f.click('checkin');f.wx.ad.mode='cancel';assert.equal(await a.reward('checkin'),false);assert.equal(a.model.state.checkin.days,0);
+  const f=setup(t),a=f.app;a.skipSplash();a.playFromTitle();a.update(.55);f.click('back-title');f.click('title-checkin');f.wx.ad.mode='cancel';assert.equal(await a.reward('checkin'),false);assert.equal(a.model.state.checkin.days,0);
   f.wx.ad.mode='complete';f.click('checkin-double');await settlePromises();assert.equal(a.model.state.wallet,376);assert.equal(a.model.state.checkin.days,1);assert.equal(a.model.canCheckIn(day(3)),false);
   assert.equal(a.hits.some(h=>h.id==='checkin-claim'),false);assert.equal(a.checkIn().ok,false);assert.equal(a.model.state.wallet,376);assert.equal(f.wx.ad.closes.size,0);assert.equal(f.wx.ad.errors.size,0);
 });
 
 test('Home touch scoops poop, bath scrubs residents, feeds, collects rent and opens eight-slot merging',t=>{
-  const f=setup(t),a=f.app;a.skipSplash();a.playFromTitle();a.update(.55);f.click('home');const p=a.model.state.home.care.poops[0],r=a.roomRect;
+  const f=setup(t),a=f.app;a.skipSplash();a.playFromTitle();a.update(.55);f.click('back-title');f.click('title-home');const p=a.model.state.home.care.poops[0],r=a.roomRect;
   f.tap(r.x+p.x*r.scale,r.y+p.y*r.scale);assert.equal(a.model.state.home.care.poops.length,0);assert.equal(a.model.state.home.care.scoopCount,1);assert.ok(a.sweeps.length);
   a.model.state.home.care.clean=10;f.click('bath');const resident=a.residents[0];f.start(r.x+resident.drawX*r.scale,r.y+resident.drawY*r.scale);f.advance(.12);f.move(r.x+(resident.drawX+4)*r.scale,r.y+resident.drawY*r.scale);f.end(r.x+resident.drawX*r.scale,r.y+resident.drawY*r.scale);assert.ok(a.model.state.home.care.clean>23.99);assert.ok(a.bubbles.length);
   a.model.state.home.care.hunger=20;f.click('feed');assert.ok(Math.abs(a.model.state.home.care.hunger-48)<.01);assert.ok(a.snack);
@@ -186,7 +186,7 @@ test('Home furniture drawer offers all 36 items, exact unlocks, buying, swapping
 });
 
 test('Roadmap opens all 12 chapters with four local terrain layers and closes to gameplay',t=>{
-  const f=setup(t),a=f.app;a.skipSplash();a.playFromTitle();a.update(.55);f.click('roadmap');assert.equal(a.modal,'roadmap');assert.ok(f.texts().includes('手绘冒险路线'));assert.ok(f.texts().includes('月球'));assert.ok(f.texts().includes('丛林'));assert.equal(a.c.depth,0);f.click('close');assert.equal(a.modal,null);
+  const f=setup(t),a=f.app;a.skipSplash();a.playFromTitle();a.update(.55);f.click('back-title');f.click('title-roadmap');assert.equal(a.modal,'roadmap');assert.ok(f.texts().includes('手绘冒险路线'));assert.ok(f.texts().includes('月球'));assert.ok(f.texts().includes('丛林'));assert.equal(a.c.depth,0);f.click('close');assert.equal(a.modal,null);
 });
 
 test('Native scratch is redeemed only after actual coverage; rain cash and bombs use live positions',t=>{
@@ -220,7 +220,7 @@ test('Hide pauses audio, stops frames, cancels gestures, persists; restart resto
 });
 
 test('Storage errors are safe and mute survives relaunch',t=>{
-  const f=setup(t),a=f.app;a.skipSplash();a.playFromTitle();a.update(.55);f.click('mute');assert.equal(f.wx.storage.get('piggy-wx-muted'),true);
+  const f=setup(t),a=f.app;a.skipSplash();a.playFromTitle();a.update(.55);f.click('settings-open');f.click('settings-music');assert.equal(f.wx.storage.get('piggy-wx-muted'),true);
   const storage=new WxStorage({getStorageSync(){throw Error('denied');},setStorageSync(){throw Error('quota');}});assert.equal(storage.read(),null);assert.equal(storage.write('x'),false);assert.ok(storage.lastError);
 });
 

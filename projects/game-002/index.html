@@ -11,7 +11,12 @@
   <main id="game" class="game" aria-label="狂砸小猪罐游戏">
     <section id="title-screen" class="title-screen" aria-labelledby="title-heading">
       <div class="title-inner">
-        <div class="title-meta"><span id="title-rank"><span data-doodle="grass" aria-hidden="true"></span> 吃土实习生 · 第 1 关</span><div class="title-tools"><button id="title-music" type="button" aria-label="关闭声音" aria-pressed="true"><span data-doodle="music"></span></button><small class="title-age">8+</small></div></div>
+        <div class="title-meta">
+          <div class="title-nav"><button id="title-settings" aria-label="游戏设置" aria-haspopup="dialog" aria-controls="settings-modal"><span data-doodle="gear" aria-hidden="true"></span><small>设置</small></button><button id="title-roadmap" aria-label="路线图"><span data-doodle="map" aria-hidden="true"></span><small>路线图</small></button></div>
+          <div class="title-balances"><span class="title-wallet-pill"><span data-doodle="coin" aria-hidden="true"></span><b id="title-wallet">¥0</b></span><button id="title-stamina" aria-label="体力补给站"><span data-doodle="bolt" aria-hidden="true"></span><b id="title-stamina-count">5/5</b></button></div>
+          <div class="title-tools"><button id="title-music" type="button" aria-label="关闭声音" aria-pressed="true"><span data-doodle="music"></span></button><small class="title-age">8+</small></div>
+        </div>
+        <span id="title-rank">吃土实习生 · 第 1 关</span>
         <h1 id="title-heading" aria-label="狂砸小猪罐 · 月底救急"></h1>
         <canvas id="title-art" width="360" height="400" role="button" tabindex="0" aria-label="布丁仓鼠、粉猪和皇冠金猪在滚动账单上奔跑；戳小猪跳跃爆金币，逗仓鼠冒爱心；回车或空格轮流互动"></canvas>
         
@@ -19,9 +24,9 @@
         <div class="title-cta"><small id="title-ticket" class="title-ticket">第 1 关 · 涂鸦丛林</small><span class="cta-ring" aria-hidden="true"></span>
         <button id="title-play" class="title-play" type="button" aria-describedby="title-ticket"><span data-doodle="mallet" aria-hidden="true"></span> 开砸！</button></div>
         <nav class="title-shortcuts" aria-label="快捷入口">
-          <button id="title-home" type="button"><span data-doodle="home"></span><span>涂鸦小屋</span></button>
+          <button id="title-home" type="button"><span data-doodle="home"></span><span>涂鸦小屋</span><i id="title-home-dot" hidden></i></button>
           <button id="title-album" type="button" aria-haspopup="dialog" aria-controls="album-modal"><span data-doodle="book"></span><span>小猪图鉴</span></button>
-          <button id="title-welfare" type="button"><span data-doodle="gift"></span><span>福利任务</span></button>
+          <button id="title-welfare" type="button"><span data-doodle="gift"></span><span>福利签到</span><i id="title-welfare-dot" hidden></i></button>
         </nav>
         </div>
         
@@ -29,14 +34,15 @@
     </section>
     <header class="hud">
       <div class="hud-top">
-        <div class="coin-pill"><span class="coin-icon" data-doodle="coin"></span><strong id="wallet">0</strong></div>
+        <button class="icon-button" id="back-title" aria-label="返回首页"><span data-doodle="back" aria-hidden="true"></span><small>首页</small></button>
+        <div class="coin-pill"><span class="coin-icon" data-doodle="coin"></span><strong id="wallet">¥0</strong></div>
         <small id="stage-label">第 1 张账单 · 涂鸦丛林</small>
         <button class="stamina-pill" id="stamina" type="button" aria-label="体力 5/5，查看恢复方式"><b><span data-doodle="bolt" aria-hidden="true"></span> <span id="stamina-count">5/5</span></b><small id="stamina-hud-timer" hidden></small></button>
         <button class="icon-button home-button" id="home-open" aria-label="涂鸦小屋：合成、装修与挂机收益"><span data-doodle="home"></span><i id="home-dot" hidden></i></button>
         <button class="icon-button roadmap-button" id="roadmap-open" aria-label=" 打工人逆袭路线图" aria-haspopup="dialog" aria-controls="roadmap-modal" aria-expanded="false"><span data-doodle="map"></span></button>
         <button class="icon-button welfare-button" id="welfare-open" aria-label="福利 / 任务" aria-haspopup="dialog" aria-controls="welfare-modal" aria-expanded="false"><span data-doodle="gift" aria-hidden="true"></span><i id="welfare-dot" hidden></i></button>
         <button class="icon-button" id="mute" aria-label="关闭声音"><span data-doodle="music" aria-hidden="true"></span></button>
-        <button class="icon-button reset-button" id="reset" aria-label="重置进度"><span data-doodle="reset" aria-hidden="true"></span></button>
+        <button class="icon-button" id="settings-open" aria-label="游戏设置" aria-haspopup="dialog" aria-controls="settings-modal"><span data-doodle="gear" aria-hidden="true"></span><small>设置</small></button>
       </div>
       <div class="rank-title" id="rank-title"><span data-doodle="grass" aria-hidden="true"></span> 吃土实习生</div>
       <div class="bill-row">
@@ -67,6 +73,12 @@
       <button id="shock" class="action action-shock"><span class="action-icon" aria-hidden="true"><span data-doodle="grass"></span></span><b>震草惊猪</b><small id="shock-sub">随时可用</small></button>
       <button id="blast" class="action action-blast"><span class="action-icon" aria-hidden="true"><span data-doodle="bolt"></span></span><b>全屏狂爆</b><small id="blast-sub">充能 100%</small></button>
     </footer>
+    <section id="settings-modal" class="rewards-modal" role="dialog" aria-modal="true" aria-labelledby="settings-heading" hidden>
+      <div class="rewards-card settings-card"><header><h2 id="settings-heading"><span data-doodle="gear" aria-hidden="true"></span> 游戏设置</h2><button id="settings-close" aria-label="关闭游戏设置">关闭</button></header>
+        <div class="settings-row"><span>背景音乐与音效</span><button id="settings-music" aria-pressed="true">已开启</button></div>
+        <footer class="settings-danger"><p>账单、钱包与小屋将重新开始。</p><button id="reset">重置全部进度（重玩新手引导）</button></footer>
+      </div>
+    </section>
     <section id="perk-modal" class="rewards-modal" role="dialog" aria-modal="true" aria-labelledby="perk-heading" hidden>
       <div class="rewards-card perk-card"><small>仅限本局 · 选好就开砸</small><h2 id="perk-heading">本局开挂 · 三选一</h2>
         <div id="perk-choices" class="perk-choices"></div><button id="perk-all" class="reward-video"><span data-doodle="video" aria-hidden="true"></span> 视频：我全都要！</button>
@@ -78,7 +90,7 @@
           <button id="welfare-checkin" role="tab" aria-selected="true" aria-controls="welfare-checkin-panel">7 日签到</button>
           <button id="welfare-daily" role="tab" aria-selected="false" aria-controls="welfare-daily-panel">今日 3 条任务</button>
         </div>
-        <div id="welfare-checkin-panel" role="tabpanel" aria-labelledby="welfare-checkin"><div id="checkin-days"></div>
+        <div id="welfare-checkin-panel" role="tabpanel" aria-labelledby="welfare-checkin"><div id="checkin-days" class="checkin-grid"></div>
           <div class="welfare-actions"><button id="checkin-claim">领取今日奖励</button><button id="checkin-double" class="reward-video"><span data-doodle="video" aria-hidden="true"></span> 金币 ×2</button></div>
           <small>累计签到 · 小猪/体力不翻倍 · 满窝折现金币</small>
         </div>
@@ -90,13 +102,15 @@
         <button id="result-journey" class="result-journey" aria-label="查看完整 24 关路线图"></button>
         <div class="paid-stamp" id="paid-stamp">已还清<br>PAID!</div>
         <h1 id="result-title">账单还清！</h1>
+        <div class="result-earned" id="result-earned"></div>
         <button id="result-roadmap" class="result-route" aria-label="查看下一站与完整路线">下一站 · 看路线 ▸</button>
         <p id="result-desc"></p>
         <p id="result-rank" class="rank-title"></p><p id="rank-promotion" class="rank-promotion" hidden role="status"></p>
         <p class="stamina-return" id="stamina-return" hidden><span data-doodle="bolt" aria-hidden="true"></span> 连胜奖励：体力 +1 返还！</p>
         <button class="result-album" id="album-result" type="button" aria-haspopup="dialog" aria-controls="album-modal"><span data-doodle="book" aria-hidden="true"></span> 图鉴 0/10</button>
-        <div class="result-actions"><button id="next">解锁下一张账单 →</button><div class="result-secondary"><button id="result-home" class="paper-button"><span data-doodle="home" aria-hidden="true"></span> 涂鸦小屋</button><button id="extend" hidden><span data-doodle="video" aria-hidden="true"></span> 视频 +8秒</button><button id="result-route" hidden><span data-doodle="map" aria-hidden="true"></span> 逆袭路线</button></div></div>
+        <div class="result-actions"><button id="next">解锁下一张账单 →</button><div class="result-secondary"><button id="result-home" class="paper-button"><span data-doodle="home" aria-hidden="true"></span> 涂鸦小屋</button><button id="extend" hidden><span data-doodle="video" aria-hidden="true"></span> 视频 +8秒</button><button id="result-route" hidden><span data-doodle="map" aria-hidden="true"></span> 逆袭路线</button></div>
         <button id="double-earnings" class="reward-video" hidden><span data-doodle="video" aria-hidden="true"></span> 本局金币 ×2</button>
+        <button id="result-back-title" class="paper-button">返回首页</button></div>
         <h2>升级一下，下局更强</h2>
         <div class="skills" id="skills"></div>
       </div>

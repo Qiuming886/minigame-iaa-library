@@ -15,6 +15,10 @@ export function canvasContext(){
   },set(o,key,v){if(typeof v==='number')assert.ok(Number.isFinite(v),String(key));if(key==='globalAlpha')assert.ok(v>=0&&v<=1);o[key]=v;return true;}});
 }
 class Element {
+  // Match DOM textContent when a price label gains decorative inline SVG.
+  set innerHTML(value){this.markup=value;this.textContent=value.replace(/<[^>]*>/g,'');}
+  get innerHTML(){return this.markup;}
+
   constructor(id=''){
     this.id=id;this.hidden=false;this.disabled=false;this.children=[];this.attributes={};this.listeners={};this.ctx=canvasContext();this.width=360;this.height=450;
     this.classes=new Set();this.classList={toggle:(key,on)=>on?this.classes.add(key):this.classes.delete(key),add:key=>this.classes.add(key),remove:key=>this.classes.delete(key)};

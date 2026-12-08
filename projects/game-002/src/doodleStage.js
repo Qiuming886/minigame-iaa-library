@@ -110,7 +110,7 @@ export function titleRunnerPose(runner,time=0,reducedMotion=false,pokes={}){
   const bob=reducedMotion?0:Math.abs(Math.sin(time*9+runner.x))*3.5;
   return {...runner,y:runner.y-bob-hop,age:active?age:null};
 }
-const TITLE_BILLS = Object.freeze(['奶茶 ¥28','房租 ¥2500','宵夜 ¥68','外卖 ¥45','咖啡 ¥32','花呗 ¥888','猫粮 ¥120','水电 ¥160']);
+const TITLE_BILLS = Object.freeze(['奶茶 ¥28','房租 ¥2,500','宵夜 ¥68','外卖 ¥45','咖啡 ¥32','花呗 ¥888','猫粮 ¥120','水电 ¥160']);
 function titleSky(c,t){
   for(const [i,x,y] of [[0,38,59],[1,303,111]]){
     wobblyBlob(c,x,y,25,8,'#fffdf6',null,500+i);
