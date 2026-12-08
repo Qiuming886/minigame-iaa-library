@@ -1,5 +1,38 @@
-import { doodle, drawMergePig } from './doodleStage.js';
-const {P,tear,txt,wobblyLine:line,wobblyBlob:blob,star}=doodle;
+import { doodle, drawMergePig, drawHamster } from './doodleStage.js';
+const {P,tear,txt,wobblyLine:line,wobblyBlob:blob,star,coin,heart}=doodle;
+
+// A self-contained postcard shared by DOM Canvas and native WeChat Canvas.
+export function drawHomeUnlockPreview(c, width = 260, height = 156) {
+  if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)return;
+  c.save();
+  c.scale(width/260,height/156);
+  tear(c,3,3,254,150,'#fff9ec',P.ink,2200);
+  c.clip();
+  polygon(c,[[10,10],[250,10],[250,99],[10,99]],'#f5e3bc',2210);
+  polygon(c,[[10,99],[250,99],[266,156],[-6,156]],'#deb787',2220);
+  for(const y of [115,134,152])line(c,5,y,255,y,'#bc9168',1,2225+y);
+  for(const x of [30,80,180,230])line(c,x,100,x+(x-130)*.2,156,'#bc9168',1,2230+x);
+  // Blue sky, soft clouds and a sunbeam reaching the rug.
+  polygon(c,[[142,68],[193,68],[228,139],[111,139]],'#f9e9b5',2240);
+  tear(c,140,19,69,62,P.pale,P.ink,2250);
+  tear(c,145,24,59,51,'#c8e5ef',P.ink,2251);
+  blob(c,191,35,8,8,P.gold,null,2252,'oval',0);
+  for(const [x,y,r] of [[155,43,8],[163,40,10],[172,44,8]])blob(c,x,y,r,4,P.pale,null,2253+x,'oval',0);
+  line(c,175,22,175,77,P.ink,1.5,2254);line(c,142,55,207,55,P.ink,1.5,2255);
+  tear(c,136,78,77,6,P.button,P.ink,2256);
+  tear(c,31,28,40,34,P.pale,P.ink,2260);heart(c,51,45,9,P.pink,2261);
+  blob(c,133,128,82,18,'#b6cfb4',P.ink,2270,'oval',1.5);
+  blob(c,133,128,70,12,'#dbe6c7',P.soft,2271,'oval',1);
+  drawMergePig(c,1,94,108,30,0,2280,{resting:true,eyesClosed:true});
+  c.save();c.translate(170,132);c.scale(1.05,1.05);drawHamster(c,{x:0,y:0,z:0},{eyesClosed:true});c.restore();
+  for(const [x,y,r] of [[23,72,8],[111,32,8],[234,57,9],[216,129,6]]){
+    star(c,x,y,r,P.gold,'#b88630',2290+x);
+    line(c,x+9,y-9,x+12,y-12,P.gold,1.5,2300+x);
+  }
+  coin(c,37,115,10,P,2310);coin(c,229,94,9,P,2311);
+  heart(c,130,85,5,P.pink,2320);heart(c,67,76,4,P.pink,2321);
+  c.restore();
+}
 const colors={forest:['#f3e8c7','#b9c99b'],cat:['#d5e9df','#799d96'],mansion:['#f7ecd4','#d2a94d'],cyber:['#e4e2c8','#b7c6a3'],bath:['#dbe9de','#b0c6bb'],abstract:['#d9d4e4','#bfb3d3']};
 function polygon(c,points,fill,seed=600){
   c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill();

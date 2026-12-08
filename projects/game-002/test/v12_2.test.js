@@ -108,14 +108,14 @@ for(const [entry,modal] of [['home','home-modal'],['album','album-modal'],['welf
 
 test('V12.2 H5 saved settlement continues advertised stage and waits for perk selection',async t=>{
   const m=new GameModel(null,()=>.99,now);Object.assign(m.state,{stage:4,maxStage:4,phase:'settled',result:true});
-  const f=await h5Fixture(t,m);assert.match(f.el('title-play').attributes['aria-label'],/马上开砸！ 第 5 关/);
+  m.markHomeUnlockSeen();const f=await h5Fixture(t,m);assert.match(f.el('title-play').attributes['aria-label'],/马上开砸！ 第 5 关/);
   f.el('title-play').dispatch('click');f.finishTransition();assert.equal(f.state.stage,5);assert.equal(f.el('result').hidden,true);assert.equal(f.el('perk-modal').hidden,false);
   assert.equal(f.state.phase,'ready');
 });
 
 test('V12.2 H5 zero-stamina continuation opens supply without silently advancing',async t=>{
   const m=new GameModel(null,()=>.99,Date.now());Object.assign(m.state,{phase:'settled',result:true,stamina:0});
-  const f=await h5Fixture(t,m);f.el('title-play').dispatch('click');f.finishTransition();assert.equal(f.state.stage,1);assert.equal(f.el('stamina-modal').hidden,false);
+  m.markHomeUnlockSeen();const f=await h5Fixture(t,m);f.el('title-play').dispatch('click');f.finishTransition();assert.equal(f.state.stage,1);assert.equal(f.el('stamina-modal').hidden,false);
 });
 
 test('V12.2 H5 restored active round waits behind cover and resumes on entry',async t=>{

@@ -63,10 +63,12 @@ export class WxGameApp {
     this.render(this.adBusy?0:dt);
   }
   finishEarlyWin(){
-    const s=this.model.state;if(s.phase!=='playing'||s.events.active||s.earned<this.model.bill.target)return;
-    this.lastSpeedBonus=s.time>=1?Math.round(s.time*Math.max(4,this.model.bill.target*.01)):0;
-    s.earned+=this.lastSpeedBonus;s.wallet+=this.lastSpeedBonus;s.total+=this.lastSpeedBonus;
-    this.handle([this.model.settle(this.now())]);
+    const s=this.model.state;
+    if(s.phase!=='playing'||s.earned<this.model.bill.target){this.billClearedNotified=false;return;}
+    if(!this.billClearedNotified&&!s.events.active){
+      this.billClearedNotified=true;
+      this.notice('账单已还清！剩余时间继续狂砸赚外快！',2600);
+    }
   }
   toggleMusic(){this.audio.setMuted(!this.audio.muted);this.storage.write(this.audio.muted,'piggy-wx-muted');}
   pokeTitle(kind){if(this.screen!=='title')return;this.audio.unlock();if(kind==='pink')this.audio.play('hit');this.audio.play(kind==='hamster'?'poke':'oink',kind);this.titlePokes[kind]=this.elapsed;this.render();}
@@ -83,7 +85,18 @@ export class WxGameApp {
     if(r){this.notice(r.message);this.audio.play(d.resident.hamster?'poke':'oink',d.resident.kind);}
     else if(!cancelled){d.resident.state='play';d.resident.elapsed=0;d.resident.duration=3;d.resident.heart=2;this.notice(d.resident.hamster?'布丁仓鼠：摸摸头，动力加倍！':'哼唧～最喜欢你啦！');}
   }
-  render(dt=0){this.ui.render(dt);}
+  render(dt=0){
+    const s=this.model.state;
+    if(this.screen==='play'&&!this.modal&&!this.adBusy&&!this.vfx.transitioning&&!this.celebrationRemaining&&s.phase==='settled'&&s.result===true&&this.model.isHomeUnlocked&&!s.tutorial.homeUnlockSeen){
+      this.touchCancel();this.modal='homeUnlock';this.audio.play('jackpot');
+    }
+    this.ui.render(dt);
+  }
+  dismissHomeUnlock(goHome=false){
+    if(this.modal!=='homeUnlock'||this.adBusy)return;
+    this.model.markHomeUnlockSeen();this.touchCancel();this.modal=null;this.save();
+    if(goHome)this.open('home',true);else this.render();
+  }
   save(){this.lastSave=this.now();const ok=this.storage.write(this.model.save());if(!ok)this.notice('存档暂存失败，请保留本次游戏');return ok;}
   notice(text,duration=2400){this.toast={text,until:this.now()+duration};if(this.modal==='home')this.homeNotice=text;}
   skipSplash(){if(this.screen!=='splash')return;this.screen='title';this.guideElapsed=0;this.render();}
@@ -256,7 +269,7 @@ export class WxGameApp {
     }
     this.scene.sync(this.model.state);
   }
-  next(){if(this.vfx.transitioning||this.celebrationRemaining>0||this.adBusy||this.modal==='perks')return;this.coinTransition(()=>this.advanceRound());}
+  next(){if(this.vfx.transitioning||this.celebrationRemaining>0||this.adBusy||this.modal==='perks'||this.modal==='homeUnlock')return;this.coinTransition(()=>this.advanceRound());}
   advanceRound(){if(this.model.nextStage(this.now())){this.roundStarted=false;this.settlementTracked=false;this.lastSpeedBonus=0;this.scene.resetView();this.lastTargets.clear();this.modal=null;this.announceNewPig();this.openPerks();this.save();}else this.open('stamina');}
   upgrade(id){if(this.adBusy)return;if(this.model.upgrade(id,this.now())){this.audio.play('upgrade');this.save();}else this.notice('金币不足或已满级');}
   skill(id){

@@ -514,3 +514,16 @@ button:focus-visible,#title-art:focus-visible,#home-room:focus-visible{outline:3
 .home-care-dock.guide-pulse{border-radius:26px}
 @keyframes home-guide-pulse{0%,100%{box-shadow:0 0 0 3px #f4cd5877}50%{box-shadow:0 0 0 9px #f4cd5822}}
 @media(prefers-reduced-motion:reduce){.guide-pulse{animation:none;box-shadow:0 0 0 4px #f4cd5877}}
+
+/* V18.3: the apartment postcard is the focal point of the unlock celebration. */
+#home-unlock-modal{z-index:47}
+#home-unlock-modal[hidden]{display:none}
+.home-unlock-card{width:100%;max-width:350px;max-height:100%;overflow-y:auto;padding:20px 14px 14px;text-align:center;background:#fff9ec;border:3px solid #2b2420;border-radius:16px 9px 18px 11px;box-shadow:4px 5px #2b242066}
+.home-unlock-stamp{display:inline-block;padding:4px 13px;border:2px solid #bd494c;border-radius:45% 12% 40% 15%;color:#a83d40;font-size:14px;font-weight:800;transform:rotate(-5deg)}
+.home-unlock-card h2{margin:12px 0 10px;font-size:26px;line-height:1.25;color:#543e2a}
+#home-unlock-art{display:block;width:260px;max-width:100%;height:auto;aspect-ratio:260/156;margin:0 auto}
+.home-unlock-card p{margin:12px 0 16px;font-size:13px;line-height:1.7;color:#6c5440}
+.home-unlock-card .paper-button{display:block;width:100%;min-height:48px;margin:8px 0 0;line-height:1.4}
+#home-unlock-go{background:#f4cd58;border:2px solid #2b2420;box-shadow:2px 3px #c86b55;font-size:18px;font-weight:800}
+#home-unlock-later{background:#fff9ec;border:1px solid #bba58b;box-shadow:none;font-size:14px;color:#6c5440}
+.home-unlock-card button:focus-visible{outline:3px solid #527f73;outline-offset:3px}

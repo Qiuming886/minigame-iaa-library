@@ -70,19 +70,22 @@ test('V13 coin batches bounce then follow arcs to exact HUD center, arrive once 
   for(let i=0;i<35;i++)fx.update(.02);assert.ok(fx.coins.some(c=>c.phase==='fly'));
   for(let i=0;i<50;i++)fx.update(.02);assert.equal(fx.coins.length,0);assert.deepEqual([...arrivals].sort((a,b)=>a-b),[0,1,2,3,4,5,6,7]);fx.update(.1);assert.equal(arrivals.length,8);fx.destroy();
 });
-test('V13 H5 win freezes at target, pays speed bonus once, waits 1.4 seconds, then animates clickable journey',async t=>{
+test('V13 H5 win plays out full timer, settles at zero, waits 1.4 seconds, then animates clickable journey',async t=>{
   const f=await h5Fixture(t);f.el('title-play').dispatch('click');f.finishTransition();const sounds=[];t.mock.method(GameAudio.prototype,'play',k=>sounds.push(k));
-  Object.assign(f.state,{phase:'playing',earned:150,wallet:150,total:150,time:10});const start=performance.now();f.frame(start+50);
-  assert.equal(f.state.phase,'settled');assert.equal(f.el('result').hidden,true);assert.equal(f.state.earned,190);assert.equal(sounds.filter(s=>s==='win').length,1);
-  for(let i=2;i<=20;i++)f.frame(start+i*50);assert.equal(f.el('result').hidden,true);
-  for(let i=21;i<=30;i++)f.frame(start+i*50);assert.equal(f.el('result').hidden,false);assert.equal(f.state.earned,190);assert.equal(sounds.filter(s=>s==='win').length,1);
-  assert.match(f.el('result-journey').innerHTML,/journey-paid.*data-icon="pig"/);f.el('result-journey').dispatch('click');assert.equal(f.el('roadmap-modal').hidden,false);
+  Object.assign(f.state,{phase:'playing',earned:150,wallet:150,total:150,time:10});f.state.events.halfChecked=true;f.state.events.babyChecked=true;const start=performance.now();f.frame(start+50);
+  assert.equal(f.state.phase,'playing');assert.equal(f.el('result').hidden,true);
+  f.state.time=.01;f.frame(start+100);
+  assert.equal(f.state.phase,'settled');assert.equal(f.el('result').hidden,true);assert.equal(f.state.earned,150);assert.equal(sounds.filter(s=>s==='win').length,1);
+  for(let i=3;i<=21;i++)f.frame(start+i*50);assert.equal(f.el('result').hidden,true);
+  for(let i=22;i<=32;i++)f.frame(start+i*50);assert.equal(f.el('result').hidden,false);assert.equal(f.state.earned,150);assert.equal(sounds.filter(s=>s==='win').length,1);
+  assert.match(f.el('result-journey').innerHTML,/journey-paid.*data-icon="pig"/);f.el('home-unlock-later').dispatch('click');f.el('result-journey').dispatch('click');assert.equal(f.el('roadmap-modal').hidden,false);
 });
 test('V13 native celebration is idempotent, pauses when hidden and reveals result after full delay',t=>{
-  const f=native(t),a=f.app;a.playFromTitle();a.update(.55);a.model.startRound(NOW);Object.assign(a.model.state,{earned:150,wallet:150,time:10});a.update(.05);
+  const f=native(t),a=f.app;a.playFromTitle();a.update(.55);a.model.startRound(NOW);Object.assign(a.model.state,{earned:150,wallet:150,time:10});a.model.state.events.halfChecked=true;a.model.state.events.babyChecked=true;a.update(.05);
+  assert.equal(a.model.state.phase,'playing');a.model.state.time=.01;a.update(.05);
   assert.equal(a.celebrationRemaining,WIN_CELEBRATION_SECONDS);assert.ok(a.vfx.items.some(p=>p.type==='winStamp'));assert.ok(!a.hits.some(h=>h.id==='next'));
   a.handle([a.model.settle(NOW)]);assert.equal(f.sounds.filter(s=>s[0]==='win').length,1);a.hide();a.update(10);assert.equal(a.celebrationRemaining,1.4);a.show();
-  a.update(1.39);assert.ok(!a.hits.some(h=>h.id==='next'));a.update(.01);assert.ok(a.hits.some(h=>h.id==='result-back-title'));assert.ok(!a.hits.some(h=>h.id==='result-map'));assert.ok(a.hits.some(h=>h.id==='next'));assert.equal(a.model.state.earned,190);
+  a.update(1.39);assert.ok(!a.hits.some(h=>h.id==='next'));a.update(.01);f.click('home-unlock-later');assert.ok(a.hits.some(h=>h.id==='result-back-title'));assert.ok(!a.hits.some(h=>h.id==='result-map'));assert.ok(a.hits.some(h=>h.id==='next'));assert.equal(a.model.state.earned,150);
 });
 for(const [stage,result,to] of [[1,true,2],[12,true,13],[24,true,25],[25,true,26],[7,false,7]])test(`V13 journey ${stage}/${result} has correct next station`,()=>{
   const state={stage,result},j=journeyFor(state);assert.equal(j.to.stage,to);assert.equal(j.paid,result);assert.match(journeySVG(state),new RegExp(`第 ${to} 关`));

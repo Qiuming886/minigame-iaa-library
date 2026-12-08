@@ -28,7 +28,7 @@ GameAudio.prototype.play=function(){};
 VFX2D.prototype.burst=function(){};
 let nonce=0;
 async function fixture(paid=null){
- const model=new GameModel(null,()=>.5,Date.now());
+ const model=new GameModel(null,()=>.5,Date.now());model.markHomeUnlockSeen(); // Settlement controls are tested after onboarding.
  if(paid!==null){model.startRound();model.state.wallet=1000;model.state.album=['pink','gold'];model.state.skills.crit=1;model.state.earned=paid?model.bill.target:model.bill.target-1;model.settle()}
  const elements=new Map(),documentListeners=new Map(),windowListeners=new Map();
  const listen=(map,type,fn)=>map.set(type,[...(map.get(type)||[]),fn]);

@@ -175,7 +175,7 @@ test('V12.1 WeChat all-perks video cancels/errors safely, locks input, and rewar
 });
 
 test('V12.1 WeChat settlement video pays exactly once, saves and flies coins; failures hide the action',async t=>{
-  const f=native(t);f.m.state.earned=150;f.m.settle(day(3));f.app.render();assert.ok(f.app.hits.some(h=>h.id==='double-earnings'));
+  const f=native(t);f.m.markHomeUnlockSeen();f.m.state.earned=150;f.m.settle(day(3));f.app.render();assert.ok(f.app.hits.some(h=>h.id==='double-earnings'));
   f.ad(false);assert.equal(await f.app.reward('double'),false);assert.equal(f.m.state.wallet,0);
   f.ad(true);assert.equal(await f.app.reward('double'),true);assert.equal(f.m.state.wallet,150);assert.equal(f.app.vfx.coins.length,12);assert.equal(JSON.parse(f.wx.storage.get(SAVE_KEY)).state.adDoubled,true);assert.equal(await f.app.reward('double'),false);
   f.app.render();assert.ok(!f.app.hits.some(h=>h.id==='double-earnings'));f.m.state.result=false;f.m.state.adDoubled=false;f.app.render();assert.ok(!f.app.hits.some(h=>h.id==='double-earnings'));
@@ -231,7 +231,7 @@ test('V12.1 H5 all-perks ad completion/cancel uses real handlers and blocks conc
 
 test('V12.1 H5 settlement double blocks next during ad, grants once and persists, with coin flight',async t=>{
   let complete;t.mock.method(IAAAdapter.prototype,'showRewardedAd',()=>new Promise(r=>complete=r));
-  const m=make(GameModel,1);m.state.earned=150;m.settle();const f=await h5Fixture(t,m);assert.equal(f.el('double-earnings').hidden,false);
+  const m=make(GameModel,1);m.state.earned=150;m.settle();const f=await h5Fixture(t,m);f.el('home-unlock-later').dispatch('click');assert.equal(f.el('double-earnings').hidden,false);
   f.el('double-earnings').dispatch('click');f.el('next').dispatch('click');f.finishTransition();assert.equal(f.state.stage,1);complete(false);await flush();assert.equal(f.state.wallet,0);
   f.el('double-earnings').dispatch('click');complete(true);await flush();assert.equal(f.state.wallet,150);assert.equal(f.state.adDoubled,true);assert.equal(f.el('double-earnings').hidden,true);assert.equal(JSON.parse(f.storage.get(SAVE_KEY)).state.adDoubled,true);assert.ok(f.flights.length>0);
 });

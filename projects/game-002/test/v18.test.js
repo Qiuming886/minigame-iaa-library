@@ -82,7 +82,7 @@ test('V18 WeChat settings toggle persists; reset requires a fresh two-tap confir
 });
 
 for(const settled of [false,true])test(`V18 WeChat return from ${settled?'settlement':'gameplay'} freezes timer and resumes without extra cost`,t=>{
-  const f=native(t),a=f.app;f.click('title-play');a.update(.55);a.model.startRound(NOW);
+  const f=native(t),a=f.app;a.model.markHomeUnlockSeen();f.click('title-play');a.update(.55);a.model.startRound(NOW);
   Object.assign(a.model.state,{phase:settled?'settled':'playing',result:settled,earned:settled?150:20,wallet:4242,time:17});a.render();
   const stamina=a.model.state.stamina;f.click(settled?'result-back-title':'back-title');const saved=JSON.parse(f.host.storage.get(SAVE_KEY)).state;
   assert.equal(saved.wallet,4242);assert.equal(saved.time,17);assert.equal(a.screen,'title');assert.equal(a.modal,null);assert.equal(f.modes.at(-1),'chill');
@@ -100,7 +100,7 @@ for(const [width,height] of [[320,568],[375,667],[430,932]])test(`V18 native hub
   assert.equal(days[0][3],days[1][3]);assert.equal(days[1][3],days[2][3]);assert.equal(days[3][3],days[5][3]);assert.ok(days[6][3]>days[5][3]);
   assert.ok(a.c.calls.some(c=>c[1]==='¥3,888 + 开局暴走'));f.click('checkin-claim');assert.equal(a.model.state.wallet,188);assert.equal(a.model.state.checkin.days,1);assert.equal(a.checkIn().ok,false);
   f.click('close');f.click('title-settings');safe();f.click('close');f.click('title-play');a.update(.55);
-  a.model.state.wallet=6900;a.model.state.earned=4242;a.model.state.phase='settled';a.model.state.result=true;a.c.calls=[];a.render();safe();
+  a.model.markHomeUnlockSeen();a.model.state.wallet=6900;a.model.state.earned=4242;a.model.state.phase='settled';a.model.state.result=true;a.c.calls=[];a.render();safe();
   assert.ok(a.c.calls.some(c=>c[1]==='+¥4,242'));assert.ok(a.c.calls.some(c=>c[1]==='钱包 ¥6,900'));
   assert.equal(a.hits.filter(h=>h.id.startsWith('upgrade-')).length,6);assert.ok(!a.hits.some(h=>['result-home','result-album','result-map'].includes(h.id)));
   for(let i=0;i<a.hits.length;i++)for(let j=i+1;j<a.hits.length;j++){const b=a.hits[i],c=a.hits[j];assert.ok(b.x+b.w<=c.x||c.x+c.w<=b.x||b.y+b.h<=c.y||c.y+c.h<=b.y,`${b.id} overlaps ${c.id}`);}

@@ -2,7 +2,7 @@ import { drawIcon } from './src/icons.js';
 import { drawTitleLogo } from './src/titleLogo.js';
 import { TITLE_CAST } from './src/titleView.js';
 import { doodle, drawHamster, drawMergePig, drawPigPreview, drawTitleArt, TITLE_ART, titleRunnerPose } from './src/doodleStage.js';
-import { drawRoomShell, drawDirtMarks, drawPoop, drawSnack, drawBathBubble, drawBroomSweep, drawFurniture, drawBathtubBack, drawBathtubFront, drawBathTowel } from './src/homeArt.js';
+import { drawHomeUnlockPreview, drawRoomShell, drawDirtMarks, drawPoop, drawSnack, drawBathBubble, drawBroomSweep, drawFurniture, drawBathtubBack, drawBathtubFront, drawBathTowel } from './src/homeArt.js';
 import { drawRoadmapMap } from './src/roadmapView.js';
 import { roadmapFor } from './src/progression.js';
 import { SKILLS, CHECKIN_REWARDS, SCRATCH_REWARDS, rankFor, PIGS, PIG_NICKNAMES, MERGE_PIGS, PERKS, DAILY_QUESTS } from './src/config.js';
@@ -55,7 +55,8 @@ export class WxUI {
     if(a.modal==='checkin')this.checkin();
     if(a.modal==='album')this.album();
     if(a.modal==='settings')this.settings();
-    if(a.modal!=='home'&&a.toast&&a.now()<a.toast.until){
+    if(a.modal==='homeUnlock')this.homeUnlock();
+    if(a.modal!=='home'&&a.modal!=='homeUnlock'&&a.toast&&a.now()<a.toast.until){
       const chars=Array.from(a.toast.text),perLine=Math.max(10,Math.floor((w-48)/14)),lines=[];
       while(chars.length)lines.push(chars.splice(0,perLine).join(''));
       this.paper(12,a.stageTop+8,w-24,lines.length*20+16,P.gold);
@@ -328,6 +329,20 @@ export class WxUI {
     const c=this.c,pulse=this.a.reducedMotion ? .5 : (1+Math.sin(this.a.elapsed*Math.PI*2/1.35))/2;
     c.save();c.strokeStyle='#d99a14';c.lineWidth=3;c.strokeRect(x-2,y-2,w+4,h+4);
     c.globalAlpha=.25+pulse*.4;c.lineWidth=3+pulse*6;c.strokeStyle=P.gold;c.strokeRect(x-3,y-3,w+6,h+6);c.restore();
+  }
+  homeUnlock(){
+    const a=this.a,c=this.c,w=Math.min(350,a.width-32),h=Math.min(440,a.bottom-a.safeTop),x=(a.width-w)/2,y=a.safeTop+(a.bottom-a.safeTop-h)/2;
+    a.hits=[];c.fillStyle='rgba(43,36,32,.65)';c.fillRect(0,a.safeTop,a.width,a.bottom-a.safeTop);
+    this.paper(x,y,w,h,'#fff9ec');
+    c.save();c.translate(a.width/2,y+26);c.rotate(-.07);
+    tear(c,-63,-14,126,28,'#fff9ec',P.red,2400);this.text('新玩法解锁！',0,0,14,P.red,'center');c.restore();
+    this.text('涂鸦小屋开张啦！',a.width/2,y+65,26,P.ink,'center',w-24);
+    const artHeight=Math.min(156,Math.max(40,h-270)),artWidth=Math.min(w-28,artHeight*260/156);
+    c.save();c.translate((a.width-artWidth)/2,y+86);drawHomeUnlockPreview(c,artWidth,artHeight);c.restore();
+    this.text('养猪合高阶 · 买家具永久加砸猪金币 ·',a.width/2,y+h-167,13,P.soft,'center',w-24);
+    this.text('离线 8 小时躺赚房租',a.width/2,y+h-145,13,P.soft,'center',w-24);
+    this.button('home-unlock-go','立即去小屋领搭档！',x+16,y+h-119,w-32,48,()=>a.dismissHomeUnlock(true),{fill:P.gold,size:18});
+    this.button('home-unlock-later','先看结算',x+16,y+h-61,w-32,44,()=>a.dismissHomeUnlock(),{fill:'#fff9ec',size:14});
   }
   homeWelcome(){
     const a=this.a,c=this.c,w=Math.min(350,a.width-32),h=340,x=(a.width-w)/2,y=a.safeTop+Math.max(0,(a.bottom-a.safeTop-h)/2);

@@ -117,7 +117,7 @@ test('Native touch kills pig, settles a bill, upgrades skills and advances witho
   const f=setup(t),a=f.app,s=a.model.state;a.skipSplash();a.playFromTitle();a.update(.55);s.covers=[];s.pigs=[];const pig=a.model.spawn('crystal');Object.assign(pig,{x:0,z:0,status:'running'});a.scene.sync(s);
   const p=a.scene.project(0,1.6,0);f.tap(p.x,p.y+a.stageTop);assert.ok(!s.pigs.some(p=>p.id===pig.id));assert.ok(s.wallet>0);assert.equal(s.phase,'playing');assert.ok(a.vfx.coins.length);
   s.earned=a.model.bill.target;s.wallet=1000;s.time=.01;a.handle(a.model.tick(.02));a.render();assert.equal(s.phase,'settled');assert.equal(s.result,true);
-  f.advance(1.4);f.click('upgrade-weapon');assert.equal(s.skills.weapon,1);const stamina=s.stamina;f.click('next');f.app.update(.55);assert.equal(s.stage,2);assert.equal(s.stamina,stamina-1);a.model.startRound(day(3));assert.equal(s.stamina,stamina-1);
+  f.advance(1.4);f.click('home-unlock-later');f.click('upgrade-weapon');assert.equal(s.skills.weapon,1);const stamina=s.stamina;f.click('next');f.app.update(.55);assert.equal(s.stage,2);assert.equal(s.stamina,stamina-1);a.model.startRound(day(3));assert.equal(s.stamina,stamina-1);
 });
 
 test('Pan gesture, cancelled button, multiple fingers and modal input isolation',t=>{

@@ -83,7 +83,7 @@ test('V14 distinct loud six-note fanfare, descending vibrato trombone, eight coi
 });
 
 for(const result of [null,true,false])test(`V14 H5 real main-button handlers delay ${result===null?'entry':result?'next bill':'retry'} and reject double activation`,async t=>{
-  const m=new GameModel(null,()=>.99,NOW);if(result!==null)Object.assign(m.state,{phase:'settled',result,stage:4,maxStage:4});
+  const m=new GameModel(null,()=>.99,NOW);m.markHomeUnlockSeen();if(result!==null)Object.assign(m.state,{phase:'settled',result,stage:4,maxStage:4});
   const f=await h5Fixture(t,m),sounds=[];t.mock.method(GameAudio.prototype,'play',s=>sounds.push(s));f.frame(1000);
   f.el('title-play').dispatch('click');const stamina=f.state.stamina;
   assert.equal(f.el('title-screen').hidden,false);assert.equal(f.fx.transitioning,true);f.el('title-play').dispatch('click');assert.equal(sounds.filter(s=>s==='coinShower').length,1);
@@ -116,7 +116,7 @@ function native(t,options={}){
 for(const reducedMotion of [false,true])test(`V14 native touch play/next uses ${reducedMotion?'static fade':'waterfall'}, pauses gameplay and survives hide/show`,t=>{
   const {app:a,sounds,click}=native(t,{reducedMotion});click('title-play');assert.equal(a.screen,'title');assert.equal(a.vfx.transitioning,true);a.playFromTitle();assert.equal(sounds.filter(s=>s==='coinShower').length,1);
   a.update(.239);assert.equal(a.screen,'title');a.hide();a.update(2);assert.equal(a.vfx.transition.age,.239);a.show();a.update(.001);assert.equal(a.screen,'play');assert.equal(a.hits.length,0);
-  a.update(.31);assert.equal(a.vfx.transitioning,false);assert.ok(a.hits.length);Object.assign(a.model.state,{phase:'settled',result:true});a.render();click('next');assert.equal(a.model.state.stage,1);
+  a.update(.31);assert.equal(a.vfx.transitioning,false);assert.ok(a.hits.length);a.model.markHomeUnlockSeen();Object.assign(a.model.state,{phase:'settled',result:true});a.render();click('next');assert.equal(a.model.state.stage,1);
   a.update(.24);assert.equal(a.model.state.stage,2);assert.equal(a.modal,'perks');a.update(.31);assert.equal(a.vfx.transitioning,false);assert.ok(a.hits.some(h=>h.id.startsWith('perk-')));assert.equal(a.c.depth,0);
 });
 test('V14 native navigation and tab buttons play one uiClick while title animals keep their own voice',t=>{
