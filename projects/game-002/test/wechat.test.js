@@ -42,7 +42,7 @@ test('WeChat sync succeeds from another cwd and every shared module is byte-iden
   assert.throws(()=>validateSource('document.createElement("canvas")','bad'),/DOM/);
   assert.throws(()=>validateSource('fetch("https://example.com/a")','bad'),/URL/);
   assert.throws(()=>validateSource('import x from "../outside.js"','bad'),/import/);
-  const project=JSON.parse(readFileSync(root+'wechat-minigame/project.config.json'));assert.equal(project.compileType,'game');assert.equal(project.appid,'touristappid');assert.equal(project.setting.urlCheck,true);
+  const project=JSON.parse(readFileSync(root+'wechat-minigame/project.config.json'));assert.equal(project.compileType,'game');assert.equal(project.appid,'wx8fa7cddcc859c9f8');assert.equal(project.setting.urlCheck,true);
   const game=JSON.parse(readFileSync(root+'wechat-minigame/game.json'));assert.equal(game.deviceOrientation,'portrait');assert.equal(game.showStatusBar,false);
 });
 
