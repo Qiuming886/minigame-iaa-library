@@ -81,8 +81,9 @@ function bumpWallet(index=0) {
   bumpTimer = setTimeout(() => coinPill.classList.remove('bump'), 160);
 }
 
-function handle(events, impactPoint = null) {
+function handle(events, impactPoint = null, fromHome = false) {
   if (!events?.length) return;
+  if(!fromHome)home?.acquisitionFeedback(events);
   for (const event of events) {
     if(event.kind==='feverStart'){audio.setMode('rush');audio.play('jackpot');}
     if (['freezeTime','magnetBurst','phaseMiss','bossPinata','bossBreak'].includes(event.kind)) {
@@ -460,7 +461,7 @@ els.extend.addEventListener('click', async () => {
   finally {adBusy=false;audio.setPaused(false);els.extend.disabled=false;}
 });
 
-home = new HomeView(model, {audio,iaa,onEvents:handle,
+home = new HomeView(model, {audio,iaa,onEvents:events=>handle(events,null,true),
   onChange(){scene.sync(model.state);updateHUD();if(!els.result.hidden)renderSkills();save();},
   onCoins(amount,button){const r=button.getBoundingClientRect(),p=at(r.left+r.width/2,r.top),wt=walletTarget();vfx.coinFlight(p.x,p.y,wt.x,wt.y,10,bumpWallet);}
 });
@@ -495,7 +496,7 @@ $('home-open').addEventListener('click',openHome);$('result-home').addEventListe
 $('capture-net').addEventListener('click',()=>{if(!inputBlocked()){audio.unlock();handle(model.captureBaby());}});
 // Trap focus in the active notebook card, including an all-scratch keyboard alternative.
 document.addEventListener('keydown',event=>{
-  const modal=(!settingsModal.hidden?settingsModal:null)||(album.isOpen?album.modal:null)||rewards.activeModal|| (roadmap.isOpen?roadmap.modal:eventView.blocking?$('scratch-modal'):home.isOpen?(home.renameOpen?home.renameDialog:$('home-modal')):!els.staminaModal.hidden?els.staminaModal:title?.visible?title.screen:null);
+  const modal=(!settingsModal.hidden?settingsModal:null)||(album.isOpen?album.modal:null)||rewards.activeModal|| (roadmap.isOpen?roadmap.modal:eventView.blocking?$('scratch-modal'):home.isOpen?(home.welcomeOpen?home.welcome:home.renameOpen?home.renameDialog:$('home-modal')):!els.staminaModal.hidden?els.staminaModal:title?.visible?title.screen:null);
   if(!modal||adBusy||home.claiming)return;
   if(event.key==='Escape'){if(!settingsModal.hidden){closeSettings();return;}if(album.isOpen){album.close();return;}if(rewards.blocking){if(!rewards.modal.hidden)rewards.close();return;}if(roadmap.isOpen)roadmap.close();else if(home.isOpen){if(home.renameOpen)home.closeRename();else if(home.drawerOpen)home.collapseDrawer();else home.close();}else if(eventView.blocking)eventView.dismiss();return;}
   if(event.key!=='Tab'||!modal.querySelectorAll)return;

@@ -55,7 +55,7 @@ export class WxUI {
     if(a.modal==='checkin')this.checkin();
     if(a.modal==='album')this.album();
     if(a.modal==='settings')this.settings();
-    if(a.toast&&a.now()<a.toast.until){
+    if(a.modal!=='home'&&a.toast&&a.now()<a.toast.until){
       const chars=Array.from(a.toast.text),perLine=Math.max(10,Math.floor((w-48)/14)),lines=[];
       while(chars.length)lines.push(chars.splice(0,perLine).join(''));
       this.paper(12,a.stageTop+8,w-24,lines.length*20+16,P.gold);
@@ -263,10 +263,11 @@ export class WxUI {
     this.button('close','关闭',w-72,top+4,56,44,()=>a.close(),{size:14});
     drawIcon(this.c,'coin',16,top+53,20);
     this.text(`¥${money(s.wallet)} · 清洁 ${Math.round(s.home.care.clean)}% · 饱腹 ${Math.round(s.home.care.hunger)}%`,40,top+63,14,P.ink,'left',w-32);
-    const showGuide=!s.tutorial.homeVisited,controls=a.bottom-176,roomTop=top+82+(showGuide?66:0),scale=Math.min((w-24)/360,(controls-roomTop-8)/450),rx=(w-360*scale)/2;
+    const showGuide=s.tutorial.homeWelcomed&&!s.tutorial.homeVisited,controls=a.bottom-176,roomTop=top+82+(showGuide?66:0),scale=Math.min((w-24)/360,(controls-roomTop-8)/450),rx=(w-360*scale)/2;
     if(showGuide){
       const manage=s.tutorial.homeGuideStep===1;
-      this.paper(12,top+80,w-24,60,P.pale);
+      this.paper(12,top+80,w-24,60,'#ffe59a');
+      this.c.save();this.c.strokeStyle=P.ink;this.c.lineWidth=3;this.c.strokeRect(12,top+80,w-24,60);this.c.restore();
       const lines=manage?['新手引导 2/2：「猪窝」领养合成', '「装修」买家具', '永久加砸猪金币！']:['新手引导 1/2：点下方', '洗澡/铲屎/喂食，小猪开心', '房租 ×1.3！'];
       lines.forEach((line,i)=>this.text(line,20,top+92+i*18,12,P.ink,'left',w-116));
       this.button('home-guide-next',manage?'知道了!':'下一步',w-86,top+86,66,48,()=>a.nextHomeGuide(),{fill:P.gold,size:13});
@@ -308,8 +309,39 @@ export class WxUI {
     this.button('rent-double','房租 ×2',24+(w-40)/2,controls+80,(w-40)/2,44,()=>a.reward('rent'),{disabled:a.model.homeClaimable<1});
     this.button('nest','合成猪窝 ▴',16,controls+132,(w-40)/2,44,()=>a.openHomeDrawer('nest'),{fill:P.mint});
     this.button('shop','装修商店 ▴',24+(w-40)/2,controls+132,(w-40)/2,44,()=>a.openHomeDrawer('shop'),{fill:P.pink});
+    if(showGuide){
+      if(s.tutorial.homeGuideStep===0)this.guidePulse(14,controls-2,w-28,52);
+      else for(const id of ['nest','shop']){const hit=a.hits.find(h=>h.id===id);this.guidePulse(hit.x,hit.y,hit.w,hit.h);}
+    }
     if(a.drawer)this.drawer();
+    if(a.homeNotice&&s.tutorial.homeWelcomed){
+      const chars=Array.from(a.homeNotice),perLine=Math.max(12,Math.floor((w-56)/14)),lines=[];
+      while(chars.length)lines.push(chars.splice(0,perLine).join(''));
+      const height=lines.length*19+16,y=a.drawer?top+54:Math.max(roomTop,roomTop+450*scale-height-4);
+      this.paper(18,y,w-36,height,'#fff1c7');
+      lines.forEach((text,i)=>this.text(text,w/2,y+17+i*19,13,P.ink,'center',w-52));
+    }
     if(a.renameSlot!==null)this.rename();
+    if(!s.tutorial.homeWelcomed)this.homeWelcome();
+  }
+  guidePulse(x,y,w,h){
+    const c=this.c,pulse=this.a.reducedMotion ? .5 : (1+Math.sin(this.a.elapsed*Math.PI*2/1.35))/2;
+    c.save();c.strokeStyle='#d99a14';c.lineWidth=3;c.strokeRect(x-2,y-2,w+4,h+4);
+    c.globalAlpha=.25+pulse*.4;c.lineWidth=3+pulse*6;c.strokeStyle=P.gold;c.strokeRect(x-3,y-3,w+6,h+6);c.restore();
+  }
+  homeWelcome(){
+    const a=this.a,c=this.c,w=Math.min(350,a.width-32),h=340,x=(a.width-w)/2,y=a.safeTop+Math.max(0,(a.bottom-a.safeTop-h)/2);
+    a.hits=[];c.fillStyle='rgba(43,36,32,.6)';c.fillRect(0,a.safeTop,a.width,a.bottom-a.safeTop);
+    this.paper(x,y,w,h,'#fff8e7');this.text('小屋开张大礼包！',a.width/2,y+32,24,P.ink,'center',w-24);
+    this.text('两位搭档，陪你把小日子过红火。',a.width/2,y+63,13,P.soft,'center',w-24);
+    this.paper(x+12,y+87,w-24,78,'#fff1c7');drawIcon(c,'pig',x+22,y+103,44);
+    this.text('Lv.1 呆萌奶猪 · 初始房客',x+76,y+109,15,P.ink,'left',w-90);
+    this.text('免费入住猪窝躺赚 ¥6/分',x+76,y+139,13,P.ink,'left',w-90);
+    this.paper(x+12,y+177,w-24,88,'#fff1c7');drawIcon(c,'hamster',x+22,y+195,44);
+    this.text('布丁仓鼠 · 免费室友',x+76,y+197,15,P.ink,'left',w-90);
+    this.text('陪玩作伴，升级「打工仓鼠」',x+76,y+222,12,P.ink,'left',w-90);
+    this.text('技能还会上场自动敲罐！',x+76,y+244,12,P.ink,'left',w-90);
+    this.button('home-welcome-claim','收下搭档，开始经营！',x+16,y+280,w-32,48,()=>a.claimHomeWelcome(),{fill:P.gold,size:16});
   }
   rename(){
     const a=this.a,r=this.overlay('给小猪起个名字',338),bw=(r.w-40)/2;
@@ -335,18 +367,20 @@ export class WxUI {
       this.button('adopt',`领养奶猪 ¥${money(a.model.adoptionCost)}`,22,y+296,w-44,50,()=>a.adopt(),{fill:P.gold,disabled:!a.model.state.home.nest.includes(0)||a.model.state.wallet<a.model.adoptionCost});
     }else{
       this.button('theme-prev','‹',16,y+56,44,44,()=>{a.themeIndex=(a.themeIndex+5)%6;});
-      const theme=a.theme,progress=a.model.setProgress(theme.id);
-      this.text(theme.name+` ${progress.owned}/6`,w/2,y+70,17,P.ink,'center');
-      this.text(a.model.isThemeUnlocked(theme.id)?`齐套房租 +${Math.round((theme.rentMultiplier-1)*100)}% · 砸猪 +${Math.round(theme.smashBonus*100)}%`:`第 ${theme.unlockStage} 关解锁`,w/2,y+91,11,P.soft,'center');
+      const theme=a.theme,progress=a.model.setProgress(theme.id),themeOpen=a.model.isThemeUnlocked(theme.id);
+      if(!themeOpen)drawIcon(this.c,'lock',w/2-62,y+61,16);
+      this.text(theme.name+` ${progress.owned}/6`,w/2+(themeOpen?0:8),y+70,17,P.ink,'center');
+      this.text(themeOpen?`齐套房租 +${Math.round((theme.rentMultiplier-1)*100)}% · 砸猪 +${Math.round(theme.smashBonus*100)}%`:`第 ${theme.unlockStage} 关解锁`,w/2,y+91,11,P.soft,'center');
       this.button('theme-next','›',w-60,y+56,44,44,()=>{a.themeIndex=(a.themeIndex+1)%6;});
       const cw=(w-40)/2,ch=(h-120-16)/3;
-      a.furnitureItems.forEach((item,i)=>{const x=16+i%2*(cw+8),yy=y+112+Math.floor(i/2)*(ch+6),owned=a.model.state.home.ownedItems.includes(item.id),equipped=a.model.state.home.equipped[item.slot]===item.id;
-        this.button('furniture-'+item.id,'',x,yy,cw,ch,()=>a.furniture(item.id),{disabled:!owned&&(!a.model.isThemeUnlocked(theme.id)||a.model.state.wallet<item.price),fill:equipped?'#d7e9d6':P.paper});
-        drawFurniture(this.c,item.id,x+25,yy+ch/2,.28);
-        this.text(item.name,x+48,yy+18,12,P.ink,'left',cw-54);
+      a.furnitureItems.forEach((item,i)=>{const x=16+i%2*(cw+8),yy=y+112+Math.floor(i/2)*(ch+6),owned=a.model.state.home.ownedItems.includes(item.id),equipped=a.model.state.home.equipped[item.slot]===item.id,locked=!owned&&!themeOpen;
+        this.button('furniture-'+item.id,'',x,yy,cw,ch,()=>a.furniture(item.id),{disabled:!owned&&(!themeOpen||a.model.state.wallet<item.price),fill:equipped?'#d7e9d6':locked?'#e7e0d0':P.paper});
+        if(locked){this.c.save();this.c.globalAlpha=.38;drawFurniture(this.c,item.id,x+25,yy+ch/2,.28);this.c.restore();drawIcon(this.c,'lock',x+16,yy+ch/2-9,18);}
+        else drawFurniture(this.c,item.id,x+25,yy+ch/2,.28);
+        this.text(item.name,x+48,yy+18,12,locked?P.soft:P.ink,'left',cw-54);
         drawIcon(this.c,'coin',x+46,yy+31,14);
         this.text(`¥${money(item.price)} · +¥${item.ratePerMinute.toLocaleString('zh-CN')}/分`,x+62,yy+38,10,P.soft,'left',cw-68);
-        this.text(owned?equipped?'已装 · 点此卸下':'换上':a.model.isThemeUnlocked(theme.id)?'购买':`第${theme.unlockStage}关解锁`,x+48,yy+ch-13,12,P.red,'left',cw-54);
+        this.text(owned?equipped?'已装 · 点此卸下':'换上':themeOpen?'购买':`第${theme.unlockStage}关解锁`,x+48,yy+ch-13,12,locked?P.soft:P.red,'left',cw-54);
       });
     }
   }

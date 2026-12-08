@@ -46,7 +46,7 @@ export class GameModel {
       adExtended: false, adDoubled: false, events: roundEvents(),
       activePerks: [], perkChoices: [], perkPicked: false, fever: 0, feverCooldown: 0,
       daily: { dayKey: '', progress: { smash: 0, care: 0, grow: 0 }, claimed: [] },
-      checkin: { days: 0, lastDayKey: '' }, tutorial: { grassTapped: false, pigSmashed: false, homeVisited: false, homeGuideStep: 0 }, tutorialPigId: null, seenPigIntros: [], rankPromotion: null,
+      checkin: { days: 0, lastDayKey: '' }, tutorial: { grassTapped: false, pigSmashed: false, homeWelcomed: false, homeVisited: false, homeGuideStep: 0 }, tutorialPigId: null, seenPigIntros: [], rankPromotion: null,
       home: { nest: Array(NEST_SLOTS).fill(0), pigNames: Array(NEST_SLOTS).fill(''), shiny: Array(NEST_SLOTS).fill(false), adopted: 0, ownedItems: [], equipped: Object.fromEntries(HOME_SLOTS.map(slot => [slot, null])), bank: 0, bankSeconds: 0, lastAccrualAt: now, highestLevel: 0,
         care: { clean: 78, hunger: 72, poops: [{ id: 1, x: 148, y: 356 }], nextPoopId: 2, lastCareAt: now, poopClock: 0, fedCount: 0, bathCount: 0, scoopCount: 0 } }, skills: Object.fromEntries(SKILL_IDS.map(k => [k, 0])),
       album: [], pigs: [], traps: [], trapClock: 0, trapInterval: 0, covers: this.makeCovers(1), nextId: 1, spawnClock: 0,
@@ -716,6 +716,19 @@ export class GameModel {
   get adoptionCost() { return Math.round(80 * Math.pow(1.28, Math.min(40, this.state.home.adopted))); }
   get isHomeUnlocked() { const s = this.state; return Math.max(s.stage, s.maxStage) >= HOME_UNLOCK_STAGE || (s.phase === 'settled' && s.result === true && s.stage >= 1); }
   markHomeVisited() { this.state.tutorial.homeVisited = true; }
+  claimHomeWelcome(now = Date.now()) {
+    if (this.state.tutorial.homeWelcomed) return { ok: false, pigGranted: 0 };
+    this.accrueHome(now);
+    this.state.tutorial.homeWelcomed = true;
+    const h = this.state.home;
+    let pigGranted = 0;
+    if (h.nest.every(lv => lv === 0)) {
+      h.nest[0] = 1; h.pigNames[0] = ''; h.shiny[0] = false;
+      h.highestLevel = Math.max(1, h.highestLevel);
+      pigGranted = 1;
+    }
+    return { ok: true, pigGranted };
+  }
   advanceHomeGuide() { if (this.isHomeUnlocked && !this.state.tutorial.homeVisited) this.state.tutorial.homeGuideStep = 1; }
   get homeAttention() {
     if (!this.isHomeUnlocked) return false;
@@ -1052,6 +1065,9 @@ export class GameModel {
         ? incoming.tutorial.homeVisited
         : maxStage >= 3 || h.ownedItems.length > 0 || h.adopted > 0 || h.care.fedCount > 0 || h.care.bathCount > 0 || h.care.scoopCount > 0;
       this.state.tutorial.homeGuideStep = incoming.tutorial?.homeGuideStep === 1 ? 1 : 0;
+      this.state.tutorial.homeWelcomed = typeof incoming.tutorial?.homeWelcomed === 'boolean'
+        ? incoming.tutorial.homeWelcomed
+        : this.state.tutorial.homeVisited || h.nest.some(lv => lv > 0) || maxStage >= 3;
       this.state.events = this.sanitizeEvents(data.version >= 7 ? incoming.events : null);
       if (this.state.phase !== 'playing') this.state.events.active = null;
       this.accrueHome(now);

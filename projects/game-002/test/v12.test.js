@@ -240,7 +240,7 @@ test('V12 H5 pencil opens an independent form, validation/random/save/cancel wor
 
 test('V12 H5 shiny adoption/merge shows celebration, rate and golden halo on both nest and resident',t=>{
   const {g,home}=makeHome(t);g.rng=()=>0;g.state.wallet=1000;home.adopt.dispatch('click');
-  assert.equal(g.state.home.shiny[1],true);assert.equal(home.bubble.textContent,SHINY_MESSAGE);assert.ok(home.floatTexts.some(t=>t.text===SHINY_MESSAGE));
+  assert.equal(g.state.home.shiny[1],true);assert.ok(home.bubble.textContent.includes(SHINY_MESSAGE));assert.match(home.bubble.textContent,/获得新伙伴/);assert.ok(home.floatTexts.some(t=>t.text===SHINY_MESSAGE));
   assert.match(home.slots[1].label.textContent,/闪光.*\n¥9\/分/);
   home.merge(0,1);assert.equal(g.state.home.shiny[1],true);assert.match(home.slots[1].label.textContent,/¥24\/分/);
   const plain=canvasContext(),shiny=canvasContext();drawMergePig(plain,2,60,50,20,0,1);drawMergePig(shiny,2,60,50,20,0,1,{shiny:true});assert.ok(shiny.calls.length>plain.calls.length);assert.equal(shiny.depth,0);
@@ -264,7 +264,7 @@ test('V12 native roadmap auto-locates current chapter, switches both ways, and d
 });
 
 for(const [width,height] of [[320,568],[375,812],[430,932]])test(`V12 native ${width}×${height}: pencil/presets/editable modal cancel and custom save; no DOM or out-of-safe-area controls`,t=>{
-  const {a,wx,click}=native(t,width,height);a.model.receiveBaby(1000);a.model.state.maxStage=2;click('back-title');click('title-home');click('nest');click('rename-0');assert.equal(a.renameSlot,0);
+  const {a,wx,click}=native(t,width,height);a.model.receiveBaby(1000);a.model.state.maxStage=2;click('back-title');click('title-home');click('home-welcome-claim');click('nest');click('rename-0');assert.equal(a.renameSlot,0);
   for(const r of a.hits){assert.ok(r.w>=44&&r.h>=44);assert.ok(r.x>=0&&r.x+r.w<=width);assert.ok(r.y>=80&&r.y+r.h<=a.bottom);}
   click('rename-name-0');assert.equal(a.model.state.home.pigNames[0],'暴富');
   click('rename-0');let options;wx.showModal=o=>{options=o;};click('rename-custom');assert.equal(options.editable,true);
@@ -272,7 +272,7 @@ for(const [width,height] of [[320,568],[375,812],[430,932]])test(`V12 native ${w
   options.success({confirm:true,content:'  摸鱼王  '});assert.equal(a.model.state.home.pigNames[0],'摸鱼王');assert.equal(a.renameSlot,null);
   click('drawer-close');a.c.calls=[];a.render();assert.ok(a.c.calls.some(c=>c[0]==='fillText'&&c[1]==='摸鱼王'));assert.equal(a.c.depth,0);
   const r=a.residents[0];a.careAt({x:a.roomRect.x+r.x*a.roomRect.scale,y:a.roomRect.y+r.y*a.roomRect.scale},false);assert.match(a.toast.text,/摸鱼王/);
-  a.model.rng=()=>0;a.model.state.wallet=1000;a.adopt();assert.equal(a.toast.text,SHINY_MESSAGE);
+  a.model.rng=()=>0;a.model.state.wallet=1000;a.adopt();assert.ok(a.toast.text.includes(SHINY_MESSAGE));assert.match(a.toast.text,/获得新伙伴/);
 });
 
 test('V12 all special silhouettes have finite drawing/picking geometry and 1.45x boss body, phase translucency restores Canvas state',t=>{

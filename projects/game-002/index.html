@@ -154,7 +154,7 @@
           <div class="home-room-stage">
           <canvas id="home-room" class="home-room" width="360" height="450" role="button" tabindex="0" aria-label="手绘房间：点便便铲除，戳住户互动；洗澡模式点按或滑动搓洗，按回车轮流照料住户，B放床、S放沙发、D看摆件"></canvas>
           <div id="home-care-bars" class="home-care-bars" role="group" aria-label="住户照料状态"><span id="home-clean"><span data-doodle="tub" aria-hidden="true"></span> 78%</span><span id="home-hunger"><span data-doodle="apple" aria-hidden="true"></span> 72%</span><span id="home-happy" class="home-happy" hidden><span data-doodle="sparkle" aria-hidden="true"></span> ×1.3</span></div>
-          <div class="home-care-dock" role="group" aria-label="照料住户">
+          <div id="home-care-dock" class="home-care-dock" role="group" aria-label="照料住户">
             <button id="care-bath" type="button" aria-pressed="false" aria-label="切换搓泡泡洗澡模式"><span aria-hidden="true"><span data-doodle="tub" aria-hidden="true"></span></span><span>洗澡</span></button>
             <button id="care-scoop" type="button" aria-label="铲掉一颗便便"><span aria-hidden="true"><span data-doodle="broom" aria-hidden="true"></span></span><span>铲屎</span><span id="care-poop-badge" class="care-poop-badge" aria-hidden="true">1</span></button>
             <button id="care-feed" type="button" aria-label="投喂零食"><span aria-hidden="true"><span data-doodle="apple" aria-hidden="true"></span></span><span>喂食</span></button>
@@ -168,6 +168,15 @@
           <div class="drawer-scroll">
             <div id="nest-panel" role="tabpanel" aria-labelledby="tab-nest"><p class="nest-help">同级二合一 · 10% 闪光房租 ×1.5</p><div id="nest-grid" class="nest-grid"></div><button id="home-adopt" class="paper-button adopt-button">领养奶猪 ¥80</button></div>
             <div id="shop-panel" role="tabpanel" aria-labelledby="tab-shop" hidden><div id="home-theme-tabs" class="home-theme-tabs" role="group" aria-label="装修主题"></div><p id="home-set-progress" class="home-set-progress" tabindex="0"></p><p id="home-bonds" class="home-bonds"></p><div id="furniture-grid" class="furniture-grid"></div></div>
+          </div>
+        </section>
+        <section id="home-welcome" class="home-welcome" role="dialog" aria-modal="true" aria-labelledby="home-welcome-title" hidden>
+          <div class="home-welcome-card">
+            <h3 id="home-welcome-title">小屋开张大礼包！</h3>
+            <p class="home-welcome-intro">两位搭档，陪你把小日子过红火。</p>
+            <div class="home-companion"><span data-doodle="pig" aria-hidden="true"></span><div><strong>Lv.1 呆萌奶猪</strong><small>初始房客</small><p>免费入住猪窝，每分钟躺赚 ¥6 房租！</p></div></div>
+            <div class="home-companion"><span data-doodle="hamster" aria-hidden="true"></span><div><strong>布丁仓鼠</strong><small>免费室友</small><p>陪玩作伴，升级「打工仓鼠」技能还会上场自动敲罐！</p></div></div>
+            <button id="home-welcome-claim" type="button" class="paper-button">收下搭档，开始经营！</button>
           </div>
         </section>
         <section id="rename-dialog" class="rename-dialog" role="dialog" aria-modal="true" aria-labelledby="rename-title" hidden>

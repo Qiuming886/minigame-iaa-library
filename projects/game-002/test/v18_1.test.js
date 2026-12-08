@@ -55,7 +55,7 @@ test('V18.1 H5: locked title and other Home entries explain the gate without ope
 for(const end of ['home-guide-next','tab-nest','tab-shop'])test(`V18.1 H5: guide advances, reopens at step 2 and persists completion via ${end}`,async t=>{
   const m=model(h5.GameModel);m.state.maxStage=2;const f=await h5Fixture(t,m);
   assert.ok(f.el('title-home').classes.has('is-guide'));assert.equal(f.el('title-home-callout').hidden,false);
-  f.el('title-home').dispatch('click');assert.equal(f.el('home-modal').hidden,false);assert.equal(f.el('home-guide').hidden,false);assert.match(f.el('home-guide-text').textContent,/1\/2/);
+  f.el('title-home').dispatch('click');f.el('home-welcome-claim').dispatch('click');assert.equal(f.el('home-modal').hidden,false);assert.equal(f.el('home-guide').hidden,false);assert.match(f.el('home-guide-text').textContent,/1\/2/);
   f.el(end==='home-guide-next'?'home-guide-next':'care-scoop').dispatch('click');assert.match(f.el('home-guide-text').textContent,/2\/2/);assert.equal(f.state.tutorial.homeVisited,false);
   assert.equal(JSON.parse(f.storage.get(h5.SAVE_KEY)).state.tutorial.homeGuideStep,1);
   f.el('home-close').dispatch('click');f.el('title-home').dispatch('click');assert.match(f.el('home-guide-text').textContent,/2\/2/);
@@ -74,7 +74,7 @@ for(const [width,height] of [[320,568],[375,812],[430,932]])test(`V18.1 WeChat $
   a.model.state.phase='settled';a.model.state.result=true;assert.ok(texts().includes('新解锁! 领房租'));
   a.screen='play';a.render();assert.ok(texts().includes('新玩法解锁：涂鸦小屋！'));
   for(const h of a.hits){assert.ok(h.y>=a.safeTop,h.id);assert.ok(h.y+h.h<=a.bottom,h.id);}
-  a.screen='title';click('title-home');assert.equal(a.modal,'home');assert.ok(texts().some(s=>s.includes('新手引导 1/2')));
+  a.screen='title';click('title-home');click('home-welcome-claim');assert.equal(a.modal,'home');assert.ok(texts().some(s=>s.includes('新手引导 1/2')));
   const next=a.hits.find(h=>h.id==='home-guide-next');assert.ok(next.y+next.h<=a.roomRect.y);assert.ok(a.roomRect.y+a.roomRect.h<a.hits.find(h=>h.id==='scoop').y);
   click('home-guide-next');assert.equal(a.model.state.tutorial.homeGuideStep,1);assert.ok(texts().some(s=>s.includes('新手引导 2/2')));
   click('close');click('title-home');assert.equal(a.model.state.tutorial.homeVisited,false);
@@ -83,7 +83,7 @@ for(const [width,height] of [[320,568],[375,812],[430,932]])test(`V18.1 WeChat $
   click('close');assert.ok(!texts().includes('新解锁! 领房租'));assert.equal(a.c.depth,0);
 });
 for(const end of ['nest','shop'])test(`V18.1 WeChat: care then ${end} completes and saves guide`,t=>{
-  const {app:a,host,click}=native(t);a.model.state.maxStage=2;click('title-home');click('feed');assert.equal(a.model.state.tutorial.homeGuideStep,1);
+  const {app:a,host,click}=native(t);a.model.state.maxStage=2;click('title-home');click('home-welcome-claim');click('feed');assert.equal(a.model.state.tutorial.homeGuideStep,1);
   click(end);assert.equal(a.drawer,end);assert.equal(a.model.state.tutorial.homeVisited,true);assert.equal(JSON.parse(host.storage.get(wx.SAVE_KEY)).state.tutorial.homeVisited,true);
 });
 test('V18.1: guide layout reserves room space and the title animation honors reduced motion',()=>{

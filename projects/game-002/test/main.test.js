@@ -124,7 +124,7 @@ test('net button captures baby to nest and leaves six original smashing album en
 
 
 test('home Escape from outside the drawer collapses it first, then returns to the game',async()=>{
- const {els,key}=await fixture();captured.state.maxStage=2;els('home-open').dispatch('click');assert.equal(els('home-modal').hidden,false);assert.equal(els('tab-shop').attributes['aria-expanded'],'false');
+ const {els,key}=await fixture();captured.state.maxStage=2;els('home-open').dispatch('click');els('home-welcome-claim').dispatch('click');assert.equal(els('home-modal').hidden,false);assert.equal(els('tab-shop').attributes['aria-expanded'],'false');
  els('tab-shop').dispatch('click');assert.equal(els('tab-shop').attributes['aria-expanded'],'true');key('Escape');assert.equal(els('home-modal').hidden,false);assert.equal(els('tab-shop').attributes['aria-expanded'],'false');key('Escape');assert.equal(els('home-modal').hidden,true);
 });
 

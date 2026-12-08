@@ -5,7 +5,7 @@ import { DoodleStage, HIT_STOP } from './src/doodleStage.js';
 import { VFX2D } from './src/vfx2d.js';
 import { GameAudio } from './src/audio.js';
 import { IAAAdapter } from './src/iaa.js';
-import { FURNITURE_ITEMS, HOME_THEMES, SHINY_MESSAGE, BGM_TRACKS } from './src/config.js';
+import { FURNITURE_ITEMS, HOME_THEMES, MERGE_PIGS, SHINY_MESSAGE, BGM_TRACKS } from './src/config.js';
 import { chapterFor } from './src/progression.js';
 import { WxStorage } from './wxStorage.js';
 import { WxUI } from './wxUI.js';
@@ -85,7 +85,7 @@ export class WxGameApp {
   }
   render(dt=0){this.ui.render(dt);}
   save(){this.lastSave=this.now();const ok=this.storage.write(this.model.save());if(!ok)this.notice('存档暂存失败，请保留本次游戏');return ok;}
-  notice(text,duration=2400){this.toast={text,until:this.now()+duration};}
+  notice(text,duration=2400){this.toast={text,until:this.now()+duration};if(this.modal==='home')this.homeNotice=text;}
   skipSplash(){if(this.screen!=='splash')return;this.screen='title';this.guideElapsed=0;this.render();}
   coinTransition(action){
     if(this.vfx.transitioning)return false;
@@ -113,7 +113,7 @@ export class WxGameApp {
   resetProgress(){
     if(this.modal!=='settings'||this.adBusy)return false;
     if(!this.resetPending){this.resetPending=true;this.render();return false;}
-    this.model.reset(this.now());this.roundStarted=false;this.settlementTracked=false;this.lastSpeedBonus=0;
+    this.model.reset(this.now());this.homeNotice=null;this.roundStarted=false;this.settlementTracked=false;this.lastSpeedBonus=0;
     this.residents=[];this.scratchCells.clear();this.scratchEvent=null;this.scene.resetView();this.scene.sync(this.model.state);
     this.backToTitle();return true;
   }
@@ -163,7 +163,7 @@ export class WxGameApp {
     this.pointer={...p,startX:p.x,startY:p.y,time:this.now(),mode:'pending',hit};
     if(hit){this.pointer.mode='button';this.render();return;}
     if(this.screen==='play'&&!this.modal&&this.model.state.events.active){this.pointer.mode='event';this.eventAt(p);return;}
-    if(this.modal==='home'&&!this.drawer&&this.renameSlot===null){this.pointer.mode='care';this.careAt(p,false);return;}
+    if(this.modal==='home'&&this.model.state.tutorial.homeWelcomed&&!this.drawer&&this.renameSlot===null){this.pointer.mode='care';this.careAt(p,false);return;}
     if(this.screen!=='play'||this.modal||this.model.state.phase==='settled'){this.pointer=null;return;}
     if(p.y<this.stageTop||p.y>this.stageTop+this.stageHeight){this.pointer=null;return;}
     if(this.scene.pick(p.x,p.y-this.stageTop)){this.pointer.mode='smash';this.hitAt(p.x,p.y);}
@@ -248,6 +248,12 @@ export class WxGameApp {
       }
     }
     if(this.model.state.events.active&&this.pointer?.mode!=='event')this.touchCancel();
+    for(const e of events){
+      if(!['adopt','merge'].includes(e.kind))continue;
+      const spec=MERGE_PIGS[e.level-1];
+      this.homeNotice=`${e.kind==='merge'?'合成进化！获得 ':'获得新伙伴：'}Lv.${e.level} ${spec.name}（¥${spec.ratePerMinute}/分）！${e.shiny?' '+SHINY_MESSAGE:''}`;
+      this.notice(this.homeNotice);this.audio.play(e.kind==='merge'?'merge':'oink');
+    }
     this.scene.sync(this.model.state);
   }
   next(){if(this.vfx.transitioning||this.celebrationRemaining>0||this.adBusy||this.modal==='perks')return;this.coinTransition(()=>this.advanceRound());}
@@ -284,8 +290,13 @@ export class WxGameApp {
   checkIn(multiplier=1){const result=this.model.claimCheckIn(multiplier,this.now());if(result.ok){this.notice(`第 ${result.day} 天已领：${result.reward.name}`);this.audio.play('jackpot');this.save();}return result;}
   share(){this.host.shareAppMessage?.({title:'月底救急：狂砸小猪罐 · 来我的涂鸦小屋做客',query:'from=stamina'});this.notice('分享面板已打开，返回可继续游戏');}
   claimRent(multiplier=1){const n=this.model.claimHome(multiplier,this.now());this.notice(n?`房租到账 +¥${n.toLocaleString('zh-CN')}`:'小猪正在攒房租');if(n)this.audio.play('coin');this.save();return n;}
-  nextHomeGuide(){if(this.model.state.tutorial.homeGuideStep===0)this.model.advanceHomeGuide();else this.model.markHomeVisited();this.save();this.render();}
-  openHomeDrawer(name){this.touchCancel();this.drawer=name;this.bath=false;this.model.markHomeVisited();this.save();}
+  claimHomeWelcome(){
+    const result=this.model.claimHomeWelcome(this.now());if(!result.ok)return result;
+    this.audio.play('jackpot');this.audio.play('oink');this.notice('获得初始搭档：呆萌奶猪 + 布丁仓鼠！');
+    this.save();this.render();return result;
+  }
+  nextHomeGuide(){if(!this.model.state.tutorial.homeWelcomed)return;if(this.model.state.tutorial.homeGuideStep===0)this.model.advanceHomeGuide();else this.model.markHomeVisited();this.save();this.render();}
+  openHomeDrawer(name){if(!this.model.state.tutorial.homeWelcomed)return;this.touchCancel();this.drawer=name;this.bath=false;this.model.markHomeVisited();this.save();}
   scoop(id=null){const r=this.model.scoopPoop(id,this.now());if(r.ok){this.track('home_care',{action:'scoop'});this.sweeps.push({...r,age:0});this.audio.play('scoop');this.notice('地板干净啦 +¥15');this.save();}return r;}
   feed(kind='apple'){const r=this.model.feedResidents(kind,this.now());this.track('home_care',{action:'feed'});this.snack={kind,age:0};this.audio.play('eat');this.notice('开饭啦！');this.save();return r;}
   careAt(p,moving){
@@ -307,7 +318,7 @@ export class WxGameApp {
   selectNest(index){
     if(this.selectedNest===null){if(this.model.state.home.nest[index])this.selectedNest=index;return;}
     const events=this.model.mergePigs(this.selectedNest,index,this.now());this.selectedNest=null;
-    if(events.length){this.audio.play('merge');this.notice(`合成 Lv.${events[0].level}！`);this.handle(events);this.save();}else this.notice('点两只同级猪合成');
+    if(events.length){this.handle(events);this.save();}else this.notice('点两只同级猪合成');
   }
   openRename(slot){if(!this.model.state.home.nest[slot])return;this.selectedNest=null;this.renameSlot=slot;this.render();}
   rename(name){
@@ -321,7 +332,7 @@ export class WxGameApp {
       success:result=>{if(!this.destroyed&&this.renameSlot===slot&&result.confirm)this.rename(result.content);},
       fail:()=>this.notice('输入框暂不可用，可先选个可爱昵称')});
   }
-  adopt(){const e=this.model.adoptBaby(this.now());this.notice(e.length?'奶猪入住！':'金币不足或猪窝已满');this.handle(e);this.save();}
+  adopt(){const e=this.model.adoptBaby(this.now());if(!e.length)this.notice('金币不足或猪窝已满');this.handle(e);this.save();}
   furniture(id){const owned=this.model.state.home.ownedItems.includes(id),ok=owned?this.model.equipFurniture(id,this.now()):this.model.buyFurniture(id,this.now());if(ok){this.audio.play('upgrade');this.save();}else this.notice('尚未解锁或金币不足');return ok;}
   get theme(){return HOME_THEMES[this.themeIndex];}
   get furnitureItems(){return FURNITURE_ITEMS.filter(f=>f.themeId===this.theme.id);}

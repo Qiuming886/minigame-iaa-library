@@ -38,7 +38,8 @@ export const ICONS = Object.freeze({
   tile:[path('M 5 2 L 21 3 L 20 22 L 4 21 Z',cream),path('M 8 7 L 17 7 L 17 14 L 8 14 Z M 12 4 L 12 19')],
   gym:[path('M 7 12 L 17 12 M 3 7 L 7 7 L 7 18 L 3 18 Z M 17 6 L 21 6 L 21 18 L 17 18 Z',mint)],
   pot:[path('M 3 12 L 21 12 Q 22 23 12 22 Q 2 23 3 12 Z',pink),path('M 1 14 L 3 14 M 21 14 L 23 14 M 7 8 Q 4 5 8 2 M 13 8 Q 10 5 14 2 M 19 8 Q 16 5 20 2')],
-  infinity:[path('M 12 12 C -2 -6 -2 30 12 12 C 26 -6 26 30 12 12')]
+  infinity:[path('M 12 12 C -2 -6 -2 30 12 12 C 26 -6 26 30 12 12')],
+  lock:[path('M 7 11 L 7 7 C 7 2.5 17 2.5 17 7 L 17 11'),path('M 4 11 L 20 11 L 19 22 L 5 22 Z',gold),path('M 12 15 L 12 18')]
 });
 export function iconSVG(name, className = '') {
   const parts=ICONS[name]||ICONS.sparkle;

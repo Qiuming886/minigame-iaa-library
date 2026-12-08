@@ -164,7 +164,7 @@ test('Native check-in popup claims once; completed video doubles and cancelled v
 });
 
 test('Home touch scoops poop, bath scrubs residents, feeds, collects rent and opens eight-slot merging',t=>{
-  const f=setup(t),a=f.app;a.skipSplash();a.playFromTitle();a.update(.55);f.click('back-title');a.model.state.maxStage=2;a.model.markHomeVisited();f.click('title-home');const p=a.model.state.home.care.poops[0],r=a.roomRect;
+  const f=setup(t),a=f.app;a.skipSplash();a.playFromTitle();a.update(.55);f.click('back-title');a.model.state.maxStage=2;a.model.state.tutorial.homeWelcomed=true;a.model.markHomeVisited();f.click('title-home');const p=a.model.state.home.care.poops[0],r=a.roomRect;
   f.tap(r.x+p.x*r.scale,r.y+p.y*r.scale);assert.equal(a.model.state.home.care.poops.length,0);assert.equal(a.model.state.home.care.scoopCount,1);assert.ok(a.sweeps.length);
   a.model.state.home.care.clean=10;f.click('bath');const resident=a.residents[0];f.start(r.x+resident.drawX*r.scale,r.y+resident.drawY*r.scale);f.advance(.12);f.move(r.x+(resident.drawX+4)*r.scale,r.y+resident.drawY*r.scale);f.end(r.x+resident.drawX*r.scale,r.y+resident.drawY*r.scale);assert.ok(a.model.state.home.care.clean>23.99);assert.ok(a.bubbles.length);
   a.model.state.home.care.hunger=20;f.click('feed');assert.ok(Math.abs(a.model.state.home.care.hunger-48)<.01);assert.ok(a.snack);
@@ -174,7 +174,7 @@ test('Home touch scoops poop, bath scrubs residents, feeds, collects rent and op
 });
 
 test('Home furniture drawer offers all 36 items, exact unlocks, buying, swapping and unequipping',t=>{
-  const f=setup(t),a=f.app;a.skipSplash();a.playFromTitle();a.update(.55);a.model.state.wallet=1e9;a.model.state.maxStage=2;a.open('home');f.click('shop');
+  const f=setup(t),a=f.app;a.skipSplash();a.playFromTitle();a.update(.55);a.model.state.wallet=1e9;a.model.state.maxStage=2;a.open('home');f.click('home-welcome-claim');f.click('shop');
   for(let i=0;i<6;i++){
     assert.equal(a.theme.id,HOME_THEMES[i].id);const spec=a.furnitureItems[0];
     if(i>0){a.model.state.stage=1;assert.equal(a.furniture(spec.id),false);}

@@ -20,7 +20,14 @@ export class HomeView {
     $('rename-random').addEventListener('click',()=>{this.renameInput.value=PIG_NICKNAMES[Math.floor(Math.random()*PIG_NICKNAMES.length)];this.renameInput.focus();});
     $('rename-form').addEventListener('submit',e=>{e.preventDefault();this.confirmRename();});
     this.guideStep=model.state.tutorial.homeGuideStep;
-    $('home-guide-next').addEventListener('click',()=>{if(this.guideStep===0)this.model.advanceHomeGuide();else this.model.markHomeVisited();this.changed();});
+    this.welcome=$('home-welcome');this.welcome.hidden=true;
+    $('home-welcome-claim').addEventListener('click',()=>{
+      this.audio.unlock();const result=this.model.claimHomeWelcome();if(!result.ok)return;
+      this.audio.play('jackpot');this.audio.play('oink');this.sayCare('获得初始搭档：呆萌奶猪 + 布丁仓鼠！');
+      this.changed();$('home-guide-next').focus();
+    });
+    this.welcome.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();$('home-welcome-claim').focus();}});
+    $('home-guide-next').addEventListener('click',()=>{if(!this.model.state.tutorial.homeWelcomed)return;if(this.guideStep===0)this.model.advanceHomeGuide();else this.model.markHomeVisited();this.changed();});
     this.modal.hidden=true;this.selected=null;this.tab='nest';this.drawerOpen=false;this.themeId=HOME_THEMES[0].id;this.themeButtons=[];this.lastFrame=-1;this.claiming=false;this.slots=[];this.cards=[];this.flash=null;
     this.claim=$('home-claim');this.double=$('home-double');this.bubble=$('home-bubble');this.residents=[];this.residentClock=null;this.pokeCount=0;
     this.bathMode=false;this.bubbles=[];this.careEffects=[];this.floatTexts=[];this.activeSnack=null;this.snackIndex=0;this.lastScrub=-Infinity;this.roomPointer=null;this.suppressBathClickUntil=0;
@@ -68,7 +75,7 @@ export class HomeView {
       $('home-theme-tabs').append(button);this.themeButtons.push({button,theme});
     }
     this.adopt.addEventListener('click',()=>{
-      this.audio.unlock();const events=this.model.adoptBaby();this.onEvents(events);this.status.textContent=events.length?'奶猪入住啦':'腾空位或攒金币';this.shinyFeedback(events);this.changed();
+      this.audio.unlock();const events=this.model.adoptBaby();this.onEvents(events);if(events.length)this.acquisitionFeedback(events);else this.status.textContent='腾空位或攒金币';this.changed();
     });
     for(let i=0;i<NEST_SLOTS;i++){
       const button=document.createElement('button'),canvas=document.createElement('canvas'),label=document.createElement('span');
@@ -102,6 +109,7 @@ export class HomeView {
   }
   get isOpen(){return !this.modal.hidden;}
   get renameOpen(){return !this.renameDialog.hidden;}
+  get welcomeOpen(){return !this.welcome.hidden;}
   openRename(slot){
     if(!this.model.state.home.nest[slot])return;
     this.selected=null;this.drag=null;this.renameSlot=slot;this.renameInput.value=this.model.state.home.pigNames[slot];
@@ -115,11 +123,21 @@ export class HomeView {
   }
   shinyFeedback(events){
     if(!events.some(e=>e.shiny))return;
-    this.sayCare(SHINY_MESSAGE);this.floatCare(SHINY_MESSAGE,180,175);this.audio.play('jackpot');
+    this.floatCare(SHINY_MESSAGE,180,175);this.audio.play('jackpot');
   }
-  open(){if(!this.model.isHomeUnlocked)return;this.drawerOpen=false;this.residentClock=null;this.returnFocus=document.activeElement;this.model.accrueHome();this.modal.hidden=false;this.render();this.lastFrame=-1;this.update(performance.now());document.getElementById('home-close').focus();this.onChange();}
+  acquisitionFeedback(events){
+    for(const e of events){
+      if(!['adopt','merge'].includes(e.kind))continue;
+      const spec=MERGE_PIGS[e.level-1];
+      this.sayCare(`${e.kind==='merge'?'合成进化！获得 ':'获得新伙伴：'}Lv.${e.level} ${spec.name}（¥${spec.ratePerMinute}/分）！${e.shiny?' '+SHINY_MESSAGE:''}`);
+      this.audio.play(e.kind==='merge'?'merge':'oink');
+    }
+    this.shinyFeedback(events);
+  }
+  open(){if(!this.model.isHomeUnlocked)return;this.drawerOpen=false;this.residentClock=null;this.returnFocus=document.activeElement;this.model.accrueHome();this.modal.hidden=false;this.render();this.lastFrame=-1;this.update(performance.now());document.getElementById(this.welcomeOpen?'home-welcome-claim':'home-close').focus();this.onChange();}
   close(){if(this.claiming)return;this.closeRename();this.clearCareInteraction();this.modal.hidden=true;this.selected=null;this.returnFocus?.focus();this.onChange();}
   toggleDrawer(tab){
+    if(!this.model.state.tutorial.homeWelcomed)return;
     this.setBathMode(false);
     this.drawerOpen=!(this.drawerOpen&&this.tab===tab);this.tab=tab;if(this.drawerOpen&&!this.model.state.tutorial.homeVisited){this.model.markHomeVisited();this.onChange();}this.render();
   }
@@ -254,9 +272,8 @@ export class HomeView {
   }
   merge(from,to){
     this.audio.unlock();const events=this.model.mergePigs(from,to);this.selected=null;
-    if(events.length){this.flash={slot:to,until:performance.now()+800};this.status.textContent='合成成功！'+MERGE_PIGS[events[0].level-1].name+'入住。';this.audio.play('merge');this.onEvents(events);}
+    if(events.length){this.flash={slot:to,until:performance.now()+800};this.onEvents(events);this.acquisitionFeedback(events);}
     else this.status.textContent='需同级 · 最高 Lv.8';
-    this.shinyFeedback(events);
     this.changed();
   }
   async collect(double){
@@ -285,12 +302,18 @@ export class HomeView {
   render(){
     const $=id=>document.getElementById(id),s=this.model.state,h=s.home;
     this.guideStep=s.tutorial.homeGuideStep;
-    $('home-guide').hidden=s.tutorial.homeVisited;
+    const welcoming=!s.tutorial.homeWelcomed,guiding=!welcoming&&!s.tutorial.homeVisited;
+    this.welcome.hidden=!welcoming;
+    // Keep the welcome card as the only keyboard/pointer interaction surface.
+    for(const child of this.card.children)child.inert=welcoming&&child!==this.welcome;
+    $('home-guide').hidden=!guiding;
+    $('home-care-dock').classList.toggle('guide-pulse',guiding&&this.guideStep===0);
+    for(const tab of ['nest','shop'])$('tab-'+tab).classList.toggle('guide-pulse',guiding&&this.guideStep===1);
     $('home-guide-text').textContent=this.guideStep===0?'新手引导 1/2：点右侧洗澡/铲屎/喂食，开心房租 ×1.3！':'新手引导 2/2：点下方「猪窝」领养合成、「装修」买家具永久加砸猪金币！';
     $('home-guide-next').textContent=this.guideStep===0?'下一步':'知道了!';
     this.card.classList.toggle('drawer-open',this.drawerOpen);
     this.drawer.classList.toggle('shop-drawer',this.tab==='shop');
-    this.drawer.setAttribute('aria-hidden',String(!this.drawerOpen));this.drawer.inert=!this.drawerOpen;
+    this.drawer.setAttribute('aria-hidden',String(!this.drawerOpen));this.drawer.inert=welcoming||!this.drawerOpen;
     $('nest-panel').hidden=this.tab!=='nest';
     $('shop-panel').hidden=this.tab!=='shop';
     this.shop.hidden=this.tab!=='shop';
@@ -300,7 +323,7 @@ export class HomeView {
     }
     $('home-wallet').innerHTML=`${iconSVG('coin')}钱包 ¥${Math.floor(s.wallet).toLocaleString('zh-CN')}`;
     $('home-bonus').textContent=`¥${number(this.model.homeRatePerMinute)}/分 · 砸猪 +${number(this.model.homeBonus*100)}%`;
-    this.themeButtons.forEach(({button,theme})=>{const active=theme.id===this.themeId;button.classList.toggle('selected',active);button.setAttribute('aria-pressed',String(active));});
+    this.themeButtons.forEach(({button,theme})=>{const active=theme.id===this.themeId,open=this.model.isThemeUnlocked(theme.id);button.classList.toggle('selected',active);button.classList.toggle('locked',!open);button.innerHTML=open?theme.shortName:`${iconSVG('lock','lock-icon')} ${theme.shortName}`;button.setAttribute('aria-pressed',String(active));});
     const theme=HOME_THEMES.find(t=>t.id===this.themeId),progress=this.model.setProgress(this.themeId);
     const unlocked=this.model.isThemeUnlocked(theme.id);
     $('home-set-progress').textContent=`${theme.name} ${progress.owned}/${progress.total} · 齐套房租 +${number((theme.rentMultiplier-1)*100)}% / 砸猪 +${number(theme.smashBonus*100)}%${unlocked?'':` · 第${theme.unlockStage}关解锁`}`;
@@ -315,12 +338,13 @@ export class HomeView {
       rename.hidden=!lv;rename.setAttribute('aria-label',`给${name||'小猪'}改名`);
     });
     this.cards.forEach(({button,label,spec})=>{
-      const owned=h.ownedItems.includes(spec.id),equipped=h.equipped[spec.slot]===spec.id;
+      const owned=h.ownedItems.includes(spec.id),equipped=h.equipped[spec.slot]===spec.id,locked=!owned&&!unlocked;
       button.hidden=spec.themeId!==this.themeId;button.disabled=!owned&&(!unlocked||s.wallet<spec.price);
-      button.classList.toggle('owned',owned);button.classList.toggle('equipped',equipped);
-      const state=equipped?'已装':owned?'换上':!unlocked?`第${theme.unlockStage}关解锁`:'购买';
+      button.classList.toggle('owned',owned);button.classList.toggle('equipped',equipped);button.classList.toggle('locked',locked);
+      const state=equipped?'已装':owned?'换上':locked?`${iconSVG('lock','lock-icon')}第${theme.unlockStage}关解锁`:'购买';
+      const plainState=equipped?'已装':owned?'换上':locked?`第${theme.unlockStage}关解锁`:'购买';
       label.innerHTML=`${spec.name}\n${iconSVG('coin')}¥${spec.price.toLocaleString('zh-CN')} · +¥${number(spec.ratePerMinute)}/分\n${state}`;
-      button.setAttribute('aria-label',`${spec.name}，${SLOT_NAMES[spec.slot]}，${state}${equipped?'，点击卸下':owned?'，已拥有':''}，${owned?'':`价格${spec.price}元，`}每分钟加${spec.ratePerMinute}元，${spec.note}`);
+      button.setAttribute('aria-label',`${spec.name}，${SLOT_NAMES[spec.slot]}，${plainState}${equipped?'，点击卸下':owned?'，已拥有':''}，${owned?'':`价格${spec.price}元，`}每分钟加${spec.ratePerMinute}元，${spec.note}`);
       button.setAttribute('aria-pressed',String(equipped));
     });
     this.renderBank();

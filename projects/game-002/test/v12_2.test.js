@@ -160,7 +160,7 @@ test('V12.2 WeChat splash -> title -> play, no countdown or hidden-stage taps wh
 });
 
 for(const [entry,modal] of [['home','home'],['album','album'],['checkin','checkin']])test(`V12.2 WeChat title ${entry} shortcut and close return to title`,t=>{
-  const f=native(t);if(entry==='home')f.app.model.state.maxStage=2;f.app.skipSplash();f.click('title-'+entry);assert.equal(f.app.modal,modal);assert.equal(f.app.screen,'title');assert.equal(f.app.model.state.stamina,5);f.click('close');assert.equal(f.app.modal,null);assert.equal(f.app.screen,'title');
+  const f=native(t);if(entry==='home')f.app.model.state.maxStage=2;f.app.skipSplash();f.click('title-'+entry);if(entry==='home')f.click('home-welcome-claim');assert.equal(f.app.modal,modal);assert.equal(f.app.screen,'title');assert.equal(f.app.model.state.stamina,5);f.click('close');assert.equal(f.app.modal,null);assert.equal(f.app.screen,'title');
 });
 
 for(const paid of [false,true])test(`V12.2 WeChat saved ${paid?'paid':'failed'} round continues correct stage`,t=>{
@@ -225,7 +225,7 @@ for(const [entry,modal,close] of [['home','home-modal','home-close'],['album','a
 
 for(const entry of ['home','album','checkin'])test(`V12.2 WeChat saved scratch survives title ${entry} shortcut and closing`,t=>{
   const model=new GameModel(null,()=>.99,now);model.startRound(now);model.startEvent('scratch');if(entry==='home')model.state.maxStage=2;
-  const f=native(t,{model}),reward=model.state.events.active.reward;f.app.skipSplash();f.click('title-'+entry);
+  const f=native(t,{model}),reward=model.state.events.active.reward;f.app.skipSplash();f.click('title-'+entry);if(entry==='home')f.click('home-welcome-claim');
   assert.equal(f.app.modal,entry);f.app.update(.1);assert.equal(model.state.events.active.reward,reward);
   assert.equal(model.state.album.length,0,'covered stage does not count as encountered');f.click('close');assert.equal(f.app.modal,null);assert.equal(model.state.events.active.reward,reward);
 });
