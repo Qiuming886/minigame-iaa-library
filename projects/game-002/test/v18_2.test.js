@@ -124,5 +124,5 @@ test('V18.2: H5 companion illustrations, live feedback and reduced-motion static
   const welcome=html.slice(html.indexOf('<section id="home-welcome"'),html.indexOf('<section id="rename-dialog"'));
   for(const text of ['小屋开张大礼包！','data-doodle="pig"','data-doodle="hamster"','免费入住猪窝，每分钟躺赚 ¥6 房租！','升级「打工仓鼠」技能还会上场自动敲罐！','收下搭档，开始经营！'])assert.ok(welcome.includes(text),text);
   assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{\.guide-pulse\{animation:none;box-shadow:/);
-  assert.match(css,/\.home-guide\{border:3px solid #2b2420;background:#ffe59a/);
+  assert.match(css,/\.home-guide\{border:1\.8px solid var\(--ui-border-soft\);background:var\(--ui-paper-tint\)/);
 });

@@ -94,7 +94,7 @@ for(const settled of [false,true])test(`V18 WeChat return from ${settled?'settle
 
 for(const [width,height] of [[320,568],[375,667],[430,932]])test(`V18 native hub, check-in, settings and receipt fit ${width}×${height}`,t=>{
   const f=native(t,{width,height}),a=f.app;
-  const safe=()=>{for(const b of a.hits){assert.ok(b.w>=44&&b.h>=44,b.id);assert.ok(b.x>=0&&b.x+b.w<=width,b.id);assert.ok(b.y>=a.safeTop&&b.y+b.h<=a.bottom,b.id);}assert.equal(a.c.depth,0);};
+  const safe=()=>{for(const b of a.hits){const minHeight=['next','checkin-claim','checkin-double','double-earnings','extend'].includes(b.id)?48:44;assert.ok(b.w>=44&&b.h>=minHeight,b.id);assert.ok(b.x>=0&&b.x+b.w<=width,b.id);assert.ok(b.y>=a.safeTop&&b.y+b.h<=a.bottom,b.id);}assert.equal(a.c.depth,0);};
   safe();f.click('title-checkin');safe();a.c.calls=[];a.render();
   const days=a.c.calls.filter(c=>c[0]==='fillText'&&/^第 [1-7] 天/.test(c[1]));assert.equal(days.length,7);
   assert.equal(days[0][3],days[1][3]);assert.equal(days[1][3],days[2][3]);assert.equal(days[3][3],days[5][3]);assert.ok(days[6][3]>days[5][3]);

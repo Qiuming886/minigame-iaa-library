@@ -1,4 +1,16 @@
-:root{font-family:"Kaiti","STKaiti","HanziPen SC","KaiTi","PingFang SC",cursive;color:#2b2420;background:#d8ccb4}
+:root{
+  --ui-ink:#5c3d28;
+  --ui-ink-soft:#8a6c52;
+  --ui-paper:#fffaf0;
+  --ui-paper-tint:#f6ebd5;
+  --ui-border-soft:#cbb38e;
+  --ui-primary:#e8735b;
+  --ui-primary-shadow:#a54332;
+  --ui-gold:#f5cc5d;
+  --ui-gold-shadow:#b98b28;
+  --ui-mint:#cde2d3;
+  --ui-danger:#c6473f;
+font-family:"Kaiti","STKaiti","HanziPen SC","KaiTi","PingFang SC",cursive;color:#2b2420;background:#d8ccb4}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden}
 body{display:grid;place-items:center;background:radial-gradient(circle,#f3e9d4,#c8baa0)}
@@ -509,7 +521,7 @@ button:focus-visible,#title-art:focus-visible,#home-room:focus-visible{outline:3
 .home-companion p{margin:6px 0 0;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
 #home-welcome-claim{width:100%;min-height:48px;margin-top:8px;background:#f4cd58;border:2px solid #2b2420;font-size:16px;line-height:1.4}
 #home-welcome-claim:focus-visible{outline:3px solid #527f73;outline-offset:3px}
-.home-guide{border:3px solid #2b2420;background:#ffe59a;box-shadow:2px 3px #2b242033}
+.home-guide{border:1.8px solid var(--ui-border-soft);background:var(--ui-paper-tint);box-shadow:0 2px 0 rgba(92,61,40,.14)}
 .guide-pulse{outline:3px solid #d99a14;outline-offset:3px;animation:home-guide-pulse 1.35s ease-in-out infinite}
 .home-care-dock.guide-pulse{border-radius:26px}
 @keyframes home-guide-pulse{0%,100%{box-shadow:0 0 0 3px #f4cd5877}50%{box-shadow:0 0 0 9px #f4cd5822}}
@@ -527,3 +539,128 @@ button:focus-visible,#title-art:focus-visible,#home-room:focus-visible{outline:3
 #home-unlock-go{background:#f4cd58;border:2px solid #2b2420;box-shadow:2px 3px #c86b55;font-size:18px;font-weight:800}
 #home-unlock-later{background:#fff9ec;border:1px solid #bba58b;box-shadow:none;font-size:14px;color:#6c5440}
 .home-unlock-card button:focus-visible{outline:3px solid #527f73;outline-offset:3px}
+
+
+/* V19 Warm Sketchbook: shared surfaces and semantic actions.
+   Scope these rules to game UI; the V18 title composition and artwork stay intact. */
+.result,.stamina-modal,.ad-preview,.rewards-modal,.album-modal,.roadmap-modal,
+.home-modal,.scratch-modal,.rename-dialog,.home-welcome{
+  background:rgba(58,42,28,.52);backdrop-filter:blur(2px);
+}
+.rewards-card,.result-card,.album-book,.roadmap-card,.stamina-card,.home-card,
+.rename-card,.home-unlock-card,.home-welcome-card,.scratch-card,.ad-card{
+  background:var(--ui-paper);color:var(--ui-ink);border:2.5px solid var(--ui-ink);
+  border-radius:18px 20px 17px 19px;
+  box-shadow:0 7px 0 rgba(92,61,40,.18),0 18px 34px rgba(58,40,24,.28);
+  padding:20px 16px;clip-path:none;filter:none;
+}
+.result-card::before,.result-card::after,.stamina-card::before,.stamina-card::after,
+.ad-card::before,.ad-card::after{content:none}
+/* The room is a full-height canvas with pinned rent and drawer controls. */
+.home-card{padding:6px 7px 0}
+.rewards-card small,.skill small,.skill b span,.home-heading small,.home-savings span,
+.home-status,.nest-help,.home-set-progress,.home-bonds,.home-welcome-intro,
+.home-companion small,.home-unlock-card p,.settings-danger p,#album-summary,
+.album-card small,.roadmap-state,.scratch-pool{color:var(--ui-ink-soft)}
+.home-welcome-card h3,.home-unlock-card h2,.home-care-bars,.roadmap-node{color:var(--ui-ink)}
+.rewards-card .doodle-icon,.result-card .doodle-icon,.album-book .doodle-icon,
+.roadmap-card .doodle-icon,.stamina-card .doodle-icon,.home-card .doodle-icon,
+.home-unlock-card .doodle-icon,.scratch-card .doodle-icon,.hud .doodle-icon{stroke:var(--ui-ink)}
+
+/* Quiet controls establish the base; explicit action tiers override it below. */
+.game .paper-button,.game .rewards-card button,.game .album-book button,
+.game .home-tabs button,.game .home-theme-tabs button,.game .home-guide button,
+.game .ad-card button,.game .result-album,.game .result-actions button,
+.game :is(#stamina-tree,#rename-cancel,#result-back-title,#home-unlock-later){
+  background:var(--ui-paper-tint);color:var(--ui-ink);border:1.8px solid var(--ui-border-soft);
+  border-radius:12px;box-shadow:0 2px 0 rgba(92,61,40,.14);font-weight:800;clip-path:none;filter:none;
+}
+.game :is(#next,#checkin-claim,#home-unlock-go,#home-welcome-claim,#home-claim){
+  --button-shadow:var(--ui-primary-shadow);
+  background:var(--ui-primary);color:var(--ui-paper);border:2.2px solid var(--ui-ink);
+  border-radius:14px;box-shadow:0 4px 0 var(--button-shadow);font-weight:900;min-height:48px;
+}
+.game :is(#double-earnings,#checkin-double,#perk-all,#stamina-ad,#home-double,#extend),
+.game .reward-video,.game .rewards-card .reward-video{
+  --button-shadow:var(--ui-gold-shadow);
+  background:var(--ui-gold);color:var(--ui-ink);border:2.2px solid var(--ui-ink);
+  border-radius:14px;box-shadow:0 4px 0 var(--button-shadow);font-weight:900;min-height:48px;
+  clip-path:none;
+}
+.game :is(#next,#checkin-claim,#home-unlock-go,#home-welcome-claim,#home-claim,
+#double-earnings,#checkin-double,#perk-all,#stamina-ad,#home-double,#extend):active:not(:disabled),
+.game .reward-video:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--button-shadow)}
+.game :is(#welfare-close,#settings-close,#album-close,#roadmap-close,#stamina-close,#home-close){
+  background:var(--ui-paper-tint);border:1.8px solid var(--ui-border-soft);border-radius:999px;
+  color:var(--ui-ink);font-weight:800;box-shadow:none;clip-path:none;min-width:44px;min-height:44px;
+}
+.game #reset{background:#fdf0ee;color:var(--ui-danger);border:1.8px solid #d98c86;border-radius:12px;box-shadow:none}
+.game :is(.paper-button,.reward-video,.rewards-card button,.result-actions button,.stamina-ad,.stamina-tree):disabled{
+  opacity:.52;box-shadow:none;transform:none;cursor:default;
+}
+.game :is(.welfare-tabs button[aria-selected="true"],.home-tabs button.selected,
+.home-theme-tabs button.selected,.roadmap-chapters [aria-pressed="true"]){
+  background:var(--ui-gold);border-color:var(--ui-ink);color:var(--ui-ink);
+}
+.game #settings-music[aria-pressed="true"]{background:var(--ui-mint)}
+.settings-danger,.daily-quest,.album-badges,.roadmap-nodes,.drawer-heading{border-color:var(--ui-border-soft)}
+
+/* Receipt: earnings first, then one coral next action and a quiet upgrade grid. */
+#result-earned{font-size:32px;color:#c9493b}
+#result-earned>div{padding:12px 8px;background:#fff3d4;border:1.8px solid #e0be70;border-radius:16px}
+#result-earned strong{font-size:32px}
+#result-earned .result-wallet{background:var(--ui-paper-tint);border-color:var(--ui-border-soft);color:var(--ui-ink)}
+#result-earned small{color:var(--ui-ink-soft)}
+.skills{gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.skills .skill{background:#fffdf7;border:1.8px solid #d9c4a1;border-radius:12px;box-shadow:0 3px 0 rgba(92,61,40,.1);clip-path:none;color:var(--ui-ink)}
+.skills .skill:not(:disabled){border-color:var(--ui-ink)}
+.skills .skill em{color:#c9493b}.skills .skill:disabled em{color:var(--ui-ink-soft)}
+.skills .skill:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(92,61,40,.1)}
+.skills .skill:disabled{box-shadow:none}
+
+.checkin-grid{gap:9px}
+.checkin-card{border-radius:13px;border:1.8px solid var(--ui-border-soft);background:#fffdf7}
+.checkin-card>.doodle-icon{width:28px;height:28px}
+.checkin-card.today{background:#fff3cf;border:2.5px solid #d4941d;box-shadow:0 0 0 3px rgba(245,204,93,.22)}
+.checkin-card.claimed{background:var(--ui-paper-tint);color:var(--ui-ink-soft)}
+.checkin-card.checkin-day7{background:linear-gradient(90deg,#fff1c2,#ffe394);border:2.2px solid var(--ui-ink)}
+.checkin-stamp{color:var(--ui-danger);border-color:var(--ui-danger)}
+.game .perk-choices .perk-choice{background:#fffdf7;border:2px solid var(--ui-border-soft);border-radius:14px;box-shadow:0 3px 0 rgba(92,61,40,.12);padding:14px 16px}
+.perk-choice b{color:var(--ui-ink)}
+.perk-choice small{color:var(--ui-ink-soft)}
+
+.home-heading,.home-tabs{background:var(--ui-paper);border-color:var(--ui-border-soft)}
+.home-drawer{background:var(--ui-paper);border:2px solid var(--ui-ink);border-radius:12px 12px 0 0;box-shadow:0 -3px 0 rgba(92,61,40,.14)}
+.nest-slot,.furniture-card,.home-companion,.home-savings,.home-guide,.home-care-bars span{
+  background:#fffdf7;border:1.8px solid var(--ui-border-soft);border-radius:12px;color:var(--ui-ink);
+}
+.nest-slot.selected{background:var(--ui-gold);border-color:var(--ui-ink)}
+.furniture-card span{color:var(--ui-ink-soft)}
+.furniture-card.owned,.furniture-card.equipped,.home-care-dock button[aria-pressed="true"]{background:var(--ui-mint);border-color:var(--ui-ink-soft)}
+.furniture-card.locked,.home-theme-tabs button.locked{background:var(--ui-paper-tint);border-color:var(--ui-border-soft);color:var(--ui-ink-soft);border-style:dashed}
+.home-care-dock button{background:var(--ui-paper-tint);border-color:var(--ui-border-soft);color:var(--ui-ink)}
+.home-stage .home-bubble{background:var(--ui-paper);border-color:var(--ui-border-soft);color:var(--ui-ink);box-shadow:0 3px 0 rgba(92,61,40,.12)}
+.home-guide{padding:8px;gap:8px;background:var(--ui-paper-tint);box-shadow:0 2px 0 rgba(92,61,40,.14)}
+.home-guide button{flex-basis:62px}.home-companion{background:var(--ui-paper-tint)}
+.rename-card input{background:#fffdf7;border:1.8px solid var(--ui-border-soft);border-radius:12px;color:var(--ui-ink)}
+.album-card{background:var(--ui-paper-tint);border-color:var(--ui-border-soft);border-radius:12px}
+.album-card.found{background:#fffdf7;border-color:var(--ui-ink-soft)}
+.roadmap-heading{border-color:var(--ui-border-soft)}
+.roadmap-progress{border-color:var(--ui-border-soft);background:var(--ui-paper-tint);border-radius:999px;transform:none}
+.roadmap-progress span{background:var(--ui-mint);border-radius:999px}
+.roadmap-canvas{border-radius:12px}.scratch-surface{border-color:var(--ui-ink);border-radius:12px;overflow:hidden;background:var(--ui-gold)}
+.ad-meter{border-color:var(--ui-border-soft)}.ad-meter i{background:var(--ui-primary)}
+
+.hud{color:var(--ui-ink);filter:drop-shadow(0 2px 0 rgba(92,61,40,.14))}
+.hud::before{background:var(--ui-paper);clip-path:none;border-radius:0 0 18px 20px}
+.hud::after{border-color:var(--ui-border-soft)}
+.hud .stamina-pill b{color:var(--ui-ink)}
+.hud .timer{background:var(--ui-paper-tint);color:var(--ui-ink);border:1.8px solid var(--ui-border-soft);border-radius:14px;box-shadow:0 2px 0 rgba(92,61,40,.14);transform:none}
+.hud .timer.urgent{color:var(--ui-danger)}
+.hud .progress-track{background:var(--ui-paper-tint);border:1px solid var(--ui-border-soft);border-radius:999px;overflow:hidden}
+.hud .progress-track::before{content:none}
+.hud .progress-track span{top:0;height:100%;border-radius:999px;background:var(--ui-primary);transform:none}
+.actions{color:var(--ui-ink)}.actions::before{border-color:var(--ui-border-soft)}
+.action::before{border-color:var(--ui-ink)}.action::after{border-color:var(--ui-border-soft)}
+.action-icon svg{stroke:var(--ui-ink)}
+@media(prefers-reduced-motion:reduce){.hud .timer.urgent{animation:none}}
