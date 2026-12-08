@@ -2,7 +2,7 @@ import { drawIcon } from './src/icons.js';
 import { drawTitleLogo } from './src/titleLogo.js';
 import { TITLE_CAST } from './src/titleView.js';
 import { doodle, drawHamster, drawMergePig, drawPigPreview, drawTitleArt, TITLE_ART, titleRunnerPose } from './src/doodleStage.js';
-import { drawHomeUnlockPreview, drawRoomShell, drawDirtMarks, drawPoop, drawSnack, drawBathBubble, drawBroomSweep, drawFurniture, drawBathtubBack, drawBathtubFront, drawBathTowel } from './src/homeArt.js';
+import { drawResultHero, drawHomeUnlockPreview, drawRoomShell, drawDirtMarks, drawPoop, drawSnack, drawBathBubble, drawBroomSweep, drawFurniture, drawBathtubBack, drawBathtubFront, drawBathTowel } from './src/homeArt.js';
 import { drawRoadmapMap } from './src/roadmapView.js';
 import { roadmapFor } from './src/progression.js';
 import { SKILLS, CHECKIN_REWARDS, SCRATCH_REWARDS, rankFor, PIGS, PIG_NICKNAMES, MERGE_PIGS, PERKS, DAILY_QUESTS } from './src/config.js';
@@ -53,7 +53,11 @@ export class WxUI {
       if(!disabled&&!close&&!danger)this.rounded(x,y+4,w,h,radius,lip);
       this.rounded(x,y+dy,w,h,radius,fill,danger?'#d98c86':primary||video?UI.ink:card&&id.startsWith('upgrade-')&&!disabled?UI.ink:UI.border,primary||video?2.2:1.8);
     }else if(pressed)this.rounded(x,y,w,h,12,UI.tint);
-    icon ||= ({'back-title':'back','settings-open':'gear','title-settings':'gear','title-roadmap':'map','title-stamina':'bolt','settings-music':a.audio.muted?'muted':'music',home:'home','title-home':'home','title-album':'book','title-checkin':'gift',roadmap:'map','result-home':'home','result-album':'book',checkin:'gift',stamina:'bolt',mute:a.audio.muted?'muted':'music','title-music':a.audio.muted?'muted':'music','perk-all':'video','double-earnings':'video',extend:'video','stamina-ad':'video','checkin-double':'video','rent-double':'video',scoop:'broom',bath:'tub',feed:'apple','rename-custom':'pen',paw:'paw',shock:'grass',blast:'bolt'})[id];
+    if(id==='next'&&!a.reducedMotion&&!pressed){
+      c.save();c.globalAlpha=.08+.08*(1+Math.sin(a.elapsed*Math.PI*2/2.4))/2;
+      this.rounded(x+3,y+3,w-6,h-6,11,UI.paper);c.restore();
+    }
+    icon ||= ({'back-title':'back','settings-open':'gear','title-settings':'gear','title-roadmap':'map','title-stamina':'bolt','settings-music':a.audio.muted?'muted':'music',home:'home','title-home':'home','title-album':'book','title-checkin':'gift',roadmap:'map','result-back-title':'home','result-home':'home','result-album':'book',checkin:'gift',stamina:'bolt',mute:a.audio.muted?'muted':'music','title-music':a.audio.muted?'muted':'music','perk-all':'video','double-earnings':'video',extend:'video','stamina-ad':'video','checkin-double':'video','rent-double':'video',scoop:'broom',bath:'tub',feed:'apple','rename-custom':'pen',paw:'paw',shock:'grass',blast:'bolt'})[id];
     const perk=id.startsWith('perk-')&&!video,iconSize=perk?28:20;
     if(icon)drawIcon(c,icon,x+(label?(perk?16:7):(w-iconSize)/2),y+dy+(h-iconSize)/2-(plain?6:0),iconSize);
     const parts=label.split('\n');parts.forEach((part,i)=>{
@@ -69,6 +73,8 @@ export class WxUI {
   }
   render(dt){
     const a=this.a,c=this.c,s=a.model.state,w=a.width;
+    const motionKey=[a.screen,a.modal,a.modal==='home'&&!s.tutorial.homeWelcomed,s.phase==='settled'&&!a.celebrationRemaining,a.welfareTab].join('|');
+    if(motionKey!==this.motionKey){this.motionKey=motionKey;this.modalOpenedAt=a.elapsed;}
     a.vfx.update(a.hidden?0:dt,s.combo,s.fever);a.hits=[];
     c.setTransform(a.dpr,0,0,a.dpr,0,0);c.clearRect(0,0,w,a.height);c.fillStyle=P.paper;c.fillRect(0,0,w,a.height);
     if(a.screen==='splash'){this.splash();return;}
@@ -217,38 +223,64 @@ export class WxUI {
     const a=this.a,s=a.model.state,bw=(a.width-32-16)/3,y=a.bottom-58;
     [['paw','猫爪暴走',s.fury>0?`${Math.ceil(s.fury)}秒暴走`:s.charge>=55?'充能就绪':'视频补充'],['shock','震草惊猪',s.shockCooldown>0?`${Math.ceil(s.shockCooldown)}秒冷却`:'拍出全场小猪'],['blast','全屏狂爆',s.charge>=100?'充能就绪':`${s.charge}% · 视频补充`]].forEach(([id,name,note],i)=>this.button(id,name+'\n'+note,16+i*(bw+8),y,bw,56,()=>a.skill(id),{fill:i===1?UI.mint:UI.gold,disabled:s.phase==='settled'||!!s.events.active||id==='shock'&&s.shockCooldown>0}));
   }
+  modalY(height,offset=0){
+    const a=this.a,age=Math.min(1,Math.max(0,(a.elapsed-(this.modalOpenedAt??a.elapsed))/.4));
+    const spring=a.reducedMotion?0:Math.cos(age*Math.PI*1.5)*(1-age)*10;
+    return Math.max(a.safeTop+4,Math.min(a.bottom-height-4,(a.safeTop+a.bottom-height)/2+offset+spring));
+  }
   overlay(title,height,offset=0){
     const a=this.a;a.hits=[];this.c.fillStyle=UI.scrim;this.c.fillRect(0,a.safeTop,a.width,a.bottom-a.safeTop);
-    const h=Math.min(height,a.bottom-a.safeTop-8),x=12,y=Math.max(a.safeTop+4,Math.min(a.bottom-h,(a.safeTop+a.bottom-h)/2+offset)),w=a.width-24;
-    this.paper(x,y,w,h,UI.paper,{modal:true});this.text(title,x+16,y+30,23,UI.ink,'left',w-92);
+    const h=Math.min(height,a.bottom-a.safeTop-8),x=12,y=this.modalY(h,offset),w=a.width-24;
+    this.paper(x,y,w,h,UI.paper,{modal:true});if(title)this.text(title,x+16,y+30,23,UI.ink,'left',w-92);
     return {x,y,w,h};
   }
   closeButton(r){this.button('close','关闭',r.x+r.w-64,r.y+8,56,44,()=>this.a.close(),{size:14});}
   result(){
     const a=this.a,s=a.model.state,shortfall=Math.max(1,Math.ceil(a.model.bill.target-s.earned));
     const title=s.result?(a.lastSpeedBonus>0?'闪电还清！太强了！':'账单还清！'):(s.earned>=a.model.bill.target*.7?`只差 ¥${money(shortfall)} 就还清！`:'还差一点点');
-    const age=Math.min(1,a.resultElapsed/.35),offset=a.reducedMotion?0:Math.cos(age*Math.PI*1.5)*(1-age)*14;
-    const r=this.overlay(title,530,offset),x=r.x+14,w=r.w-28;
-    // Compact receipt keeps CTAs at 48px and upgrades at 44px on a 320×568 phone.
+    const r=this.overlay('',548),x=r.x+12,w=r.w-24;
+    // Reserve the action and skill rows first; only illustration space compresses.
+    const heroH=Math.max(24,Math.min(96,r.h-423)),heroW=heroH*260/96;
+    this.c.save();this.c.translate((a.width-heroW)/2,r.y+6);
+    drawResultHero(this.c,s.result,a.resultElapsed,a.reducedMotion,heroW,heroH);this.c.restore();
+    const titleY=r.y+heroH+22;
+    this.text(title,a.width/2,titleY,19,UI.ink,'center',w);
+    const progress=a.reducedMotion?1:Math.min(1,a.resultElapsed/.55);
+    const earned=Math.floor(s.earned*(1-(1-progress)**3));
+    const pop=a.reducedMotion?1:1+.07*Math.sin(Math.PI*Math.max(0,Math.min(1,(a.resultElapsed-.55)/.32)));
+    this.rounded(x,titleY+17,w,46,14,'#fff3d4','#e0be70',1.8);
+    this.c.save();this.c.translate(a.width/2,titleY+40);this.c.scale(pop,pop);
+    drawIcon(this.c,'coin',-102,-15,30);this.text(`+¥${money(earned)}`,17,0,30,'#c9493b','center',w-62);this.c.restore();
+    this.text(`钱包 ¥${money(s.wallet)}`,a.width/2,titleY+79,13,UI.ink,'center',w);
     const unlock=s.result&&s.stage===1&&!s.tutorial.homeVisited;
-    const extra=Math.max(0,r.h-456),hero=extra*.6,space=extra*.4/3;
-    this.rounded(x,r.y+43,w,(unlock?32:44)+hero,16,'#fff3d4','#e0be70',1.8);
-    drawIcon(this.c,'coin',a.width/2-100,r.y+(unlock?44:49)+hero/2,unlock?28:32);
-    this.text(`+¥${money(s.earned)}`,a.width/2+21,r.y+(unlock?61:68)+hero/2,32,'#c9493b','center',w-64);
-    if(!unlock)this.rounded(x+w/2-88,r.y+91+hero,176,24,12,UI.tint,UI.border);
-    this.text(`钱包 ¥${money(s.wallet)}`,a.width/2,r.y+(unlock?83:103)+hero,13,UI.ink,'center',168);
     const note=a.lastSpeedBonus?`含省时奖 ¥${money(a.lastSpeedBonus)}`:s.rankPromotion?`晋升新头衔：${s.rankPromotion}！`:s.result&&s.stage<=3?'连胜奖励：体力 +1 返还！':'';
-    if(note&&!unlock)this.text(note,a.width/2,r.y+122+hero,11,UI.soft,'center',w);
-    if(unlock){this.paper(x,r.y+95+hero,w,32,UI.gold);this.text('新玩法解锁：涂鸦小屋！',a.width/2,r.y+104+hero,12,UI.ink,'center',w-12);this.text('回首页躺赚房租',a.width/2,r.y+119+hero,12,UI.ink,'center',w-12);}
-    const actionY=r.y+132+hero;
-    this.button('next',s.result?'解锁下一张账单 →':'再来一局 →',x,actionY,w,48,()=>a.next(),{fill:UI.gold,size:18});
-    if(s.result)this.button('double-earnings',s.adDoubled?'本局金币已翻倍':'本局金币 ×2',x,actionY+52+space,w,48,()=>a.reward('double'),{disabled:s.adDoubled||s.earned<=0,size:15});
-    else this.button('extend','视频 +8秒',x,actionY+52+space,w,48,()=>a.reward('extend'),{disabled:s.adExtended,size:15});
-    this.button('result-back-title','返回首页',x,actionY+104+space*2,w,44,()=>a.backToTitle(),{fill:UI.tint,size:15});
-    this.text(unlock&&note?note:'升级一下，下局更强',a.width/2,actionY+159+space*3,13,UI.soft,'center');
-    const cw=(w-8)/2;
-    SKILLS.forEach((spec,i)=>{const level=s.skills[spec.id],cost=a.model.skillCost(spec.id);this.button('upgrade-'+spec.id,`${spec.short} Lv.${level}\n${level>=spec.max?'已满级':'¥'+money(cost)}`,x+i%2*(cw+8),actionY+170+space*3+Math.floor(i/2)*47,cw,44,()=>a.upgrade(spec.id),{disabled:level>=spec.max||s.wallet<cost,fill:UI.card,size:13,icon:level>=spec.max?null:'coin'});});
+    if(unlock){this.text('新玩法解锁：涂鸦小屋！',a.width/2,titleY+94,12,UI.ink,'center',w);this.text('回首页躺赚房租',a.width/2,titleY+109,11,UI.soft,'center',w);}
+    else if(note)this.text(note,a.width/2,titleY+99,11,UI.soft,'center',w);
+    const actionY=titleY+121,cw=(w-8)/2;
+    this.button('next',s.result?'解锁下一张账单 →':'再来一局 →',x,actionY,w,48,()=>a.next(),{size:18});
+    if(s.result)this.button('double-earnings',s.adDoubled?'本局金币已翻倍':'本局金币 ×2',x,actionY+56,cw,48,()=>a.reward('double'),{disabled:s.adDoubled||s.earned<=0,size:12});
+    else this.button('extend','视频 +8秒',x,actionY+56,cw,48,()=>a.reward('extend'),{disabled:s.adExtended,size:13});
+    this.button('result-back-title','返回首页',x+cw+8,actionY+56,cw,48,()=>a.backToTitle(),{size:13});
+    this.text(unlock&&note?note:'升级一下，下局更强',a.width/2,actionY+116,12,UI.soft,'center');
+    SKILLS.forEach((spec,i)=>this.skillCard(spec,i,x+i%2*(cw+8),actionY+130+Math.floor(i/2)*49,cw,44));
   }
+  skillCard(spec,index,x,y,w,h){
+    const a=this.a,c=this.c,level=a.model.state.skills[spec.id],cost=a.model.skillCost(spec.id),disabled=level>=spec.max||a.model.state.wallet<cost;
+    this.button('upgrade-'+spec.id,'',x,y,w,h,()=>a.upgrade(spec.id),{disabled,fill:UI.card});
+    const age=a.elapsed-(a.lastUpgrade?.at??-10),upgraded=a.lastUpgrade?.id===spec.id;
+    const entrance=Math.max(0,Math.min(1,(a.resultElapsed-index*.035)/.35));
+    const scale=a.reducedMotion?1:upgraded&&age<.34?1+.12*Math.sin(age/.34*Math.PI):.88+.12*entrance+.05*Math.sin(entrance*Math.PI);
+    c.save();c.translate(x+23,y+h/2);c.scale(scale,scale);
+    blob(c,0,0,18,18,['#fff3cf','#e1eee4','#f8e2e5'][index%3],'#d4b583',2600+index,'oval',1.8);
+    drawIcon(c,spec.icon,-13,-13,26);c.restore();
+    const tx=x+46,available=w-50,pill=27,nameWidth=available-pill-3;
+    this.text(spec.short,tx,y+13,Math.min(13,nameWidth/4),UI.ink,'left',nameWidth);
+    this.rounded(x+w-pill-4,y+5,pill,16,8,UI.tint);
+    this.text(`Lv.${level}`,x+w-pill/2-4,y+13,9,UI.soft,'center',pill-2);
+    if(level<spec.max)drawIcon(c,'coin',tx,y+25,13);
+    this.text(level>=spec.max?'已满级':`¥${money(cost)}`,tx+(level<spec.max?15:0),y+32,12,disabled?UI.soft:'#c9493b','left',available-(level<spec.max?15:0),900);
+  }
+
   roadmap(){
     const a=this.a,r=this.overlay('手绘冒险路线',a.bottom-a.safeTop-8),p=roadmapFor(a.model.state,a.roadmapChapter);this.closeButton(r);
     this.text(p.summary,r.x+16,r.y+66,16);this.bar(r.x+16,r.y+83,r.w-32,p.cleared,24);
@@ -283,6 +315,9 @@ export class WxUI {
     CHECKIN_REWARDS.forEach((reward,i)=>{
       const wide=i===6,x=r.x+14+(wide?0:i%3*(cw+gap)),y=wide?first+2*(ch+gap):first+Math.floor(i/3)*(ch+gap),w=wide?r.w-28:cw,h=wide?76:ch;
       const claimed=i<s.checkin.days,today=can&&i===s.checkin.days;
+      const entrance=a.reducedMotion?1:Math.max(0,Math.min(1,(a.elapsed-(this.modalOpenedAt??a.elapsed)-i*.035)/.4));
+      const scale=.94+.06*entrance+.025*Math.sin(entrance*Math.PI);
+      this.c.save();this.c.translate(x+w/2,y+h/2);this.c.scale(scale,scale);this.c.translate(-x-w/2,-y-h/2);
       let fill=claimed?UI.tint:today?'#fff3cf':UI.card;
       if(wide){fill=this.c.createLinearGradient(x,y,x+w,y);fill.addColorStop(0,'#fff1c2');fill.addColorStop(1,'#ffe394');}
       if(today)this.rounded(x-3,y-3,w+6,h+6,16,'rgba(245,204,93,.22)');
@@ -293,6 +328,7 @@ export class WxUI {
       this.text(label,wide?x+59:x+w/2,wide?y+40:y+62,12,UI.ink,wide?'left':'center',wide?w-70:w-8);
       if(claimed){this.c.save();this.c.translate(x+w-23,y+h-14);this.c.rotate(-.16);this.rounded(-18,-9,36,18,1,null,UI.danger);this.text('已领',0,0,12,UI.danger,'center');this.c.restore();}
       else if(today)this.text('今日可领',wide?x+w-44:x+w/2,y+h-12,11,'#76500e','center');
+      this.c.restore();
     });
     const y=first+2*(ch+gap)+88,bw=(r.w-36)/2;
     this.button('checkin-claim',can?'领取今日奖励':s.checkin.days===7?'七日已领完':'今日已签到',r.x+14,y,bw,48,()=>a.checkIn(),{disabled:!can,fill:UI.mint,size:14});
@@ -372,7 +408,7 @@ export class WxUI {
     c.globalAlpha=.25+pulse*.4;c.lineWidth=3+pulse*6;c.strokeStyle=UI.gold;c.strokeRect(x-3,y-3,w+6,h+6);c.restore();
   }
   homeUnlock(){
-    const a=this.a,c=this.c,w=Math.min(350,a.width-32),h=Math.min(440,a.bottom-a.safeTop),x=(a.width-w)/2,y=a.safeTop+(a.bottom-a.safeTop-h)/2;
+    const a=this.a,c=this.c,w=Math.min(350,a.width-32),h=Math.min(440,a.bottom-a.safeTop-8),x=(a.width-w)/2,y=this.modalY(h);
     a.hits=[];c.fillStyle=UI.scrim;c.fillRect(0,a.safeTop,a.width,a.bottom-a.safeTop);
     this.paper(x,y,w,h,UI.paper,{modal:true});
     c.save();c.translate(a.width/2,y+26);c.rotate(-.07);
@@ -386,7 +422,7 @@ export class WxUI {
     this.button('home-unlock-later','先看结算',x+16,y+h-61,w-32,44,()=>a.dismissHomeUnlock(),{fill:UI.tint,size:14});
   }
   homeWelcome(){
-    const a=this.a,c=this.c,w=Math.min(350,a.width-32),h=340,x=(a.width-w)/2,y=a.safeTop+Math.max(0,(a.bottom-a.safeTop-h)/2);
+    const a=this.a,c=this.c,w=Math.min(350,a.width-32),h=340,x=(a.width-w)/2,y=this.modalY(h);
     a.hits=[];c.fillStyle=UI.scrim;c.fillRect(0,a.safeTop,a.width,a.bottom-a.safeTop);
     this.paper(x,y,w,h,UI.paper,{modal:true});this.text('小屋开张大礼包！',a.width/2,y+32,24,UI.ink,'center',w-24);
     this.text('两位搭档，陪你把小日子过红火。',a.width/2,y+63,13,UI.soft,'center',w-24);

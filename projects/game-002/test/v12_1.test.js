@@ -233,7 +233,7 @@ test('V12.1 H5 settlement double blocks next during ad, grants once and persists
   let complete;t.mock.method(IAAAdapter.prototype,'showRewardedAd',()=>new Promise(r=>complete=r));
   const m=make(GameModel,1);m.state.earned=150;m.settle();const f=await h5Fixture(t,m);f.el('home-unlock-later').dispatch('click');assert.equal(f.el('double-earnings').hidden,false);
   f.el('double-earnings').dispatch('click');f.el('next').dispatch('click');f.finishTransition();assert.equal(f.state.stage,1);complete(false);await flush();assert.equal(f.state.wallet,0);
-  f.el('double-earnings').dispatch('click');complete(true);await flush();assert.equal(f.state.wallet,150);assert.equal(f.state.adDoubled,true);assert.equal(f.el('double-earnings').hidden,true);assert.equal(JSON.parse(f.storage.get(SAVE_KEY)).state.adDoubled,true);assert.ok(f.flights.length>0);
+  f.el('double-earnings').dispatch('click');complete(true);await flush();assert.equal(f.state.wallet,150);assert.equal(f.state.adDoubled,true);assert.equal(f.el('double-earnings').hidden,false);assert.equal(f.el('double-earnings').disabled,true);assert.equal(JSON.parse(f.storage.get(SAVE_KEY)).state.adDoubled,true);assert.ok(f.flights.length>0);
 });
 
 test('V12.1 H5 welfare tabs combine seven check-ins and three task claims with pause/focus return',async t=>{

@@ -87,8 +87,8 @@ test('V10 hamster draws squishy mochi body after rear ears, cream mask, sparklin
 test('V10 settlement markup has a small route capsule, one-line album and a primary plus two-column secondary actions',()=>{
   const html=read('index.html'),result=html.slice(html.indexOf('<div class="result"'),html.indexOf('<div class="roadmap-modal"'));
   assert.doesNotMatch(result,/next-goal|album-badges|下一步目标/);assert.match(result,/id="result-title"[\s\S]*id="result-roadmap"/);
-  assert.match(result,/class="result-album" id="album-result"/);assert.match(result,/class="result-actions"><button id="next"[\s\S]*class="result-secondary"[\s\S]*id="result-home"[\s\S]*id="extend"[\s\S]*id="result-route"/);
-  assert.match(html,/aria-valuemax="24"/);assert.match(read('styles.css'),/\.result-secondary\{display:grid;grid-template-columns:1fr 1fr;gap:8px\}/);
+  assert.match(result,/class="result-album" id="album-result"/);assert.match(result,/class="result-actions">\s*<button id="next"[\s\S]*class="result-sub-actions"[\s\S]*id="double-earnings"[\s\S]*id="extend"[\s\S]*id="result-back-title"/);
+  assert.match(html,/aria-valuemax="24"/);assert.match(read('styles.css'),/\.result-sub-actions\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\);gap:8px\}/);
 });
 
 test('V10 45ms enlarged hammer keeps exact contact, independent of the 28ms scene pause',t=>{

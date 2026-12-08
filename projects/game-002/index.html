@@ -111,6 +111,7 @@
       <div class="result-card">
         <button id="result-journey" class="result-journey" aria-label="查看完整 24 关路线图"></button>
         <div class="paid-stamp" id="paid-stamp">已还清<br>PAID!</div>
+        <canvas id="result-hero" class="result-hero" width="260" height="96" aria-hidden="true"></canvas>
         <h1 id="result-title">账单还清！</h1>
         <div class="result-earned" id="result-earned"></div>
         <button id="result-roadmap" class="result-route" aria-label="查看下一站与完整路线">下一站 · 看路线 ▸</button>
@@ -119,9 +120,16 @@
         <p id="result-rank" class="rank-title"></p><p id="rank-promotion" class="rank-promotion" hidden role="status"></p>
         <p class="stamina-return" id="stamina-return" hidden><span data-doodle="bolt" aria-hidden="true"></span> 连胜奖励：体力 +1 返还！</p>
         <button class="result-album" id="album-result" type="button" aria-haspopup="dialog" aria-controls="album-modal"><span data-doodle="book" aria-hidden="true"></span> 图鉴 0/10</button>
-        <div class="result-actions"><button id="next">解锁下一张账单 →</button><div class="result-secondary"><button id="result-home" class="paper-button"><span data-doodle="home" aria-hidden="true"></span> 涂鸦小屋</button><button id="extend" hidden><span data-doodle="video" aria-hidden="true"></span> 视频 +8秒</button><button id="result-route" hidden><span data-doodle="map" aria-hidden="true"></span> 逆袭路线</button></div>
-        <button id="double-earnings" class="reward-video" hidden><span data-doodle="video" aria-hidden="true"></span> 本局金币 ×2</button>
-        <button id="result-back-title" class="paper-button">返回首页</button></div>
+        <div class="result-actions">
+          <button id="next">解锁下一张账单 →</button>
+          <div class="result-sub-actions">
+            <button id="double-earnings" class="reward-video" hidden><span data-doodle="video" aria-hidden="true"></span> 本局金币 ×2</button>
+            <button id="extend" class="reward-video" hidden><span data-doodle="video" aria-hidden="true"></span> 视频 +8秒</button>
+            <button id="result-back-title" class="paper-button"><span data-doodle="home" aria-hidden="true"></span> 返回首页</button>
+          </div>
+          <button id="result-home" class="paper-button" hidden>涂鸦小屋</button>
+          <button id="result-route" hidden>逆袭路线</button>
+        </div>
         <h2>升级一下，下局更强</h2>
         <div class="skills" id="skills"></div>
       </div>

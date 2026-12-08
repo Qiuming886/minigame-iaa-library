@@ -392,12 +392,12 @@ test('V11.2 H5 pan penalty opens settlement immediately when time reaches zero',
   assert.equal(state.phase,'settled');assert.equal(state.time,0);assert.equal(els('result').hidden,false);
 });
 
-test('V10 minimal settlement renders two-line skill buttons, compact album and working secondary routes',async()=>{
+test('V10 settlement retains accessible icon-first skill buttons, compact album and working secondary routes',async()=>{
   for(const paid of [true,false]){
     const {els}=await fixture(paid);captured.state.maxStage=2;
     assert.match(els('album-result').innerHTML,/data-icon="book".*图鉴 2\/10/);assert.equal(els('skills').children.length,6);
     for(const button of els('skills').children){
-      assert.match(button.innerHTML,/^<b><svg.*?<\/svg>[^<]+<span>Lv\.\d+<\/span><\/b><small>[^<]{4,6}<em>(?:<svg.*?<\/svg> ¥[\d,]+|已满级)<\/em><\/small>$/);
+      assert.match(button.innerHTML,/^<span class="skill-badge"><svg.*?<\/svg><\/span><span class="skill-info"><b>[^<]+<i>Lv\.\d+<\/i><\/b><em>(?:<svg.*?<\/svg>¥[\d,]+|已满级)<\/em><\/span>$/);
       assert.ok(button.attributes['aria-label'].includes('升级'));assert.doesNotMatch(button.innerHTML,/<p>/);
     }
     assert.equal(els('extend').hidden,paid);assert.equal(els('result-route').hidden,!paid);

@@ -271,7 +271,7 @@ export class WxGameApp {
   }
   next(){if(this.vfx.transitioning||this.celebrationRemaining>0||this.adBusy||this.modal==='perks'||this.modal==='homeUnlock')return;this.coinTransition(()=>this.advanceRound());}
   advanceRound(){if(this.model.nextStage(this.now())){this.roundStarted=false;this.settlementTracked=false;this.lastSpeedBonus=0;this.scene.resetView();this.lastTargets.clear();this.modal=null;this.announceNewPig();this.openPerks();this.save();}else this.open('stamina');}
-  upgrade(id){if(this.adBusy)return;if(this.model.upgrade(id,this.now())){this.audio.play('upgrade');this.save();}else this.notice('金币不足或已满级');}
+  upgrade(id){if(this.adBusy)return;if(this.model.upgrade(id,this.now())){this.lastUpgrade={id,at:this.elapsed};this.audio.play('upgrade');this.save();}else this.notice('金币不足或已满级');}
   skill(id){
     if(this.modal||this.adBusy)return;
     const events=this.model.useSkill(id);this.handle(events);

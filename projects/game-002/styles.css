@@ -664,3 +664,59 @@ button:focus-visible,#title-art:focus-visible,#home-room:focus-visible{outline:3
 .action::before{border-color:var(--ui-ink)}.action::after{border-color:var(--ui-border-soft)}
 .action-icon svg{stroke:var(--ui-ink)}
 @media(prefers-reduced-motion:reduce){.hud .timer.urgent{animation:none}}
+
+/* V19.1: illustrated celebration and icon-first upgrades. */
+.result-card{padding:10px 12px;max-height:100%}
+.result h1{font-size:20px;line-height:24px;margin:4px 0}
+#result-earned{margin:6px 0 10px;gap:4px}#result-earned>div{padding:6px 8px}
+#result-earned .doodle-icon{width:36px;height:36px}#result-earned .result-wallet{padding:3px 10px;font-size:13px}
+.result .home-unlock-banner{margin:6px 0;padding:5px 8px;font-size:12px;line-height:1.4}
+.result h2{margin:10px 0 6px}
+
+.result-hero{display:block;width:260px;max-width:100%;height:auto;margin:0 auto 4px}
+.result-sub-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.result-sub-actions button{width:100%;min-width:0;min-height:48px;padding:7px 4px;line-height:1.25}
+.result-actions .result-sub-actions #double-earnings,.result-actions .result-sub-actions #extend,.result-actions .result-sub-actions #result-back-title{font-size:14px}
+.result-sub-actions #result-back-title{grid-column:2;grid-row:1}
+.result-sub-actions .doodle-icon{width:19px;height:19px;vertical-align:middle}
+.skills .skill{display:flex;align-items:center;gap:10px;padding:8px 10px;min-width:0;min-height:58px;animation:modal-pop .38s both;animation-delay:var(--card-delay,0s)}
+.skill-badge{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;background:#fff3cf;border:1.8px solid #d4b583}
+.skill:nth-child(3n+2) .skill-badge{background:#e1eee4}.skill:nth-child(3n) .skill-badge{background:#f8e2e5}
+.skill-badge .doodle-icon{width:28px;height:28px}
+.skill-info{flex:1;min-width:0}
+.skill .skill-info b{display:flex;justify-content:space-between;align-items:center;gap:3px;font-size:13px;line-height:20px;white-space:nowrap}
+.skill-info i{font-size:10px;line-height:16px;padding:0 3px;border-radius:8px;background:#f3ead8;color:#79583e;font-style:normal}
+.skill .skill-info em{display:flex;align-items:center;gap:2px;font-size:13px;line-height:20px;font-weight:900;overflow-wrap:anywhere}
+.skill .skill-info em .doodle-icon{width:14px;height:14px;flex:none}
+.rewards-card,.home-unlock-card,.home-welcome-card,.stamina-card{animation:modal-pop .4s both}
+.checkin-card{animation:modal-pop .4s both;animation-delay:var(--card-delay,0s)}
+.skill:nth-child(2),.checkin-card:nth-child(2){--card-delay:.035s}
+.skill:nth-child(3),.checkin-card:nth-child(3){--card-delay:.07s}
+.skill:nth-child(4),.checkin-card:nth-child(4){--card-delay:.105s}
+.skill:nth-child(5),.checkin-card:nth-child(5){--card-delay:.14s}
+.skill:nth-child(6),.checkin-card:nth-child(6){--card-delay:.175s}
+.checkin-card:nth-child(7){--card-delay:.21s}
+.skills .skill.skill-still{animation:none}
+.skills .skill.just-upgraded{animation:skill-pop .34s both;animation-delay:0s}
+.resultEarnedPop strong{display:inline-block;animation:earned-pop .32s both}
+.result-actions #next{animation:cta-pulse 2.4s ease-in-out .6s infinite}
+@keyframes modal-pop{0%{opacity:0;transform:translateY(9px) scale(.94)}65%{opacity:1;transform:translateY(-2px) scale(1.012)}100%{opacity:1;transform:none}}
+@keyframes earned-pop{0%,100%{transform:scale(1)}45%{transform:scale(1.08)}}
+@keyframes skill-pop{0%,100%{transform:scale(1)}35%{transform:scale(1.045)}70%{transform:scale(.985)}}
+@keyframes cta-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.012)}}
+@media(max-width:360px){
+  .skills .skill{gap:4px;padding:6px}.skill .skill-info b{font-size:11px;gap:2px}.skill-info i{font-size:9px;padding:0 2px}.skill .skill-info em{font-size:11px}
+  .result-actions .result-sub-actions #double-earnings,.result-actions .result-sub-actions #extend,.result-actions .result-sub-actions #result-back-title{font-size:12px}
+}
+@media(max-height:650px){
+  .result-card{padding:6px 10px;max-height:100%}.result-hero{width:200px;margin-bottom:0}
+  .result h1{font-size:18px;line-height:22px;margin:3px 0}
+  #result-earned{margin:5px 0 8px;gap:4px}#result-earned>div{padding:4px 6px}#result-earned strong{font-size:28px}#result-earned .doodle-icon{width:30px;height:30px}
+  #result-earned .result-wallet{font-size:12px;padding:3px 10px}
+  .game .result-actions>button,.game .result-sub-actions button{min-height:44px;padding-block:6px}
+  .result h2{margin:6px 0 4px}.result .skills{gap:6px}.result-card .skill{min-height:50px;padding-block:4px}
+  .result .home-unlock-banner{margin:5px 0;padding:4px 6px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .rewards-card,.home-unlock-card,.home-welcome-card,.stamina-card,.checkin-card,.skills .skill,.skills .skill.just-upgraded,.resultEarnedPop strong,.result-actions #next{animation:none!important;transition:none!important}
+}

@@ -1,6 +1,65 @@
 import { doodle, drawMergePig, drawHamster } from './doodleStage.js';
 const {P,tear,txt,wobblyLine:line,wobblyBlob:blob,star,coin,heart}=doodle;
 
+// Logical 260 × 96 postcard; callers own clearing and device-pixel scaling.
+export function drawResultHero(c, paid, t = 0, reducedMotion = false, width = 260, height = 96) {
+  if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)return;
+  t=reducedMotion?1:Math.max(0,Number.isFinite(t)?t:0);
+  doodle.frame(0);
+  c.save();c.scale(width/260,height/96);
+  blob(c,130,61,119,32,paid?'#fff1c7':'#f3e7d8',null,2400,'oval',0);
+  if(paid){
+    const hop=reducedMotion?0:Math.abs(Math.sin(t*7))*8;
+    const pigHop=reducedMotion?0:Math.abs(Math.sin(t*7+1.2))*8;
+    // Raised paws and ribbons frame the familiar pudding hamster and crown pig.
+    for(const [x,y] of [[76,62-hop],[184,61-pigHop]])for(const side of [-1,1]){
+      line(c,x+side*20,y,x+side*31,y-18,P.ink,2,2410+x+side);
+      blob(c,x+side*31,y-18,4,3,P.pink,P.ink,2412+x+side,'oval',1);
+    }
+    drawHamster(c,{x:76,y:85-hop,z:0},{eyesClosed:true});
+    drawMergePig(c,3,184,61-pigHop,24,0,2420,{resting:true,eyesClosed:true});
+    for(const [x,y,r] of [[110,83,11],[132,84,12],[151,82,10],[120,71,10],[139,70,10]])coin(c,x,y,r,P,2430+x);
+    for(let i=0;i<10;i++){
+      const x=21+i*23+(reducedMotion?0:Math.sin(t*2+i)*3),y=16+(i%3)*11+(reducedMotion?0:Math.sin(t*3+i)*4);
+      const color=['#e8735b','#f5cc5d','#9ecbb3','#eda5b5'][i%4];
+      line(c,x,y,x+3,y+5,color,2.5,2450+i);line(c,x+3,y+5,x+1,y+8,color,2,2460+i);
+    }
+    for(const [i,x,y] of [[0,36,56],[1,117,25],[2,228,63]]){
+      const twinkle=reducedMotion?1:.75+Math.sin(t*5+i)*.25;
+      star(c,x,y,5*twinkle,P.gold,P.ink,2470+i);
+    }
+  }else{
+    drawMergePig(c,1,86,61,28,0,2480,{resting:true,type:'pink'});
+    // Wide worried eyes, falling sweat and two small seated feet.
+    for(const side of [-1,1]){
+      blob(c,86+side*10,51,5,6,P.pale,P.ink,2481+side,'oval',1);
+      blob(c,87+side*10,53,1.7,2,P.ink,null,2484+side,'oval',0);
+      blob(c,86+side*19,85,7,4,P.pink,P.ink,2487+side,'oval',1);
+      const drop=reducedMotion?2:(t*12+side*4)%9;
+      blob(c,86+side*29,43+drop,2.5,4.5,'#9acbdc',P.ink,2490+side,'pear',.7);
+    }
+    // An open, visibly empty wallet with a stitched flap.
+    polygon(c,[[147,65],[149,43],[190,48],[199,71]],'#c6936b',2500);
+    polygon(c,[[146,66],[195,66],[191,84],[150,86]],'#b9845f',2510);
+    polygon(c,[[151,64],[158,55],[188,59],[192,67]],'#5c3d28',2520);
+    line(c,155,78,185,77,'#f3dfba',1,2525);
+    const fx=168+Math.sin(t*3)*8,fy=39+Math.cos(t*4)*3;
+    for(let i=0;i<4;i++)line(c,145+i*5,38+i%2*3,147+i*5,39+i%2*3,P.soft,.8,2530+i);
+    blob(c,fx-2,fy-3,3,2,P.pale,P.soft,2540,'oval',.6);
+    blob(c,fx+2,fy-3,3,2,P.pale,P.soft,2541,'oval',.6);
+    blob(c,fx,fy,2,1.5,P.ink,null,2542,'oval',0);
+    const sigh=reducedMotion?0:Math.sin(t*2)*2;
+    for(const [x,y,r] of [[124,47,3],[131,42,4],[138,37,6]])blob(c,x,y+sigh,r,r*.7,P.pale,P.soft,2550+x,'oval',.8);
+  }
+  // Stamp lands large, compresses, then settles; reduced motion uses its final pose.
+  const q=Math.min(1,t/.35),slam=reducedMotion||q===1?1:1+(1-q)*(.55*Math.cos(q*Math.PI*3));
+  c.save();c.translate(207,24);c.rotate(-.13);c.scale(slam,slam);
+  const ink=paid?'#bd4b43':'#987565';
+  c.strokeStyle=ink;c.lineWidth=1.8;c.strokeRect(-31,-11,62,22);
+  txt(c,paid?'已还清!':'差一点!',0,0,15,ink,0,2560,'center');
+  c.restore();c.restore();
+}
+
 // A self-contained postcard shared by DOM Canvas and native WeChat Canvas.
 export function drawHomeUnlockPreview(c, width = 260, height = 156) {
   if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)return;
