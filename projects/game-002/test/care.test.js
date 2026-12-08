@@ -4,7 +4,7 @@ import { GameModel } from '../src/model.js';
 import { FURNITURE } from '../src/config.js';
 import { GameAudio, SFX_KINDS } from '../src/audio.js';
 
-const now=1000, model=()=>new GameModel(null,()=>.5,now);
+const now=1000, model=()=>{const g=new GameModel(null,()=>.5,now);g.state.maxStage=2;g.markHomeVisited();return g;};
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
 
 test('care defaults include an immediately scoopable poop and independent per-save state',()=>{

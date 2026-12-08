@@ -19,6 +19,8 @@ export class HomeView {
     $('rename-cancel').addEventListener('click',()=>this.closeRename());
     $('rename-random').addEventListener('click',()=>{this.renameInput.value=PIG_NICKNAMES[Math.floor(Math.random()*PIG_NICKNAMES.length)];this.renameInput.focus();});
     $('rename-form').addEventListener('submit',e=>{e.preventDefault();this.confirmRename();});
+    this.guideStep=model.state.tutorial.homeGuideStep;
+    $('home-guide-next').addEventListener('click',()=>{if(this.guideStep===0)this.model.advanceHomeGuide();else this.model.markHomeVisited();this.changed();});
     this.modal.hidden=true;this.selected=null;this.tab='nest';this.drawerOpen=false;this.themeId=HOME_THEMES[0].id;this.themeButtons=[];this.lastFrame=-1;this.claiming=false;this.slots=[];this.cards=[];this.flash=null;
     this.claim=$('home-claim');this.double=$('home-double');this.bubble=$('home-bubble');this.residents=[];this.residentClock=null;this.pokeCount=0;
     this.bathMode=false;this.bubbles=[];this.careEffects=[];this.floatTexts=[];this.activeSnack=null;this.snackIndex=0;this.lastScrub=-Infinity;this.roomPointer=null;this.suppressBathClickUntil=0;
@@ -115,11 +117,11 @@ export class HomeView {
     if(!events.some(e=>e.shiny))return;
     this.sayCare(SHINY_MESSAGE);this.floatCare(SHINY_MESSAGE,180,175);this.audio.play('jackpot');
   }
-  open(){this.drawerOpen=false;this.residentClock=null;this.returnFocus=document.activeElement;this.model.accrueHome();this.modal.hidden=false;this.render();this.lastFrame=-1;this.update(performance.now());document.getElementById('home-close').focus();this.onChange();}
+  open(){if(!this.model.isHomeUnlocked)return;this.drawerOpen=false;this.residentClock=null;this.returnFocus=document.activeElement;this.model.accrueHome();this.modal.hidden=false;this.render();this.lastFrame=-1;this.update(performance.now());document.getElementById('home-close').focus();this.onChange();}
   close(){if(this.claiming)return;this.closeRename();this.clearCareInteraction();this.modal.hidden=true;this.selected=null;this.returnFocus?.focus();this.onChange();}
   toggleDrawer(tab){
     this.setBathMode(false);
-    this.drawerOpen=!(this.drawerOpen&&this.tab===tab);this.tab=tab;this.render();
+    this.drawerOpen=!(this.drawerOpen&&this.tab===tab);this.tab=tab;if(this.drawerOpen&&!this.model.state.tutorial.homeVisited){this.model.markHomeVisited();this.onChange();}this.render();
   }
   collapseDrawer(focus=true){
     if(!this.drawerOpen)return;
@@ -282,6 +284,10 @@ export class HomeView {
   }
   render(){
     const $=id=>document.getElementById(id),s=this.model.state,h=s.home;
+    this.guideStep=s.tutorial.homeGuideStep;
+    $('home-guide').hidden=s.tutorial.homeVisited;
+    $('home-guide-text').textContent=this.guideStep===0?'新手引导 1/2：点右侧洗澡/铲屎/喂食，开心房租 ×1.3！':'新手引导 2/2：点下方「猪窝」领养合成、「装修」买家具永久加砸猪金币！';
+    $('home-guide-next').textContent=this.guideStep===0?'下一步':'知道了!';
     this.card.classList.toggle('drawer-open',this.drawerOpen);
     this.drawer.classList.toggle('shop-drawer',this.tab==='shop');
     this.drawer.setAttribute('aria-hidden',String(!this.drawerOpen));this.drawer.inert=!this.drawerOpen;

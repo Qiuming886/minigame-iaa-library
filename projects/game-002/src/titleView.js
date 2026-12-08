@@ -53,6 +53,11 @@ export class TitleView {
     $('title-wallet').textContent=`¥${Math.floor(s.wallet).toLocaleString('zh-CN')}`;
     $('title-stamina-count').textContent=`${s.stamina}/5`;
     $('title-stamina').setAttribute('aria-label',`体力 ${s.stamina}/5，查看恢复方式`);
+    const locked=!this.model.isHomeUnlocked,guide=!locked&&!s.tutorial.homeVisited;
+    $('title-home').classList.toggle('is-locked',locked);
+    $('title-home').classList.toggle('is-guide',guide);
+    $('title-home').setAttribute('aria-label',locked?'涂鸦小屋，2关解锁':guide?'涂鸦小屋，新解锁！领房租':'涂鸦小屋');
+    $('title-home-lock').hidden=!locked;$('title-home-callout').hidden=!guide;
     $('title-home-dot').hidden=!this.model.homeAttention;
     $('title-welfare-dot').hidden=!this.model.dailyAttention;
     this.updateMusic();

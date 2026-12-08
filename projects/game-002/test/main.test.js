@@ -92,7 +92,7 @@ test('direction hint and panorama range navigate without spending stamina or hit
 
 
 test('home card pauses active bill and supports return from result without losing round state',async()=>{
- const {els,state,frame}=await fixture();state.phase='playing';state.time=20;
+ const {els,state,frame}=await fixture();captured.state.maxStage=2;state.phase='playing';state.time=20;
  els('home-open').dispatch('click');assert.equal(els('home-modal').hidden,false);
  frame(performance.now()+50);assert.equal(state.time,20);
  els('home-close').dispatch('click');frame(performance.now()+100);assert.ok(state.time<20);
@@ -124,7 +124,7 @@ test('net button captures baby to nest and leaves six original smashing album en
 
 
 test('home Escape from outside the drawer collapses it first, then returns to the game',async()=>{
- const {els,key}=await fixture();els('home-open').dispatch('click');assert.equal(els('home-modal').hidden,false);assert.equal(els('tab-shop').attributes['aria-expanded'],'false');
+ const {els,key}=await fixture();captured.state.maxStage=2;els('home-open').dispatch('click');assert.equal(els('home-modal').hidden,false);assert.equal(els('tab-shop').attributes['aria-expanded'],'false');
  els('tab-shop').dispatch('click');assert.equal(els('tab-shop').attributes['aria-expanded'],'true');key('Escape');assert.equal(els('home-modal').hidden,false);assert.equal(els('tab-shop').attributes['aria-expanded'],'false');key('Escape');assert.equal(els('home-modal').hidden,true);
 });
 
@@ -279,7 +279,7 @@ test('release-only horizontal displacement still pans, while a long stationary p
 // V9: exercise the actual main/view handlers and their audio/lifecycle wiring.
 test('BGM follows combo, fury, final six seconds and overlays, then returns to play',async t=>{
  const modes=[];t.mock.method(GameAudio.prototype,'setMode',m=>modes.push(m));
- const {els,state,frame}=await fixture();const tick=()=>frame(performance.now()+30);
+ const {els,state,frame}=await fixture();captured.state.maxStage=2;const tick=()=>frame(performance.now()+30);
  assert.equal(modes.at(-1),'chill');els('title-screen').hidden=true;tick();assert.equal(modes.at(-1),'play');state.phase='playing';state.time=20;state.events.halfChecked=true;state.events.babyChecked=true;
  state.combo=12;tick();assert.equal(modes.at(-1),'rush');state.combo=0;state.fury=3;tick();assert.equal(modes.at(-1),'rush');
  state.fury=0;state.time=5;tick();assert.equal(modes.at(-1),'rush');state.time=20;tick();assert.equal(modes.at(-1),'play');
@@ -307,7 +307,7 @@ test('hidden/pagehide checkpoint immediately saves wallet, nest and event state;
 
 test('scratch input plays friction; reveal pays and plays jackpot once while all competing overlays stay closed',async t=>{
  const sounds=[];t.mock.method(GameAudio.prototype,'play',k=>sounds.push(k));
- const {els,state,frame}=await fixture();state.phase='playing';state.time=18;
+ const {els,state,frame}=await fixture();captured.state.maxStage=2;state.phase='playing';state.time=18;
  state.events.active={type:'scratch',reward:'coins'};state.events.used=['scratch'];frame(performance.now()+30);
  els('scratch-coating').dispatch('pointerdown');assert.ok(sounds.includes('scratch'));
  for(const id of ['home-open','roadmap-open','stamina'])els(id).dispatch('click');
@@ -339,7 +339,7 @@ for(const paid of [true,false])test(`settlement emits ${paid?'win':'lose'} once 
 
 test('home blocks stamina, capture, skill and next actions without timer penetration',async t=>{
  t.mock.method(Date,'now',()=>1000);
- const {els,state,frame}=await fixture();state.phase='playing';state.time=18;state.pigs=[{id:999,type:'baby',x:0,z:0,hp:1,status:'running'}];
+ const {els,state,frame}=await fixture();captured.state.maxStage=2;state.phase='playing';state.time=18;state.pigs=[{id:999,type:'baby',x:0,z:0,hp:1,status:'running'}];
  els('home-open').dispatch('click');const before=JSON.stringify(state);
  for(const id of ['stamina','capture-net','paw','shock','blast','next','roadmap-open'])els(id).dispatch('click');frame(performance.now()+50);
  assert.equal(els('stamina-modal').hidden,true);assert.equal(els('roadmap-modal').hidden,true);assert.equal(JSON.stringify(state),before);
@@ -394,7 +394,7 @@ test('V11.2 H5 pan penalty opens settlement immediately when time reaches zero',
 
 test('V10 minimal settlement renders two-line skill buttons, compact album and working secondary routes',async()=>{
   for(const paid of [true,false]){
-    const {els}=await fixture(paid);
+    const {els}=await fixture(paid);captured.state.maxStage=2;
     assert.match(els('album-result').innerHTML,/data-icon="book".*图鉴 2\/10/);assert.equal(els('skills').children.length,6);
     for(const button of els('skills').children){
       assert.match(button.innerHTML,/^<b><svg.*?<\/svg>[^<]+<span>Lv\.\d+<\/span><\/b><small>[^<]{4,6}<em>(?:<svg.*?<\/svg> ¥[\d,]+|已满级)<\/em><\/small>$/);
@@ -430,7 +430,7 @@ test('V12 H5 rank transition highlights the new title on settlement and introduc
 });
 
 test('V12 H5 rename form saves the selected pig nickname and Escape returns focus without closing the home',async()=>{
- const {els,state,storage,key}=await fixture();state.home.nest[2]=1;
+ const {els,state,storage,key}=await fixture();captured.state.maxStage=2;state.home.nest[2]=1;
  els('home-open').dispatch('click');els('tab-nest').dispatch('click');
  const pencil=els('nest-grid').children[2].children[1];pencil.dispatch('click');
  assert.equal(els('rename-dialog').hidden,false);assert.equal(document.activeElement,els('rename-input'));

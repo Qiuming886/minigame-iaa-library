@@ -39,7 +39,7 @@ function setup(t){
   t.mock.method(Date,'now',()=>1000);
   const elements=new Map();globalThis.document={activeElement:null,getElementById(id){if(!elements.has(id))elements.set(id,new Element(id));return elements.get(id);},createElement:tag=>new Element('',tag)};
   globalThis.window={devicePixelRatio:1};globalThis.matchMedia=()=>({matches:false});
-  const g=new GameModel(null,()=>.5,1000);g.state.wallet=5000;
+  const g=new GameModel(null,()=>.5,1000);g.state.wallet=5000;g.state.maxStage=2;g.markHomeVisited();
   const $=id=>document.getElementById(id),events=[],audio={unlock(){},play(kind){this.last=kind;}};let saved=0,coins=0;
   const options={audio,iaa:{showRewardedAd:async()=>true},onEvents:e=>events.push(...e),onChange:()=>saved++,onCoins:a=>{coins+=a;}};
   return {g,$,events,audio,options,get saved(){return saved;},get coins(){return coins;}};

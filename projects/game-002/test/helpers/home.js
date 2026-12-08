@@ -42,7 +42,7 @@ export function makeHome(t,{reduced=false}={}){
   t.after(()=>{for(const [key,value] of Object.entries(original)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}});
   globalThis.document={activeElement:null,getElementById(id){if(!elements.has(id))elements.set(id,new Element(id));return elements.get(id);},createElement:()=>new Element()};
   globalThis.matchMedia=()=>({matches:reduced});
-  const g=new GameModel(null,()=>.5,1000);g.state.home.nest[0]=1;
+  const g=new GameModel(null,()=>.5,1000);g.state.home.nest[0]=1;g.state.maxStage=2;g.markHomeVisited();
   const home=new HomeView(g,{audio:{unlock(){},play:kind=>sounds.push(kind)},onChange:()=>changes++,onEvents(){},onCoins:(amount,button)=>coins.push({amount,button}),iaa:{showRewardedAd:async()=>false}});
   const $=id=>document.getElementById(id),point=(x,y)=>{const r=home.room.rect;return {clientX:r.left+x*r.width/360,clientY:r.top+y*r.height/450};};
   home.open();

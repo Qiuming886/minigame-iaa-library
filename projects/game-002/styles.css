@@ -473,3 +473,22 @@ button:focus-visible,#title-art:focus-visible,#home-room:focus-visible{outline:3
 @media(max-height:500px){.title-inner{overflow-y:auto}.title-logo{max-width:220px}#title-art{width:190px!important;max-height:none}.title-ground{position:relative;margin-top:auto}.title-meta{padding-top:4px}.title-screen{overflow-y:auto}.title-inner{height:auto;min-height:100%}}
 
 #home-wallet .doodle-icon,#home-bank .doodle-icon,.furniture-card span .doodle-icon,#home-adopt .doodle-icon{width:16px;height:16px;vertical-align:middle;margin-right:3px}
+
+/* V18.1: progressive Home discovery and a non-blocking two-step tour. */
+#title-home.is-locked [data-doodle]{background:#e9dfcc;color:#82735f;box-shadow:0 2px #c5b18b}
+.home-lock-tag,.home-unlock-pill{position:absolute;z-index:2;pointer-events:none;border:1.5px solid #8c6a4a;color:#543e2a;font-size:12px;line-height:1.4;white-space:nowrap}
+.home-lock-tag{top:32px;padding:1px 5px;border-radius:5px 7px 4px 6px;background:#eee3cc}
+.home-unlock-pill{bottom:calc(100% + 5px);left:50%;padding:4px 8px;border-radius:12px 8px 11px 6px;background:#f8dc82;transform:translateX(-50%) rotate(-3deg);animation:home-callout-float 1.8s ease-in-out infinite}
+#title-home.is-guide [data-doodle]{outline:2px solid #c28a28;outline-offset:3px;animation:home-golden-ring 1.8s ease-in-out infinite}
+.home-unlock-banner{padding:9px 12px;border:2px solid #a77427;border-radius:8px 5px 9px 4px;background:#ffedb0;color:#67401f;font-size:14px;font-weight:900;line-height:1.5;text-align:center}
+.home-stage{display:flex;flex-direction:column}
+.home-room-stage{position:relative;flex:1;min-height:0}
+.home-guide{position:relative;flex-shrink:0;margin:4px 6px;display:flex;align-items:center;gap:6px;padding:6px;border:1.5px solid #8c6a4a;border-radius:9px 5px 8px 4px;background:#fff3ce;color:#543e2a;box-shadow:1px 2px #c5b18b66}
+.home-guide span{flex:1;min-width:0;font-size:12px;line-height:1.5;font-weight:800;overflow-wrap:anywhere}
+.home-guide button{flex:0 0 58px;min-height:44px;padding:4px;background:#f4cd58;border:1.5px solid #8c6a4a;border-radius:7px 4px 8px 5px;font-size:12px;white-space:nowrap}
+.home-guide button:focus-visible{outline:3px solid #527f73;outline-offset:2px}
+.home-guide[hidden],.home-lock-tag[hidden],.home-unlock-pill[hidden]{display:none}
+@keyframes home-callout-float{50%{transform:translateX(-50%) translateY(-4px) rotate(-1deg)}}
+@keyframes home-golden-ring{50%{outline-offset:5px;outline-color:#e3b247}}
+@media(prefers-reduced-motion:reduce){.home-unlock-pill,#title-home.is-guide [data-doodle]{animation:none}}
+@media(max-height:500px){.home-modal{overflow-y:auto;align-items:flex-start}.home-card{min-height:540px;flex-shrink:0}}

@@ -235,6 +235,7 @@ function finishEarlyWin(){
   handle([model.settle()]);
 }
 function renderResultSummary(paid) {
+  $('home-unlock-banner').hidden=!(paid && model.state.stage===1 && !model.state.tutorial.homeVisited);
   $('double-earnings').hidden=!paid||model.state.adDoubled||model.state.earned<=0;
   $('double-earnings').disabled=adBusy;
   $('result-rank').textContent = rankFor(model.state.stage);
@@ -487,7 +488,7 @@ $('double-earnings').addEventListener('click',async()=>{
   try{if(await rewardVideo()){const bonus=model.doubleRoundEarnings();if(bonus){rewardCoins(bonus);showNotice(`本局翻倍 +¥${bonus.toLocaleString('zh-CN')}`);renderSkills();updateHUD();save();}}}
   finally{$('double-earnings').disabled=false;}
 });
-function openHome(fromTitle=false){if(!settingsModal.hidden||album.isOpen||rewards.blocking||roadmap.isOpen||adBusy||(fromTitle!==true&&(eventView.blocking||model.state.events.active))||!els.staminaModal.hidden)return;scene.endPan();pointer=null;home.open();}
+function openHome(fromTitle=false){if(!model.isHomeUnlocked){showNotice('还清第 1 张账单即可解锁涂鸦小屋！');return;}if(!settingsModal.hidden||album.isOpen||rewards.blocking||roadmap.isOpen||adBusy||(fromTitle!==true&&(eventView.blocking||model.state.events.active))||!els.staminaModal.hidden)return;scene.endPan();pointer=null;home.open();}
 function openRoadmap(){if(!settingsModal.hidden||album.isOpen||rewards.blocking||adBusy||home.isOpen||!title?.visible&&(eventView.blocking||model.state.events.active)||!els.staminaModal.hidden)return;scene.endPan();pointer=null;roadmap.open();}
 $('roadmap-open').addEventListener('click',openRoadmap);$('result-roadmap').addEventListener('click',openRoadmap);$('result-route').addEventListener('click',openRoadmap);$('result-journey').addEventListener('click',openRoadmap);
 $('home-open').addEventListener('click',openHome);$('result-home').addEventListener('click',openHome);

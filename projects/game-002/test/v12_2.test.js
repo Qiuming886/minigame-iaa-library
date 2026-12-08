@@ -91,7 +91,7 @@ for(const [phase,result,stage,label] of [['ready',null,1,'开砸！'],['playing'
 test('V12.2 H5 initial cover remains until an explicit entry, primary unlocks audio and does not double-spend stamina',async t=>{
   const f=await h5Fixture(t);let unlocks=0;t.mock.method(GameAudio.prototype,'unlock',()=>unlocks++);
   assert.equal(f.el('title-screen').hidden,false);assert.match(f.el('title-play').innerHTML,/<b>开砸！<\/b>/);assert.equal(f.el('title-art').width,360);
-  f.el('home-open').dispatch('click');assert.equal(f.el('home-modal').hidden,false);assert.equal(f.el('title-screen').hidden,false);f.el('home-close').dispatch('click');
+  f.el('home-open').dispatch('click');assert.equal(f.el('home-modal').hidden,true);assert.equal(f.el('title-screen').hidden,false);f.el('home-close').dispatch('click');
   f.el('shock').dispatch('click');assert.equal(f.state.phase,'ready');assert.equal(f.el('title-screen').hidden,false);
   const stamina=f.state.stamina;f.el('title-play').dispatch('click');f.finishTransition();assert.equal(f.el('title-screen').hidden,true);assert.ok(unlocks>0);assert.equal(f.state.stamina,stamina);
   assert.ok(f.state.album.length>0,'entering the stage records actual encounters');
@@ -99,7 +99,7 @@ test('V12.2 H5 initial cover remains until an explicit entry, primary unlocks au
 
 for(const [entry,modal] of [['home','home-modal'],['album','album-modal'],['welfare','welfare-modal']]){
   test(`V12.2 H5 title ${entry} shortcut opens its real view over cover without spending stamina`,async t=>{
-    const f=await h5Fixture(t);const stamina=f.state.stamina;
+    const f=await h5Fixture(t);if(entry==='home')f.state.maxStage=2;const stamina=f.state.stamina;
     f.el('title-'+entry).dispatch('click');assert.equal(f.el('title-screen').hidden,false);assert.equal(f.el(modal).hidden,false);assert.equal(f.state.stamina,stamina);
     if(entry==='album'){f.el('album-close').dispatch('click');assert.equal(document.activeElement,f.el('title-album'));}
     if(entry==='welfare')assert.equal(f.el('daily-quests').children.length,3);
@@ -160,7 +160,7 @@ test('V12.2 WeChat splash -> title -> play, no countdown or hidden-stage taps wh
 });
 
 for(const [entry,modal] of [['home','home'],['album','album'],['checkin','checkin']])test(`V12.2 WeChat title ${entry} shortcut and close return to title`,t=>{
-  const f=native(t);f.app.skipSplash();f.click('title-'+entry);assert.equal(f.app.modal,modal);assert.equal(f.app.screen,'title');assert.equal(f.app.model.state.stamina,5);f.click('close');assert.equal(f.app.modal,null);assert.equal(f.app.screen,'title');
+  const f=native(t);if(entry==='home')f.app.model.state.maxStage=2;f.app.skipSplash();f.click('title-'+entry);assert.equal(f.app.modal,modal);assert.equal(f.app.screen,'title');assert.equal(f.app.model.state.stamina,5);f.click('close');assert.equal(f.app.modal,null);assert.equal(f.app.screen,'title');
 });
 
 for(const paid of [false,true])test(`V12.2 WeChat saved ${paid?'paid':'failed'} round continues correct stage`,t=>{
@@ -214,7 +214,7 @@ test('V12.2 native album pauses the active round and resumes with discovered sta
 });
 
 for(const [entry,modal,close] of [['home','home-modal','home-close'],['album','album-modal','album-close'],['welfare','welfare-modal','welfare-close']])test(`V12.2 H5 saved scratch waits behind title and ${entry}, then resumes unchanged`,async t=>{
-  const m=new GameModel(null,()=>.99,Date.now());m.startRound();m.startEvent('scratch');
+  const m=new GameModel(null,()=>.99,Date.now());m.startRound();m.startEvent('scratch');if(entry==='home')m.state.maxStage=2;
   const f=await h5Fixture(t,m),reward=f.state.events.active.reward;
   assert.equal(f.el('title-screen').hidden,false);assert.equal(f.el('scratch-modal').hidden,true);
   f.el('title-'+entry).dispatch('click');assert.equal(f.el(modal).hidden,false);
@@ -224,7 +224,7 @@ for(const [entry,modal,close] of [['home','home-modal','home-close'],['album','a
 });
 
 for(const entry of ['home','album','checkin'])test(`V12.2 WeChat saved scratch survives title ${entry} shortcut and closing`,t=>{
-  const model=new GameModel(null,()=>.99,now);model.startRound(now);model.startEvent('scratch');
+  const model=new GameModel(null,()=>.99,now);model.startRound(now);model.startEvent('scratch');if(entry==='home')model.state.maxStage=2;
   const f=native(t,{model}),reward=model.state.events.active.reward;f.app.skipSplash();f.click('title-'+entry);
   assert.equal(f.app.modal,entry);f.app.update(.1);assert.equal(model.state.events.active.reward,reward);
   assert.equal(model.state.album.length,0,'covered stage does not count as encountered');f.click('close');assert.equal(f.app.modal,null);assert.equal(model.state.events.active.reward,reward);

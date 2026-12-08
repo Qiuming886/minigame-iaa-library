@@ -264,7 +264,7 @@ test('V12 native roadmap auto-locates current chapter, switches both ways, and d
 });
 
 for(const [width,height] of [[320,568],[375,812],[430,932]])test(`V12 native ${width}×${height}: pencil/presets/editable modal cancel and custom save; no DOM or out-of-safe-area controls`,t=>{
-  const {a,wx,click}=native(t,width,height);a.model.receiveBaby(1000);click('back-title');click('title-home');click('nest');click('rename-0');assert.equal(a.renameSlot,0);
+  const {a,wx,click}=native(t,width,height);a.model.receiveBaby(1000);a.model.state.maxStage=2;click('back-title');click('title-home');click('nest');click('rename-0');assert.equal(a.renameSlot,0);
   for(const r of a.hits){assert.ok(r.w>=44&&r.h>=44);assert.ok(r.x>=0&&r.x+r.w<=width);assert.ok(r.y>=80&&r.y+r.h<=a.bottom);}
   click('rename-name-0');assert.equal(a.model.state.home.pigNames[0],'暴富');
   click('rename-0');let options;wx.showModal=o=>{options=o;};click('rename-custom');assert.equal(options.editable,true);

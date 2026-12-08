@@ -32,7 +32,7 @@ for(const [platform,Model,Stage,art] of [['H5',GameModel,DoodleStage,drawTitleAr
   });
   test(`V15 ${platform} actual occupied grass → tracked escaped pig → permanent completion and save reload`,t=>{
     const m=new Model(null,()=>.5,NOW),s=stage(t,Stage,m);
-    assert.deepEqual(m.state.tutorial,{grassTapped:false,pigSmashed:false});
+    assert.deepEqual(m.state.tutorial,{grassTapped:false,pigSmashed:false,homeVisited:false,homeGuideStep:0});
     const first=s.getTutorialTarget();assert.equal(first.step,1);assert.ok(['bush','fern'].includes(first.cover.kind));
     assert.deepEqual(s.pick(first.x,first.y),{kind:'cover',id:first.id});
     const occupied=m.state.covers.filter(c=>['bush','fern'].includes(c.kind)&&m.state.pigs.some(p=>p.status==='hiding'&&p.coverId===c.id));
@@ -40,12 +40,12 @@ for(const [platform,Model,Stage,art] of [['H5',GameModel,DoodleStage,drawTitleAr
     assert.equal(Math.hypot(first.x-180,first.y-235),Math.min(...distances));
     const events=m.flushCover(first.id,100,{wallNow:NOW});assert.ok(events.some(e=>e.kind==='flush'));
     const second=s.getTutorialTarget();assert.equal(second.step,2);assert.equal(second.id,events.find(e=>e.kind==='flush').pig.id);
-    const saved=new Model(m.save(),()=>.5,NOW);assert.deepEqual(saved.state.tutorial,{grassTapped:true,pigSmashed:false});
+    const saved=new Model(m.save(),()=>.5,NOW);assert.deepEqual(saved.state.tutorial,{grassTapped:true,pigSmashed:false,homeVisited:false,homeGuideStep:0});
     second.pig.x+=.1;second.pig.air=0;second.pig.exposedTimer=0;
     assert.notEqual(s.getTutorialTarget().x,second.x);
     const before=m.state.wallet;
     for(let i=0;i<20&&!m.state.tutorial.pigSmashed;i++)m.hit(second.id,500+i*200);
-    assert.ok(m.state.wallet>before);assert.deepEqual(m.state.tutorial,{grassTapped:true,pigSmashed:true});assert.equal(s.getTutorialTarget(),null);
+    assert.ok(m.state.wallet>before);assert.deepEqual(m.state.tutorial,{grassTapped:true,pigSmashed:true,homeVisited:false,homeGuideStep:0});assert.equal(s.getTutorialTarget(),null);
     const loaded=new Model(m.save(),()=>.5,NOW);assert.equal(loaded.state.tutorial.pigSmashed,true);
     loaded.state.phase='settled';loaded.state.result=false;loaded.nextStage(NOW);assert.equal(loaded.state.tutorial.pigSmashed,true);
   });
@@ -75,12 +75,12 @@ for(const [platform,Model,Stage,art] of [['H5',GameModel,DoodleStage,drawTitleAr
   });
   for(const version of [1,2,3,5,6,7,7.5,7.6,8])test(`V15 ${platform} old v${version} save does not restart onboarding`,()=>{
     const raw=JSON.parse(new Model(null,()=>.5,NOW).save());raw.version=version;delete raw.state.tutorial;
-    let loaded=new Model(raw,()=>.5,NOW);assert.deepEqual(loaded.state.tutorial,{grassTapped:true,pigSmashed:true});
+    let loaded=new Model(raw,()=>.5,NOW);assert.deepEqual(loaded.state.tutorial,{grassTapped:true,pigSmashed:true,homeVisited:false,homeGuideStep:0});
     raw.state.tutorial={grassTapped:true};loaded=new Model(raw,()=>.5,NOW);assert.equal(loaded.state.tutorial.pigSmashed,true);
   });
   test(`V15 ${platform} stage 2 migration suppresses a partial tutorial`,()=>{
     const m=new Model(null,()=>.5,NOW),raw=JSON.parse(m.save());raw.state.stage=2;
-    assert.deepEqual(new Model(raw,()=>.5,NOW).state.tutorial,{grassTapped:true,pigSmashed:true});
+    assert.deepEqual(new Model(raw,()=>.5,NOW).state.tutorial,{grassTapped:true,pigSmashed:true,homeVisited:false,homeGuideStep:0});
   });
 }
 test('V15 SVG five round path letters wave independently; stamp and stars animate with a reduced-motion stop',()=>{

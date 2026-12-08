@@ -28,6 +28,8 @@ export function localDayKey(now = Date.now()) {
   return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
 }
 
+export const HOME_UNLOCK_STAGE = 2;
+
 export class GameModel {
   constructor(saved = null, rng = Math.random, now = Date.now()) {
     this.rng = rng;
@@ -44,7 +46,7 @@ export class GameModel {
       adExtended: false, adDoubled: false, events: roundEvents(),
       activePerks: [], perkChoices: [], perkPicked: false, fever: 0, feverCooldown: 0,
       daily: { dayKey: '', progress: { smash: 0, care: 0, grow: 0 }, claimed: [] },
-      checkin: { days: 0, lastDayKey: '' }, tutorial: { grassTapped: false, pigSmashed: false }, tutorialPigId: null, seenPigIntros: [], rankPromotion: null,
+      checkin: { days: 0, lastDayKey: '' }, tutorial: { grassTapped: false, pigSmashed: false, homeVisited: false, homeGuideStep: 0 }, tutorialPigId: null, seenPigIntros: [], rankPromotion: null,
       home: { nest: Array(NEST_SLOTS).fill(0), pigNames: Array(NEST_SLOTS).fill(''), shiny: Array(NEST_SLOTS).fill(false), adopted: 0, ownedItems: [], equipped: Object.fromEntries(HOME_SLOTS.map(slot => [slot, null])), bank: 0, bankSeconds: 0, lastAccrualAt: now, highestLevel: 0,
         care: { clean: 78, hunger: 72, poops: [{ id: 1, x: 148, y: 356 }], nextPoopId: 2, lastCareAt: now, poopClock: 0, fedCount: 0, bathCount: 0, scoopCount: 0 } }, skills: Object.fromEntries(SKILL_IDS.map(k => [k, 0])),
       album: [], pigs: [], traps: [], trapClock: 0, trapInterval: 0, covers: this.makeCovers(1), nextId: 1, spawnClock: 0,
@@ -712,7 +714,12 @@ export class GameModel {
   get homeClaimable() { return Math.floor(Number(this.state.home.bank.toFixed(8))); }
   get homeBonus() { return Math.min(.35, this.state.home.highestLevel * .025 + this.nestRatePerMinute * .0005) + this.homeSetBonus; }
   get adoptionCost() { return Math.round(80 * Math.pow(1.28, Math.min(40, this.state.home.adopted))); }
+  get isHomeUnlocked() { const s = this.state; return Math.max(s.stage, s.maxStage) >= HOME_UNLOCK_STAGE || (s.phase === 'settled' && s.result === true && s.stage >= 1); }
+  markHomeVisited() { this.state.tutorial.homeVisited = true; }
+  advanceHomeGuide() { if (this.isHomeUnlocked && !this.state.tutorial.homeVisited) this.state.tutorial.homeGuideStep = 1; }
   get homeAttention() {
+    if (!this.isHomeUnlocked) return false;
+    if (!this.state.tutorial.homeVisited) return true;
     const h = this.state.home;
     return h.care.poops.length > 0 || h.care.clean < 50 || h.care.hunger < 50 || h.bank >= 1 || FURNITURE.some(f => !h.ownedItems.includes(f.id) && this.isThemeUnlocked(f.themeId) && this.state.wallet >= f.price)
       || h.nest.some((level,i) => level > 0 && level < MERGE_PIGS.length && h.nest.indexOf(level) !== i);
@@ -758,7 +765,7 @@ export class GameModel {
     if (!care.poops.length || index < 0) return {ok:false,reward:0,remaining:care.poops.length,clean:care.clean,happy:this.isHomeHappy};
     const [removed] = care.poops.splice(index,1);
     care.clean = clamp(care.clean+10,0,100); care.scoopCount++;
-    this.advanceDaily('care', now);
+    this.advanceDaily('care', now); this.advanceHomeGuide();
     this.state.wallet += 15; this.state.total += 15;
     return {ok:true,...removed,reward:15,remaining:care.poops.length,clean:care.clean,happy:this.isHomeHappy};
   }
@@ -766,7 +773,7 @@ export class GameModel {
   batheResidents(amount = 34, now = Date.now()) {
     this.accrueHome(now); const care = this.state.home.care, before = care.clean;
     care.clean = clamp(care.clean+(Number.isFinite(amount)?Math.max(0,amount):0),0,100); care.bathCount++;
-    if (Number.isFinite(amount) && amount > 0) this.advanceDaily('care', now);
+    if (Number.isFinite(amount) && amount > 0) { this.advanceDaily('care', now); this.advanceHomeGuide(); }
     const reward = before < 95 && care.clean >= 100 ? 10 : 0;
     this.state.wallet += reward; this.state.total += reward;
     return {ok:true,before,clean:care.clean,sparkling:care.clean>=100,reward,happy:this.isHomeHappy};
@@ -776,7 +783,7 @@ export class GameModel {
     this.accrueHome(now); const care = this.state.home.care, before = care.hunger;
     if (!['apple','melon','tea'].includes(snackId)) snackId = 'apple';
     care.hunger = clamp(care.hunger+28,0,100); care.fedCount++;
-    this.advanceDaily('care', now);
+    this.advanceDaily('care', now); this.advanceHomeGuide();
     const reward = before < 95 ? 8 : 0;
     this.state.wallet += reward; this.state.total += reward;
     return {ok:true,snackId,before,hunger:care.hunger,full:care.hunger>=100,reward,happy:this.isHomeHappy};
@@ -1040,6 +1047,11 @@ export class GameModel {
         }
       }
       this.state.home = this.sanitizeHome(incoming.home, now);
+      const h = this.state.home;
+      this.state.tutorial.homeVisited = typeof incoming.tutorial?.homeVisited === 'boolean'
+        ? incoming.tutorial.homeVisited
+        : maxStage >= 3 || h.ownedItems.length > 0 || h.adopted > 0 || h.care.fedCount > 0 || h.care.bathCount > 0 || h.care.scoopCount > 0;
+      this.state.tutorial.homeGuideStep = incoming.tutorial?.homeGuideStep === 1 ? 1 : 0;
       this.state.events = this.sanitizeEvents(data.version >= 7 ? incoming.events : null);
       if (this.state.phase !== 'playing') this.state.events.active = null;
       this.accrueHome(now);
