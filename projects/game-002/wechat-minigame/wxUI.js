@@ -693,11 +693,19 @@ export class WxUI {
     }
     if(a.drawer)this.drawer();
     if(a.homeNotice&&s.tutorial.homeWelcomed&&(!a.toast||a.now()<a.toast.until)){
-      const chars=Array.from(a.homeNotice),perLine=Math.max(12,Math.floor((w-56)/14)),lines=[];
+      // Compact auto-width pill floating near the top of the room so it never covers the bathtub, parcel or care buttons.
+      const maxW=w-48,perLine=Math.max(10,Math.floor((maxW-28)/13)),chars=Array.from(a.homeNotice),lines=[];
       while(chars.length)lines.push(chars.splice(0,perLine).join(''));
-      const height=lines.length*19+16,y=a.drawer?top+54:Math.max(bannerBottom+6,controls-height-12);
-      this.paper(18,y,w-36,height,'#fff1c7');
-      lines.forEach((text,i)=>this.text(text,w/2,y+17+i*19,13,UI.ink,'center',w-52));
+      let textW=0;this.c.save();this.c.font='700 12px Kaiti, STKaiti, sans-serif';
+      for(const l of lines)textW=Math.max(textW,this.c.measureText?this.c.measureText(l).width:l.length*12);this.c.restore();
+      const pw=Math.min(maxW,textW+32),ph=lines.length*17+12,px=(w-pw)/2;
+      const py=a.drawer?top+54:bannerBottom+(diary?76:10);
+      const age=a.toast?Math.max(0,(a.toast.until-a.now())/1000):1,alpha=Math.min(1,age*3);
+      this.c.save();this.c.globalAlpha=alpha;
+      this.rounded(px,py+2,pw,ph,ph/2>16?14:ph/2,'rgba(92,61,40,.16)');
+      this.rounded(px,py,pw,ph,ph/2>16?14:ph/2,'rgba(255,248,226,.96)',UI.ink,1.6);
+      lines.forEach((text,i)=>this.text(text,w/2,py+ph/2+(i-(lines.length-1)/2)*17,12,UI.ink,'center',pw-20));
+      this.c.restore();
     }
     if(a.renameSlot!==null)this.rename();
     if(!s.tutorial.homeWelcomed)this.homeWelcome();
