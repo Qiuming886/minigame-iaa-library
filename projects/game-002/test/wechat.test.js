@@ -186,7 +186,7 @@ test('Home furniture drawer offers all 36 items, exact unlocks, buying, swapping
 });
 
 test('Roadmap opens all 12 chapters with four local terrain layers and closes to gameplay',t=>{
-  const f=setup(t),a=f.app;a.skipSplash();a.playFromTitle();a.update(.55);f.click('back-title');f.click('title-roadmap');assert.equal(a.modal,'roadmap');assert.ok(f.texts().includes('手绘冒险路线'));assert.ok(f.texts().includes('月球'));assert.ok(f.texts().includes('丛林'));assert.equal(a.c.depth,0);f.click('close');assert.equal(a.modal,null);
+  const f=setup(t),a=f.app;a.skipSplash();a.playFromTitle();a.update(.55);f.click('back-title');f.click('title-roadmap');assert.equal(a.modal,'roadmap');assert.ok(f.texts().includes('逆袭冒险路线'));assert.ok(f.texts().includes('月球'));assert.ok(f.texts().includes('丛林'));assert.equal(a.c.depth,0);f.click('close');assert.equal(a.modal,null);
 });
 
 test('Native scratch is redeemed only after actual coverage; rain cash and bombs use live positions',t=>{

@@ -121,7 +121,7 @@ export const SLOT_NAMES = { wall: '墙纸', floor: '地板', bed: '床铺', deco
 export const HOME_THEMES = [
   { id: 'forest', name: '奶油森林', shortName: '奶油森林', unlockStage: 1, rentMultiplier: 1.25, smashBonus: 0, note: '房租 +25% · 房间裂纹完全修复'},
   { id: 'cat', name: '吸猫电竞', shortName: '吸猫电竞', unlockStage: 3, rentMultiplier: 1.30, smashBonus: .12, note: '房租 +30% · 砸猪金币 +12%'},
-  { id: 'mansion', name: '暴富豪宅', shortName: '暴富豪宅', unlockStage: 5, rentMultiplier: 1.35, smashBonus: .18, note: '房租 +35% · 砸猪金币 +18% · 手绘金星'},
+  { id: 'mansion', name: '暴富豪宅', shortName: '暴富豪宅', unlockStage: 5, rentMultiplier: 1.35, smashBonus: .18, note: '房租 +35% · 砸猪金币 +18% · 璀璨金星'},
   { id: 'cyber', name: '发疯工位', shortName: '发疯工位', unlockStage: 8, rentMultiplier: 1.40, smashBonus: .15, note: '房租 +40% · 砸猪 +15%'},
   { id: 'bath', name: '东北搓澡', shortName: '东北搓澡', unlockStage: 12, rentMultiplier: 1.45, smashBonus: .18, note: '房租 +45% · 砸猪 +18%'},
   { id: 'abstract', name: '抽象宇宙', shortName: '抽象宇宙', unlockStage: 16, rentMultiplier: 1.50, smashBonus: .22, note: '房租 +50% · 砸猪 +22%'},
@@ -199,7 +199,7 @@ export const DIARY_TEMPLATES = Object.freeze([
 
 // Cosmetic unlocks never affect weapon damage or earned coins.
 export const WEAPON_SKINS = Object.freeze([
-  { id: 'classic', name: '经典木锤', unlockType: 'free', unlockNeed: 0, note: '默认手绘武器' },
+  { id: 'classic', name: '经典木锤', unlockType: 'free', unlockNeed: 0, note: '初始经典武器' },
   { id: 'slipper', name: '魔法仙女棒', unlockType: 'album', unlockNeed: 3, note: '图鉴收集 3 种解锁' },
   { id: 'fish', name: '珍珠奶茶锤', unlockType: 'album', unlockNeed: 6, note: '图鉴收集 6 种解锁' },
   { id: 'pan', name: '彩虹棒棒糖', unlockType: 'stars', unlockNeed: 9, note: '累计 9 颗关卡星解锁' },
