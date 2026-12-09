@@ -42,7 +42,7 @@ test('V13 all 17 specified icons share SVG stroke tokens and draw natively witho
 });
 test('V13 logo has embedded pig, coin and badge without bitmap assets',()=>{
   const svg=titleLogoSVG();assert.match(svg,/暴富小猪罐/);assert.doesNotMatch(svg,/<image/);assert.match(svg,/data-icon="pig"/);assert.match(svg,/data-icon="coin"/);
-  const c=canvasMock().ctx;drawTitleLogo(c,0,0,340);assert.equal(c.depth,0);assert.ok(c.calls.filter(q=>q[0]==='strokeText'||q[0]==='fillText').length>=10);
+  const c=canvasMock().ctx;drawTitleLogo(c,0,0,340);assert.equal(c.depth,0);assert.ok(c.calls.filter(q=>q[0]==='stroke').length>=15);
 });
 test('V13 oink has two warm filtered nasal glides and increasing coin landing pitches',async()=>{
   assert.ok(SFX_KINDS.includes('oink'));const {a}=audioSetup();a.synthBgm=false;await a.unlock();a.play('oink');
