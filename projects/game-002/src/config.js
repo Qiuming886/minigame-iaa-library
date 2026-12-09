@@ -1,7 +1,7 @@
 // Fill with the rewarded-video unit from the target platform console.
 export const AD_UNIT_ID = '';
 // Piggy Trot Theme: entirely local Web Audio synthesis.
-export const BGM_TRACKS = { play: './assets/audio/bgm_play.m4a', chill: './assets/audio/bgm_chill.m4a'};
+export const BGM_TRACKS = { play: 'assets/audio/bgm_play.m4a', chill: 'assets/audio/bgm_chill.m4a' };
 // Development only: never submit a build with simulated ad rewards enabled.
 export const ENABLE_AD_PREVIEW = false;
 

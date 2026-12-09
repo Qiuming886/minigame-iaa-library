@@ -111,7 +111,7 @@ test('V10 hit star has six points plus three speed lines; rustle and empty groun
 });
 
 test('V10 Piggy Trot: exact tempo, C-major motif, bass walk, local synthesis and gentle instrument envelopes',()=>{
-  assert.deepEqual(BGM_TRACKS,{play:'./assets/audio/bgm_play.m4a',chill:'./assets/audio/bgm_chill.m4a'});assert.equal(BGM_MODES.play,112);assert.equal(BGM_MODES.chill,84);
+  assert.deepEqual(BGM_TRACKS,{play:'assets/audio/bgm_play.m4a',chill:'assets/audio/bgm_chill.m4a'});assert.equal(BGM_MODES.play,112);assert.equal(BGM_MODES.chill,84);
   assert.equal(PIGGY_THEME.melody.length,8);assert.ok(PIGGY_THEME.melody.every(b=>b.length===8));
   assert.ok(PIGGY_THEME.melody.flat().filter(n=>n!==null).every(n=>[0,2,4,5,7,9,11].includes(n%12)));
   assert.deepEqual(PIGGY_THEME.bass,[48,43,45,43,41,48,43,43]);
