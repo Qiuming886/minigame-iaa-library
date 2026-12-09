@@ -496,20 +496,17 @@ export class WxUI {
   }
   home(){
     const a=this.a,s=a.model.state,w=a.width,top=a.safeTop;
-    const showGuide=s.tutorial.homeWelcomed&&!s.tutorial.homeVisited,controls=a.bottom-176;
-    const diary=s.tutorial.homeWelcomed?s.home.diary.pending:null,diaryLines=[];
-    if(diary&&!showGuide){
-      const chars=Array.from(diary.text),perLine=Math.max(16,Math.floor((w-48)/12));
-      while(chars.length)diaryLines.push(chars.splice(0,perLine).join(''));
-    }
-    const diaryHeight=diary?(showGuide?48:48+diaryLines.length*16):0,diaryTop=top+78+(showGuide?58:0);
-    const bannerBottom=diary?diaryTop+diaryHeight:(showGuide?top+134:top+76);
-    // Render the full-width room edge-to-edge below the header/banners so there are zero side margins.
-    const roomScale=w/360,roomTop=bannerBottom,roomBoxH=Math.max(40,controls-roomTop-4),rx=0;
+    const showGuide=s.tutorial.homeWelcomed&&!s.tutorial.homeVisited,controls=a.bottom-146;
+    const diary=s.tutorial.homeWelcomed?s.home.diary.pending:null;
+    // Diary floats as a pig speech bubble inside the room, so it never squeezes the room height.
+    const bannerBottom=showGuide?top+134:top+76;
+    // Render the full-width room edge-to-edge; align to the floor so poops & parcel are never clipped.
+    const roomScale=w/360,roomH=450*roomScale,roomTop=bannerBottom,roomBoxH=Math.max(40,controls-roomTop-4),rx=0;
+    const drawY=Math.min(roomTop,roomTop+roomBoxH-roomH);
     a.hits=[];this.c.fillStyle=UI.paper;this.c.fillRect(0,0,w,a.height);
     a.roomRect={x:rx,y:roomTop,w:360*roomScale,h:roomBoxH,scale:roomScale};
     this.c.save();this.c.beginPath();this.c.rect(0,roomTop,w,roomBoxH);this.c.clip();
-    this.c.translate(rx,roomTop);this.c.scale(roomScale,roomScale);drawRoomShell(this.c,a.model);
+    this.c.translate(rx,drawY);this.c.scale(roomScale,roomScale);drawRoomShell(this.c,a.model);
     a.syncResidents();
     if(a.bath)drawBathtubBack(this.c,180,344,a.elapsed);
     const residents=[...a.residents].sort((r,t)=>Number(r.dragging)-Number(t.dragging)||r.y-t.y);
@@ -549,7 +546,7 @@ export class WxUI {
     a.hits.push({id:'home-rename',x:12,y:top+4,w:Math.min(w-92,titleW+40),h:44,action:()=>{a.audio.play('uiClick');a.openHomeRename();}});
     this.button('close','关闭',w-72,top+4,56,44,()=>a.close(),{size:14});
     drawIcon(this.c,'coin',16,top+53,20);
-    this.text(`¥${money(s.wallet)} · 清洁 ${Math.round(s.home.care.clean)}% · 饱腹 ${Math.round(s.home.care.hunger)}%`,40,top+63,14,UI.ink,'left',w-32);
+    this.text(`¥${money(s.wallet)} · 清洁 ${Math.round(s.home.care.clean)}% · 饱腹 ${Math.round(s.home.care.hunger)}% · ¥${a.model.homeRatePerMinute.toLocaleString('zh-CN',{maximumFractionDigits:1})}/分`,40,top+63,13,UI.ink,'left',w-52);
     if(showGuide){
       const manage=s.tutorial.homeGuideStep===1;
       this.paper(12,top+78,w-24,54,UI.tint);
@@ -558,14 +555,27 @@ export class WxUI {
       this.button('home-guide-next',manage?'知道了!':'下一步',w-86,top+83,66,44,()=>a.nextHomeGuide(),{fill:UI.tint,size:13});
     }
     if(diary){
-      this.paper(12,diaryTop,w-24,diaryHeight-4,'#fff1c7');
-      this.text(showGuide?'小猪摸鱼日记 · 私房钱':'小猪摸鱼日记',22,diaryTop+22,13,UI.ink,'left',w-196);
-      this.button('home-diary-claim',`收下私房钱 +¥${money(diary.coins)}`,w-170,diaryTop,148,44,()=>a.claimHomeDiary(),{fill:UI.gold,size:12});
-      diaryLines.forEach((text,i)=>this.text(text,22,diaryTop+52+i*16,12,UI.ink,'left',w-44));
+      // Cute floating pig speech bubble inside the room (tap bubble to claim pocket money).
+      const bw=Math.min(w-32,292),bh=50,bx=(w-bw)/2,by=roomTop+8;
+      this.c.save();
+      this.rounded(bx,by+3,bw,bh,18,'rgba(92,61,40,.14)');
+      this.rounded(bx,by,bw,bh,18,'#fffdf6',UI.ink,2);
+      // Speech bubble pointer tail pointing down toward the pig.
+      this.c.beginPath();this.c.moveTo(bx+42,by+bh-1);this.c.lineTo(bx+34,by+bh+10);this.c.lineTo(bx+56,by+bh-1);this.c.closePath();
+      this.c.fillStyle='#fffdf6';this.c.fill();
+      this.c.beginPath();this.c.moveTo(bx+42,by+bh);this.c.lineTo(bx+34,by+bh+10);this.c.lineTo(bx+56,by+bh);
+      this.c.strokeStyle=UI.ink;this.c.lineWidth=2;this.c.stroke();
+      this.c.restore();
+      drawIcon(this.c,'pig',bx+10,by+11,28);
+      this.text(diary.text,bx+44,by+17,11,UI.ink,'left',bw-132);
+      this.text('点气泡收私房钱',bx+44,by+35,10,UI.soft,'left',bw-132);
+      this.rounded(bx+bw-82,by+10,72,30,15,UI.gold,UI.ink,1.6);
+      this.text(`+¥${money(diary.coins)}`,bx+bw-46,by+25,12,UI.ink,'center',66);
+      a.hits.push({id:'home-diary-claim',x:bx,y:by,w:bw,h:bh,action:()=>a.claimHomeDiary()});
     }
     if(s.home.parcel.ready){
       const compact=controls-bannerBottom<90,half=compact?22:28,artScale=compact?.7:1;
-      const px=Math.max(38,rx+68*roomScale),py=Math.min(controls-half-8,Math.max(bannerBottom+half+2,roomTop+356*roomScale));
+      const px=Math.max(38,rx+68*roomScale),py=Math.min(controls-half-8,Math.max(bannerBottom+half+2,drawY+356*roomScale));
       this.c.save();this.c.translate(px,py);this.c.scale(artScale,artScale);
       drawParcelBox(this.c,0,0,a.reducedMotion?0:a.elapsed,2500);this.c.restore();
       a.hits.push({id:'home-parcel',x:px-half,y:py-half,w:half*2,h:half*2,action:()=>a.openParcel()});
@@ -575,17 +585,17 @@ export class WxUI {
       this.c.save();this.c.globalAlpha=Math.min(1,(1.5-age)*2);
       this.text(a.homeReward.text,w/2,controls-56-(a.reducedMotion?0:age*20),15,UI.ink,'center',w-48);this.c.restore();
     }
-    // Bottom dock backdrop cleanly anchoring care, rent, and drawer controls.
-    this.c.fillStyle=UI.paper;this.c.fillRect(0,controls-6,w,a.height-(controls-6));
+    // Compact bottom dock (3 crisp 44px rows, no redundant rent text line).
+    this.c.fillStyle=UI.paper;this.c.fillRect(0,controls-4,w,a.height-(controls-4));
     const bw=(w-48)/3;
-    [['scoop',`铲屎 (${s.home.care.poops.length})`,()=>a.scoop()],['bath',a.bath?'搓搓小猪！':'搓泡泡洗澡',()=>{a.touchCancel();a.bath=!a.bath;if(a.bath){a.audio.play('oink');a.audio.play('bubble');}a.notice(a.bath?'按住小猪，来回搓泡泡':'洗澡完成');}],['feed','投喂零食',()=>{a.feed(['apple','melon','tea'][s.home.care.fedCount%3]);}]].forEach(([id,label,fn],i)=>this.button(id,label,16+i*(bw+8),controls,bw,48,fn,{fill:id==='bath'&&a.bath?UI.mint:UI.tint,size:14}));
-    this.text(`房租 ¥${money(a.model.homeClaimable)}（8小时上限）· ¥${a.model.homeRatePerMinute.toLocaleString('zh-CN',{maximumFractionDigits:1})}/分${a.model.isHomeHappy?'· 开心 ×1.3':''}`,16,controls+65,13,UI.ink,'left',w-32);
-    this.button('rent','收房租',16,controls+80,(w-40)/2,48,()=>a.claimRent(),{fill:UI.gold,disabled:a.model.homeClaimable<1});
-    this.button('rent-double','房租 ×2',24+(w-40)/2,controls+80,(w-40)/2,48,()=>a.reward('rent'),{disabled:a.model.homeClaimable<1});
-    this.button('nest','合成猪窝 ▴',16,controls+132,(w-40)/2,44,()=>a.openHomeDrawer('nest'),{fill:UI.tint});
-    this.button('shop','装修商店 ▴',24+(w-40)/2,controls+132,(w-40)/2,44,()=>a.openHomeDrawer('shop'),{fill:UI.tint});
+    [['scoop',`铲屎 (${s.home.care.poops.length})`,()=>a.scoop()],['bath',a.bath?'搓搓小猪!':'搓澡',()=>{a.touchCancel();a.bath=!a.bath;if(a.bath){a.audio.play('oink');a.audio.play('bubble');}a.notice(a.bath?'按住小猪，来回搓泡泡':'洗澡完成');}],['feed','喂零食',()=>{a.feed(['apple','melon','tea'][s.home.care.fedCount%3]);}]].forEach(([id,label,fn],i)=>this.button(id,label,16+i*(bw+8),controls,bw,44,fn,{fill:id==='bath'&&a.bath?UI.mint:UI.tint,size:14}));
+    const rentLabel=a.model.homeClaimable>=1?`收房租 ¥${money(a.model.homeClaimable)}`:'攒房租中';
+    this.button('rent',rentLabel,16,controls+50,(w-40)/2,44,()=>a.claimRent(),{fill:UI.gold,disabled:a.model.homeClaimable<1,size:14});
+    this.button('rent-double','房租 ×2',24+(w-40)/2,controls+50,(w-40)/2,44,()=>a.reward('rent'),{disabled:a.model.homeClaimable<1,size:14});
+    this.button('nest','合成猪窝 ▴',16,controls+100,(w-40)/2,44,()=>a.openHomeDrawer('nest'),{fill:UI.tint,size:14});
+    this.button('shop','装修商店 ▴',24+(w-40)/2,controls+100,(w-40)/2,44,()=>a.openHomeDrawer('shop'),{fill:UI.tint,size:14});
     if(showGuide){
-      if(s.tutorial.homeGuideStep===0)this.guidePulse(14,controls-2,w-28,52);
+      if(s.tutorial.homeGuideStep===0)this.guidePulse(14,controls-2,w-28,48);
       else for(const id of ['nest','shop']){const hit=a.hits.find(h=>h.id===id);this.guidePulse(hit.x,hit.y,hit.w,hit.h);}
     }
     if(a.drawer)this.drawer();
