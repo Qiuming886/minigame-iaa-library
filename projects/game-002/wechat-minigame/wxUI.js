@@ -508,40 +508,46 @@ export class WxUI {
     const diary=s.tutorial.homeWelcomed?s.home.diary.pending:null;
     // Diary floats as a pig speech bubble inside the room, so it never squeezes the room height.
     const bannerBottom=showGuide?top+134:top+76;
-    // Render the full-width room edge-to-edge; align to the floor so poops & parcel are never clipped.
-    const roomScale=w/360,roomH=450*roomScale,roomTop=bannerBottom,roomBoxH=Math.max(40,controls-roomTop-4),rx=0;
-    const drawY=Math.min(roomTop,roomTop+roomBoxH-roomH);
+    // Full-bleed edge-to-edge & top-to-bottom room (wall-to-wall, floor all the way behind bottom buttons).
+    const roomTop=bannerBottom,roomBoxH=Math.max(40,controls-roomTop-4);
+    const scaleX=w/346,scaleY=Math.max(scaleX,(a.height-roomTop)/425);
+    const rx=-7*scaleX,drawY=roomTop-12*scaleY;
     a.hits=[];this.c.fillStyle=UI.paper;this.c.fillRect(0,0,w,a.height);
-    a.roomRect={x:rx,y:roomTop,w:360*roomScale,h:roomBoxH,scale:roomScale};
-    this.c.save();this.c.beginPath();this.c.rect(0,roomTop,w,roomBoxH);this.c.clip();
-    this.c.translate(rx,drawY);this.c.scale(roomScale,roomScale);drawRoomShell(this.c,a.model);
+    a.roomRect={x:rx,y:roomTop,w:360*scaleX,h:roomBoxH,scale:scaleX};
+    this.c.save();this.c.beginPath();this.c.rect(0,roomTop,w,a.height-roomTop);this.c.clip();
+    this.c.save();this.c.translate(rx,drawY);this.c.scale(scaleX,scaleY);drawRoomShell(this.c,a.model);this.c.restore();
+    // Draw residents, poops, and care VFX at uniform scale so characters stay round while aligned to the full-bleed floor.
+    const mapY=y=>drawY+y*scaleY;
     a.syncResidents();
-    if(a.bath)drawBathtubBack(this.c,180,344,a.elapsed);
+    if(a.bath){this.c.save();this.c.translate(rx+180*scaleX,mapY(344));this.c.scale(scaleX,scaleX);drawBathtubBack(this.c,0,0,a.elapsed);this.c.restore();}
     const residents=[...a.residents].sort((r,t)=>Number(r.dragging)-Number(t.dragging)||r.y-t.y);
     residents.forEach((resident,i)=>{
       const {level,index=9}=resident,sleeping=resident.state==='sleep'&&!a.bath;
       const x=a.bath?180+(i-(residents.length-1)/2)*Math.min(44,128/Math.max(1,residents.length-1)):resident.x;
       const y=a.bath?326+(a.reducedMotion?0:Math.sin(a.elapsed*3+i)*2.5):resident.y-(resident.dragging?12:0);
       resident.drawX=x;resident.drawY=y;
-      if(resident.dragging){this.c.save();this.c.globalAlpha=.18;blob(this.c,x,y+25,24,7,UI.ink,null,1800,'oval',0);this.c.restore();}
-      this.c.save();this.c.translate(x,y);
+      const sx=rx+x*scaleX,sy=mapY(y);
+      this.c.save();this.c.translate(sx,sy);this.c.scale(scaleX,scaleX);
+      if(resident.dragging){this.c.save();this.c.globalAlpha=.18;blob(this.c,0,25,24,7,UI.ink,null,1800,'oval',0);this.c.restore();}
+      this.c.save();
       if(resident.dragging){this.c.scale(1.12,1.12);for(const dx of [-12,12])line(this.c,dx,12,dx+Math.sin(a.elapsed*22+dx)*5,22,UI.ink,2,1801+dx);}
       if(sleeping){this.c.rotate(-.07);this.c.scale(1,.82);}
       if(resident.hamster){this.c.scale(.78,.78);drawHamster(this.c,{x:0,y:23,z:-1.4},{resting:resident.state!=='walk',eyesClosed:sleeping});}
       else drawMergePig(this.c,level,0,0,17,a.reducedMotion?0:a.elapsed,index,{resting:resident.state!=='walk',eyesClosed:sleeping,shiny:s.home.shiny[index]});
       this.c.restore();
-      if(a.bath)drawBathTowel(this.c,x,y-30);
-      else if(sleeping)this.text('Zzz',x+19,y-31,14,UI.soft,'center');
-      else if(resident.furniture==='decor')for(let k=0;k<3;k++)drawIcon(this.c,'sparkle',x-25+k*18,y-38,13);
-      else if(resident.heart>0){drawIcon(this.c,'heart',x+7,y-41,18);if(resident.furniture==='major')drawIcon(this.c,'music',x-26,y-38,16);}
-      if(!a.bath&&!resident.hamster)this.text(s.home.pigNames[index]||MERGE_PIGS[level-1].name,x,y+29,11,'#70553d','center',70);
-      if(s.home.care.clean<85)drawDirtMarks(this.c,x,y,index+1600,Math.min(1,(85-s.home.care.clean)/40),a.elapsed);
+      if(a.bath)drawBathTowel(this.c,0,-30);
+      else if(sleeping)this.text('Zzz',19,-31,14,UI.soft,'center');
+      else if(resident.furniture==='decor')for(let k=0;k<3;k++)drawIcon(this.c,'sparkle',-25+k*18,-38,13);
+      else if(resident.heart>0){drawIcon(this.c,'heart',7,-41,18);if(resident.furniture==='major')drawIcon(this.c,'music',-26,-38,16);}
+      if(!a.bath&&!resident.hamster)this.text(s.home.pigNames[index]||MERGE_PIGS[level-1].name,0,29,11,'#70553d','center',70);
+      if(s.home.care.clean<85)drawDirtMarks(this.c,0,0,index+1600,Math.min(1,(85-s.home.care.clean)/40),a.elapsed);
+      this.c.restore();
     });
-    if(a.bath)drawBathtubFront(this.c,180,344,a.elapsed);
-    for(const p of s.home.care.poops)drawPoop(this.c,p.x,p.y,a.elapsed,p.id+1500);
-    for(const b of a.bubbles)drawBathBubble(this.c,b.x,b.y-b.age*20,8+b.age*12,1-b.age/.9);
-    for(const sweep of a.sweeps)drawBroomSweep(this.c,sweep.x,sweep.y,sweep.age/.8);
-    if(a.snack)drawSnack(this.c,a.snack.kind,180,318,a.snack.age/2.4);
+    if(a.bath){this.c.save();this.c.translate(rx+180*scaleX,mapY(344));this.c.scale(scaleX,scaleX);drawBathtubFront(this.c,0,0,a.elapsed);this.c.restore();}
+    for(const p of s.home.care.poops){this.c.save();this.c.translate(rx+p.x*scaleX,mapY(p.y));this.c.scale(scaleX,scaleX);drawPoop(this.c,0,0,a.elapsed,p.id+1500);this.c.restore();}
+    for(const b of a.bubbles){this.c.save();this.c.translate(rx+b.x*scaleX,mapY(b.y)-b.age*20*scaleX);this.c.scale(scaleX,scaleX);drawBathBubble(this.c,0,0,8+b.age*12,1-b.age/.9);this.c.restore();}
+    for(const sweep of a.sweeps){this.c.save();this.c.translate(rx+sweep.x*scaleX,mapY(sweep.y));this.c.scale(scaleX,scaleX);drawBroomSweep(this.c,0,0,sweep.age/.8);this.c.restore();}
+    if(a.snack){this.c.save();this.c.translate(rx+180*scaleX,mapY(318));this.c.scale(scaleX,scaleX);drawSnack(this.c,a.snack.kind,0,0,a.snack.age/2.4);this.c.restore();}
     this.c.restore();
     // Top header bar floating cleanly above the full-width room.
     this.c.fillStyle=UI.paper;this.c.fillRect(0,0,w,top+74);
@@ -589,7 +595,7 @@ export class WxUI {
     }
     if(s.home.parcel.ready){
       const compact=controls-bannerBottom<90,half=compact?22:28,artScale=compact?.7:1;
-      const px=Math.max(38,rx+68*roomScale),py=Math.min(controls-half-8,Math.max(bannerBottom+(diary?72:0)+half+2,drawY+356*roomScale));
+      const px=Math.max(38,rx+68*scaleX),py=Math.min(controls-half-8,Math.max(bannerBottom+(diary?72:0)+half+2,mapY(336)));
       this.c.save();this.c.translate(px,py);this.c.scale(artScale,artScale);
       drawParcelBox(this.c,0,0,a.reducedMotion?0:a.elapsed,2500);this.c.restore();
       a.hits.push({id:'home-parcel',x:px-half,y:py-half,w:half*2,h:half*2,action:()=>a.openParcel()});
@@ -621,8 +627,7 @@ export class WxUI {
       this.c.restore();
       a.hits.push({id,x:careX,y:cy,w:careSize,h:careSize,action:()=>{a.audio.play('uiClick');fn();}});
     });
-    // Clean 2-row bottom dock (Rent + Drawers).
-    this.c.fillStyle=UI.paper;this.c.fillRect(0,controls-4,w,a.height-(controls-4));
+    // Clean 2-row floating bottom dock right over the full-bleed wooden floor.
     const rentLabel=a.model.homeClaimable>=1?`收房租 ¥${money(a.model.homeClaimable)}`:'攒房租中';
     this.button('rent',rentLabel,16,controls,(w-40)/2,44,()=>a.claimRent(),{fill:UI.gold,disabled:a.model.homeClaimable<1,size:14});
     this.button('rent-double','房租 ×2',24+(w-40)/2,controls,(w-40)/2,44,()=>a.reward('rent'),{disabled:a.model.homeClaimable<1,size:14});
