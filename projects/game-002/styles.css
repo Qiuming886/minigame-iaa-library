@@ -148,9 +148,13 @@ body{background:#e5d8bd}
 .home-modal{padding:4px;background:#40372875}
 .home-card{height:100%;max-height:none;overflow:hidden;padding:6px 7px 0;display:flex;flex-direction:column;border-radius:3px 7px 2px 5px;background:#fff8e7}
 .home-heading{display:flex;align-items:center;gap:6px;flex:0 0 44px;padding:0 3px;background:#fff8e7}
-.home-heading h2{margin:0;flex:1;font-size:clamp(16px,4.6vw,24px);white-space:nowrap;transform:rotate(-2deg)}
-.home-heading small{font-size:12px;white-space:nowrap;color:#6c5440}
-.home-heading button{width:44px;height:44px;padding:0;border:0;font-size:30px;background:transparent;flex-shrink:0}
+.home-title-group{display:flex;align-items:center;gap:2px;flex:1;min-width:0}
+.home-heading h2{margin:0;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:clamp(16px,4.6vw,22px);white-space:nowrap;transform:rotate(-2deg);cursor:pointer}
+.home-heading .home-rename-btn{width:34px;height:34px;min-height:34px;padding:0;border:0;border-radius:50%;background:transparent;color:#7a593d;display:grid;place-items:center;font-size:0;flex-shrink:0;cursor:pointer}
+.home-heading .home-rename-btn:active{background:#f4cd5866}
+.home-heading .home-rename-btn .doodle-icon{width:18px;height:18px}
+.home-heading small{font-size:12px;white-space:nowrap;color:#6c5440;flex-shrink:0}
+.home-heading #home-close{width:44px;height:44px;padding:0;border:0;font-size:30px;background:transparent;flex-shrink:0}
 .home-stage{position:relative;flex:1;min-height:0;overflow:hidden;margin-bottom:50px}
 .home-room{display:block;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
 .home-savings{position:absolute;z-index:6;left:7px;right:7px;bottom:48px;height:48px;transition:bottom 260ms cubic-bezier(.2,.75,.25,1);display:flex;justify-content:space-between;align-items:center;gap:4px;flex:0 0 46px;padding:3px 4px;border:1px solid #9c8266;border-radius:3px 5px 2px 4px;background:#fff8e7}

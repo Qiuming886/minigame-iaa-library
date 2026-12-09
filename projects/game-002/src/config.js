@@ -69,6 +69,8 @@ export const RANK_TITLES = Object.freeze([
 ].map(Object.freeze));
 export const rankFor = stage => RANK_TITLES.filter(rank => rank.stage <= stage).at(-1)?.title || RANK_TITLES[0].title;
 export const PIG_NICKNAMES = Object.freeze(['暴富', '旺财', '摸鱼王', '小甜饼', '奶盖', '元宝']);
+export const DEFAULT_HOME_NAME = '我的涂鸦小屋';
+export const HOME_NAMES = Object.freeze(['我的涂鸦小屋', '暴富猪猪屋', '摸鱼避难所', '招财小金库', '快乐养猪场', '奶茶自由阁']);
 export const SHINY_MESSAGE = '欧皇暴击！闪光限定猪！';
 
 export function billFor(stage) {

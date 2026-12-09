@@ -167,7 +167,7 @@
     </div>
     <div id="home-modal" class="home-modal" role="dialog" aria-modal="true" aria-labelledby="home-title" hidden>
       <article id="home-card" class="home-card">
-        <header class="home-heading"><h2 id="home-title">我的涂鸦小屋</h2><small id="home-wallet">钱包 ¥0</small><button id="home-close" class="paper-button" aria-label="关闭小屋">×</button></header>
+        <header class="home-heading"><div class="home-title-group"><h2 id="home-title">我的涂鸦小屋</h2><button id="home-rename" type="button" class="home-rename-btn" aria-label="给小屋改名"></button></div><small id="home-wallet">钱包 ¥0</small><button id="home-close" class="paper-button" aria-label="关闭小屋">×</button></header>
         <div class="home-stage">
           <div id="home-guide" class="home-guide" hidden><span id="home-guide-text" role="status" aria-live="polite"></span><button id="home-guide-next" type="button">下一步</button></div>
           <div class="home-room-stage">
@@ -201,7 +201,7 @@
         <section id="rename-dialog" class="rename-dialog" role="dialog" aria-modal="true" aria-labelledby="rename-title" hidden>
           <form id="rename-form" class="rename-card">
             <h3 id="rename-title">给小猪起个名字</h3>
-            <label for="rename-input">昵称（1–6 字）</label><input id="rename-input" type="text" autocomplete="off" aria-describedby="rename-error">
+            <label id="rename-label" for="rename-input">昵称（1–6 字）</label><input id="rename-input" type="text" autocomplete="off" aria-describedby="rename-error">
             <p id="rename-error" role="status"></p>
             <button id="rename-random" type="button" class="paper-button">随机可爱名字</button>
             <div class="rename-actions"><button id="rename-cancel" type="button" class="paper-button">取消</button><button type="submit" class="paper-button mint">就叫这个</button></div>

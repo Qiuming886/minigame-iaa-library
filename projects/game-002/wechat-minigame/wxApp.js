@@ -301,7 +301,7 @@ export class WxGameApp {
     finally{this.adBusy=false;this.previous=this.now();this.audio.setPaused(false);if(!this.destroyed)this.render();}
   }
   checkIn(multiplier=1){const result=this.model.claimCheckIn(multiplier,this.now());if(result.ok){this.notice(`第 ${result.day} 天已领：${result.reward.name}`);this.audio.play('jackpot');this.save();}return result;}
-  share(){this.host.shareAppMessage?.({title:'月底救急：狂砸小猪罐 · 来我的涂鸦小屋做客',query:'from=stamina'});this.notice('分享面板已打开，返回可继续游戏');}
+  share(){this.host.shareAppMessage?.({title:`月底救急：狂砸小猪罐 · 来「${this.model.state.home.name}」做客`,query:'from=stamina'});this.notice('分享面板已打开，返回可继续游戏');}
   claimRent(multiplier=1){const n=this.model.claimHome(multiplier,this.now());this.notice(n?`房租到账 +¥${n.toLocaleString('zh-CN')}`:'小猪正在攒房租');if(n)this.audio.play('coin');this.save();return n;}
   claimHomeWelcome(){
     const result=this.model.claimHomeWelcome(this.now());if(!result.ok)return result;
@@ -333,17 +333,23 @@ export class WxGameApp {
     const events=this.model.mergePigs(this.selectedNest,index,this.now());this.selectedNest=null;
     if(events.length){this.handle(events);this.save();}else this.notice('点两只同级猪合成');
   }
+  openHomeRename(){this.selectedNest=null;this.renameSlot='home';this.render();}
   openRename(slot){if(!this.model.state.home.nest[slot])return;this.selectedNest=null;this.renameSlot=slot;this.render();}
   rename(name){
+    if(this.renameSlot==='home'){
+      if(!this.model.renameHome(name)){this.notice('请输入 1–10 字小屋名称');return false;}
+      this.notice(`欢迎来到「${this.model.state.home.name}」！`);this.renameSlot=null;this.save();this.render();return true;
+    }
     if(!this.model.renamePig(this.renameSlot,name)){this.notice('请输入 1–6 字昵称');return false;}
     this.notice(`${this.model.state.home.pigNames[this.renameSlot]}：这个名字我喜欢！`);this.renameSlot=null;this.save();this.render();return true;
   }
   customRename(){
     const slot=this.renameSlot;if(slot===null)return;
-    if(!this.host.showModal){this.notice('当前环境可选下方可爱昵称');return;}
-    this.host.showModal({title:'给小猪起个名字',editable:true,placeholderText:'输入 1–6 字昵称',content:this.model.state.home.pigNames[slot],
+    const isHome=slot==='home';
+    if(!this.host.showModal){this.notice(isHome?'当前环境可选下方小屋名称':'当前环境可选下方可爱昵称');return;}
+    this.host.showModal({title:isHome?'给小屋起个名字':'给小猪起个名字',editable:true,placeholderText:isHome?'输入 1–10 字小屋名称':'输入 1–6 字昵称',content:isHome?this.model.state.home.name:this.model.state.home.pigNames[slot],
       success:result=>{if(!this.destroyed&&this.renameSlot===slot&&result.confirm)this.rename(result.content);},
-      fail:()=>this.notice('输入框暂不可用，可先选个可爱昵称')});
+      fail:()=>this.notice(isHome?'输入框暂不可用，可先选个小屋名称':'输入框暂不可用，可先选个可爱昵称')});
   }
   adopt(){const e=this.model.adoptBaby(this.now());if(!e.length)this.notice('金币不足或猪窝已满');this.handle(e);this.save();}
   furniture(id){const owned=this.model.state.home.ownedItems.includes(id),ok=owned?this.model.equipFurniture(id,this.now()):this.model.buyFurniture(id,this.now());if(ok){this.audio.play('upgrade');this.save();}else this.notice('尚未解锁或金币不足');return ok;}

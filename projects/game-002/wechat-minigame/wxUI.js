@@ -5,7 +5,7 @@ import { doodle, drawHamster, drawMergePig, drawPigPreview, drawTitleArt, TITLE_
 import { drawResultHero, drawHomeUnlockPreview, drawRoomShell, drawDirtMarks, drawPoop, drawSnack, drawBathBubble, drawBroomSweep, drawFurniture, drawBathtubBack, drawBathtubFront, drawBathTowel } from './src/homeArt.js';
 import { drawRoadmapMap } from './src/roadmapView.js';
 import { roadmapFor } from './src/progression.js';
-import { SKILLS, CHECKIN_REWARDS, SCRATCH_REWARDS, rankFor, PIGS, PIG_NICKNAMES, MERGE_PIGS, PERKS, DAILY_QUESTS } from './src/config.js';
+import { SKILLS, CHECKIN_REWARDS, SCRATCH_REWARDS, rankFor, PIGS, PIG_NICKNAMES, HOME_NAMES, MERGE_PIGS, PERKS, DAILY_QUESTS } from './src/config.js';
 import { albumCards, albumSummary } from './src/albumView.js';
 import { titleCopy } from './src/titleView.js';
 import { rainY, STAMINA_REGEN_MS } from './src/model.js';
@@ -338,7 +338,11 @@ export class WxUI {
   home(){
     const a=this.a,s=a.model.state,w=a.width,top=a.safeTop;
     a.hits=[];this.c.fillStyle=UI.paper;this.c.fillRect(0,top,w,a.bottom-top);
-    this.text('我的涂鸦小屋',16,top+27,24);
+    const homeTitle=s.home.name||'我的涂鸦小屋',maxTitleW=w-136;
+    this.text(homeTitle,16,top+27,22,UI.ink,'left',maxTitleW);
+    const titleW=Math.min(maxTitleW,this.c.measureText?Math.ceil(this.c.measureText(homeTitle).width):homeTitle.length*22);
+    drawIcon(this.c,'pen',16+titleW+6,top+17,18);
+    a.hits.push({id:'home-rename',x:12,y:top+4,w:Math.min(w-92,titleW+40),h:44,action:()=>{a.audio.play('uiClick');a.openHomeRename();}});
     this.button('close','关闭',w-72,top+4,56,44,()=>a.close(),{size:14});
     drawIcon(this.c,'coin',16,top+53,20);
     this.text(`¥${money(s.wallet)} · 清洁 ${Math.round(s.home.care.clean)}% · 饱腹 ${Math.round(s.home.care.hunger)}%`,40,top+63,14,UI.ink,'left',w-32);
@@ -436,11 +440,11 @@ export class WxUI {
     this.button('home-welcome-claim','收下搭档，开始经营！',x+16,y+280,w-32,48,()=>a.claimHomeWelcome(),{fill:UI.gold,size:16});
   }
   rename(){
-    const a=this.a,r=this.overlay('给小猪起个名字',338),bw=(r.w-40)/2;
+    const a=this.a,isHome=a.renameSlot==='home',r=this.overlay(isHome?'给小屋起个名字':'给小猪起个名字',338),bw=(r.w-40)/2;
     this.button('rename-cancel','取消',r.x+r.w-64,r.y+8,56,44,()=>{a.renameSlot=null;},{size:14});
-    this.text('选个可爱昵称，或输入 1–6 字',a.width/2,r.y+68,14,UI.soft,'center');
-    PIG_NICKNAMES.forEach((name,i)=>this.button('rename-name-'+i,name,r.x+16+i%2*(bw+8),r.y+91+Math.floor(i/2)*56,bw,48,()=>a.rename(name),{fill:UI.tint}));
-    this.button('rename-custom','自定义昵称',r.x+16,r.y+267,r.w-32,48,()=>a.customRename(),{fill:UI.tint});
+    this.text(isHome?'选个有趣名字，或输入 1–10 字':'选个可爱昵称，或输入 1–6 字',a.width/2,r.y+68,14,UI.soft,'center');
+    (isHome?HOME_NAMES:PIG_NICKNAMES).forEach((name,i)=>this.button('rename-name-'+i,name,r.x+16+i%2*(bw+8),r.y+91+Math.floor(i/2)*56,bw,48,()=>a.rename(name),{fill:UI.tint}));
+    this.button('rename-custom',isHome?'自定义名称':'自定义昵称',r.x+16,r.y+267,r.w-32,48,()=>a.customRename(),{fill:UI.tint});
   }
   drawer(){
     const a=this.a,w=a.width,h=Math.min(395,a.bottom-a.safeTop-62),y=a.bottom-h;

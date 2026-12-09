@@ -1,5 +1,5 @@
 import { HOME_CAP_SECONDS } from './model.js';
-import { FURNITURE, NEST_SLOTS, MERGE_PIGS, HOME_THEMES, SLOT_NAMES, PIG_NICKNAMES, SHINY_MESSAGE } from './config.js';
+import { FURNITURE, NEST_SLOTS, MERGE_PIGS, HOME_THEMES, SLOT_NAMES, PIG_NICKNAMES, HOME_NAMES, SHINY_MESSAGE } from './config.js';
 import { doodle, drawMergePig } from './doodleStage.js';
 import { drawFurniture, drawRoomShell, drawPoop, drawSnack, drawDirtMarks, drawBathBubble, drawBroomSweep, drawBathtubBack, drawBathtubFront, drawBathTowel } from './homeArt.js';
 export { drawFurniture } from './homeArt.js';
@@ -15,9 +15,12 @@ export class HomeView {
   constructor(model,{onChange,onEvents,audio,iaa,onCoins}){
     Object.assign(this,{model,onChange,onEvents,audio,iaa,onCoins});
     const $=id=>document.getElementById(id);this.modal=$('home-modal');this.card=$('home-card');this.drawer=$('home-drawer');this.room=$('home-room');this.grid=$('nest-grid');this.shop=$('furniture-grid');this.adopt=$('home-adopt');this.status=$('home-status');
+    this.homeTitle=$('home-title');this.homeRename=$('home-rename');
+    if(this.homeRename){this.homeRename.innerHTML=iconSVG('pen');this.homeRename.addEventListener('click',()=>this.openHomeRename());}
+    if(this.homeTitle)this.homeTitle.addEventListener('click',()=>this.openHomeRename());
     this.renameDialog=$('rename-dialog');this.renameInput=$('rename-input');this.renameSlot=null;this.renameDialog.hidden=true;
     $('rename-cancel').addEventListener('click',()=>this.closeRename());
-    $('rename-random').addEventListener('click',()=>{this.renameInput.value=PIG_NICKNAMES[Math.floor(Math.random()*PIG_NICKNAMES.length)];this.renameInput.focus();});
+    $('rename-random').addEventListener('click',()=>{const list=this.renameSlot==='home'?HOME_NAMES:PIG_NICKNAMES;this.renameInput.value=list[Math.floor(Math.random()*list.length)];this.renameInput.focus();});
     $('rename-form').addEventListener('submit',e=>{e.preventDefault();this.confirmRename();});
     this.guideStep=model.state.tutorial.homeGuideStep;
     this.welcome=$('home-welcome');this.welcome.hidden=true;
@@ -110,13 +113,28 @@ export class HomeView {
   get isOpen(){return !this.modal.hidden;}
   get renameOpen(){return !this.renameDialog.hidden;}
   get welcomeOpen(){return !this.welcome.hidden;}
-  openRename(slot){
-    if(!this.model.state.home.nest[slot])return;
-    this.selected=null;this.drag=null;this.renameSlot=slot;this.renameInput.value=this.model.state.home.pigNames[slot];
+  openHomeRename(){
+    this.selected=null;this.drag=null;this.renameSlot='home';
+    const title=document.getElementById('rename-title'),label=document.getElementById('rename-label');
+    if(title)title.textContent='给小屋起个名字';if(label)label.textContent='小屋名称（1–10 字）';
+    this.renameInput.value=this.model.state.home.name;
     document.getElementById('rename-error').textContent='';this.renameDialog.hidden=false;this.renameInput.focus();
   }
-  closeRename(){const slot=this.renameSlot;this.renameDialog.hidden=true;this.renameSlot=null;this.slots[slot]?.rename.focus();}
+  openRename(slot){
+    if(!this.model.state.home.nest[slot])return;
+    this.selected=null;this.drag=null;this.renameSlot=slot;
+    const title=document.getElementById('rename-title'),label=document.getElementById('rename-label');
+    if(title)title.textContent='给小猪起个名字';if(label)label.textContent='昵称（1–6 字）';
+    this.renameInput.value=this.model.state.home.pigNames[slot];
+    document.getElementById('rename-error').textContent='';this.renameDialog.hidden=false;this.renameInput.focus();
+  }
+  closeRename(){const slot=this.renameSlot;this.renameDialog.hidden=true;this.renameSlot=null;if(slot==='home')this.homeRename?.focus();else this.slots[slot]?.rename.focus();}
   confirmRename(){
+    if(this.renameSlot==='home'){
+      if(!this.model.renameHome(this.renameInput.value)){document.getElementById('rename-error').textContent='给小屋取个 1–10 字的名字吧';return false;}
+      this.bubble.textContent=`欢迎来到「${this.model.state.home.name}」！`;
+      this.closeRename();this.changed();return true;
+    }
     if(!this.model.renamePig(this.renameSlot,this.renameInput.value)){document.getElementById('rename-error').textContent='给小猪取个 1–6 字的昵称吧';return false;}
     this.bubble.textContent=`${this.model.state.home.pigNames[this.renameSlot]}：这个名字我喜欢！`;
     this.closeRename();this.changed();return true;
@@ -321,6 +339,7 @@ export class HomeView {
       const active=this.drawerOpen&&this.tab===tab;
       $('tab-'+tab).setAttribute('aria-expanded',String(active));$('tab-'+tab).setAttribute('aria-pressed',String(active));$('tab-'+tab).classList.toggle('selected',active);
     }
+    if(this.homeTitle)this.homeTitle.textContent=h.name;
     $('home-wallet').innerHTML=`${iconSVG('coin')}钱包 ¥${Math.floor(s.wallet).toLocaleString('zh-CN')}`;
     $('home-bonus').textContent=`¥${number(this.model.homeRatePerMinute)}/分 · 砸猪 +${number(this.model.homeBonus*100)}%`;
     this.themeButtons.forEach(({button,theme})=>{const active=theme.id===this.themeId,open=this.model.isThemeUnlocked(theme.id);button.classList.toggle('selected',active);button.classList.toggle('locked',!open);button.innerHTML=open?theme.shortName:`${iconSVG('lock','lock-icon')} ${theme.shortName}`;button.setAttribute('aria-pressed',String(active));});

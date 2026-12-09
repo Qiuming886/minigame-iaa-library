@@ -1,4 +1,4 @@
-import { billFor, rankFor, THEMES, weaponTierFor, PIGS, SKILLS, BABY, NEST_SLOTS, MERGE_PIGS, FURNITURE, HOME_THEMES, HOME_SLOTS, LEGACY_FURNITURE, SCRATCH_REWARDS, CHECKIN_REWARDS, PERKS, DAILY_QUESTS } from './config.js';
+import { billFor, rankFor, THEMES, weaponTierFor, PIGS, SKILLS, BABY, NEST_SLOTS, MERGE_PIGS, FURNITURE, HOME_THEMES, HOME_SLOTS, LEGACY_FURNITURE, SCRATCH_REWARDS, CHECKIN_REWARDS, PERKS, DAILY_QUESTS, DEFAULT_HOME_NAME } from './config.js';
 import { spot, depthScale, coverBounds } from './panorama.js';
 
 export const SAVE_KEY = 'piggy-smash-route-a-v1';
@@ -20,7 +20,7 @@ export const COVER_LAYOUTS = [
 ];
 const SKILL_IDS = SKILLS.map(s => s.id);
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
-const cleanName = name => typeof name === 'string' ? Array.from(name.replace(/[\u0000-\u001f\u007f]/g, '').trim()).slice(0,6).join('') : '';
+const cleanName = (name, max = 6) => typeof name === 'string' ? Array.from(name.replace(/[\u0000-\u001f\u007f]/g, '').trim()).slice(0, max).join('') : '';
 export const ghostPhased = age => ((Math.max(0, Number(age) || 0) + 1e-9) % 2.4) >= 1.6;
 export function localDayKey(now = Date.now()) {
   const date = new Date(now);
@@ -47,7 +47,7 @@ export class GameModel {
       activePerks: [], perkChoices: [], perkPicked: false, fever: 0, feverCooldown: 0,
       daily: { dayKey: '', progress: { smash: 0, care: 0, grow: 0 }, claimed: [] },
       checkin: { days: 0, lastDayKey: '' }, tutorial: { grassTapped: false, pigSmashed: false, homeUnlockSeen: false, homeWelcomed: false, homeVisited: false, homeGuideStep: 0 }, tutorialPigId: null, seenPigIntros: [], rankPromotion: null,
-      home: { nest: Array(NEST_SLOTS).fill(0), pigNames: Array(NEST_SLOTS).fill(''), shiny: Array(NEST_SLOTS).fill(false), adopted: 0, ownedItems: [], equipped: Object.fromEntries(HOME_SLOTS.map(slot => [slot, null])), bank: 0, bankSeconds: 0, lastAccrualAt: now, highestLevel: 0,
+      home: { name: DEFAULT_HOME_NAME, nest: Array(NEST_SLOTS).fill(0), pigNames: Array(NEST_SLOTS).fill(''), shiny: Array(NEST_SLOTS).fill(false), adopted: 0, ownedItems: [], equipped: Object.fromEntries(HOME_SLOTS.map(slot => [slot, null])), bank: 0, bankSeconds: 0, lastAccrualAt: now, highestLevel: 0,
         care: { clean: 78, hunger: 72, poops: [{ id: 1, x: 148, y: 356 }], nextPoopId: 2, lastCareAt: now, poopClock: 0, fedCount: 0, bathCount: 0, scoopCount: 0 } }, skills: Object.fromEntries(SKILL_IDS.map(k => [k, 0])),
       album: [], pigs: [], traps: [], trapClock: 0, trapInterval: 0, covers: this.makeCovers(1), nextId: 1, spawnClock: 0,
       hamsterClock: 0, hamsterChaseId: null, hamsterChaseClock: 0, result: null };
@@ -850,6 +850,13 @@ export class GameModel {
     return true;
   }
 
+  renameHome(name) {
+    const cleaned = cleanName(name, 10);
+    if (!cleaned) return false;
+    this.state.home.name = cleaned;
+    return true;
+  }
+
   buyFurniture(id, now = Date.now()) {
     const spec = FURNITURE.find(f => f.id === id), h = this.state.home;
     if (!spec || !this.isThemeUnlocked(spec.themeId) || h.ownedItems.includes(id) || this.state.wallet < spec.price) return false;
@@ -927,6 +934,7 @@ export class GameModel {
   sanitizeHome(raw, now) {
     const h = this.blank(now).home;
     if (!raw || typeof raw !== 'object') return h;
+    h.name = cleanName(raw.name, 10) || DEFAULT_HOME_NAME;
     h.nest = Array.from({length:NEST_SLOTS},(_,i) => clamp(Math.floor(Number(raw.nest?.[i])||0),0,MERGE_PIGS.length));
     h.pigNames = h.nest.map((level,i) => level ? cleanName(raw.pigNames?.[i]) : '');
     h.shiny = h.nest.map((level,i) => !!level && raw.shiny?.[i] === true);
