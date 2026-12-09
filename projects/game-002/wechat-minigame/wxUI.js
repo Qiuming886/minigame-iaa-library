@@ -492,11 +492,13 @@ export class WxUI {
   }
   home(){
     const a=this.a,s=a.model.state,w=a.width,top=a.safeTop;
-    a.hits=[];this.c.fillStyle=UI.paper;this.c.fillRect(0,top,w,a.bottom-top);
+    a.hits=[];this.c.fillStyle=UI.paper;this.c.fillRect(0,0,w,a.height);
     const homeTitle=s.home.name||'我的涂鸦小屋',maxTitleW=w-136;
     this.text(homeTitle,16,top+27,22,UI.ink,'left',maxTitleW);
-    const titleW=Math.min(maxTitleW,this.c.measureText?Math.ceil(this.c.measureText(homeTitle).width):homeTitle.length*22);
-    drawIcon(this.c,'pen',16+titleW+6,top+17,18);
+    let measured=homeTitle.length*22;
+    if(this.c.measureText){this.c.save();this.c.font='700 22px Kaiti, STKaiti, sans-serif';measured=Math.ceil(this.c.measureText(homeTitle).width);this.c.restore();}
+    const titleW=Math.min(maxTitleW,measured);
+    drawIcon(this.c,'pen',16+titleW+8,top+17,18);
     a.hits.push({id:'home-rename',x:12,y:top+4,w:Math.min(w-92,titleW+40),h:44,action:()=>{a.audio.play('uiClick');a.openHomeRename();}});
     this.button('close','关闭',w-72,top+4,56,44,()=>a.close(),{size:14});
     drawIcon(this.c,'coin',16,top+53,20);
