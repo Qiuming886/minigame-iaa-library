@@ -48,7 +48,7 @@ export class TitleView {
     if(!this.visible)return;
     const copy=titleCopy(this.model.state);this.badge.textContent=copy.badge;
     const key=copy.play+copy.subtitle;
-    if(key!==this.copyKey){this.copyKey=key;this.playButton.innerHTML=`<span class="cta-sheen" aria-hidden="true"></span>${iconSVG('mallet','title-mallet')}<b>${copy.play}</b>`;this.ticket.textContent=copy.subtitle;this.playButton.setAttribute('aria-label',`${copy.play} ${copy.subtitle}`);}
+    if(key!==this.copyKey){this.copyKey=key;this.playButton.innerHTML=`<span class="cta-sheen-wrap" aria-hidden="true"><span class="cta-sheen"></span></span><span class="cta-peek" aria-hidden="true">${iconSVG('pig','cta-pig')}<em>点我!</em></span><span class="cta-spark cta-spark-l" aria-hidden="true">${iconSVG('sparkle')}</span><span class="cta-spark cta-spark-r" aria-hidden="true">${iconSVG('sparkle')}</span>${iconSVG('mallet','title-mallet')}<b>${copy.play}</b>`;this.ticket.textContent=copy.subtitle;this.playButton.setAttribute('aria-label',`${copy.play} ${copy.subtitle}`);}
     const $=this.$,s=this.model.state;
     $('title-wallet').textContent=`¥${Math.floor(s.wallet).toLocaleString('zh-CN')}`;
     $('title-stamina-count').textContent=`${s.stamina}/5`;

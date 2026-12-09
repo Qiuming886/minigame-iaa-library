@@ -189,7 +189,7 @@ function updateHUD() {
   els.staminaNext.hidden = !recovery; els.staminaModalTimer.textContent = recovery || '00:00';
   els.wallet.textContent = `¥${Math.floor(s.wallet).toLocaleString('zh-CN')}`;
   els.combo.textContent = `${s.combo} 连砸`; els.combo.classList.toggle('hot', s.combo >= 10);
-  els.name.textContent = bill.name; els.stageLabel.textContent = `第 ${s.stage} 张账单 · ${model.theme.name}`;
+  els.name.innerHTML = `<em class="hud-stage-tag">第 ${s.stage} 关</em> ${bill.name}`; els.stageLabel.textContent = `第 ${s.stage} 张账单 · ${model.theme.name}`;
   $('rank-title').textContent = rankFor(s.stage);
   els.timer.textContent = String(Math.ceil(s.time)).padStart(2, '0');
   els.timer.classList.toggle('urgent', s.phase === 'playing'&& s.time <= 6);
