@@ -80,7 +80,7 @@ test('WeChat creates complete native entry, compliance splash and safe HUD witho
   assert.ok(texts().includes('8+ 适龄提示'));for(const text of HEALTH_NOTICE)assert.ok(texts().includes(text));
   assert.equal(app.canvas,wx.canvases[0]);assert.equal(typeof app.canvas.getBoundingClientRect,'undefined');
   for(const event of ['TouchStart','TouchMove','TouchEnd','TouchCancel','Hide','Show','ShareAppMessage'])assert.ok(wx.handlers.get(event).size);
-  assert.deepEqual(wx.shareMenu,{menus:['shareAppMessage']});assert.match([...wx.handlers.get('ShareAppMessage')][0]().title,/狂砸小猪罐/);
+  assert.deepEqual(wx.shareMenu,{menus:['shareAppMessage']});assert.match([...wx.handlers.get('ShareAppMessage')][0]().title,/暴富小猪罐/);
   advance(1.49);assert.equal(app.screen,'splash');advance(.01);assert.equal(app.screen,'title');app.playFromTitle();app.update(.55);assert.equal(app.screen,'play');assert.equal(app.dpr,2);assert.equal(app.safeTop,92);
   for(const hit of app.hits)assert.ok(hit.y>=80+12,hit.id+' clears capsule');assert.equal(app.c.depth,0);
 });

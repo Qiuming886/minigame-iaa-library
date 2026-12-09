@@ -112,8 +112,7 @@ export class WxUI {
   splash(){
     const a=this.a,w=a.width,top=a.safeTop,available=a.bottom-top;
     star(this.c,w*.22,top+available*.15,22,P.gold,P.ink,30);
-    this.text('月底救急',w/2,top+available*.22,32,P.ink,'center');
-    this.text('狂砸小猪罐',w/2,top+available*.31,34,P.red,'center');
+    this.text('暴富小猪罐',w/2,top+available*.27,36,P.red,'center');
     drawMergePig(this.c,1,w/2,top+available*.47,44,a.elapsed,10);
     this.paper(w/2-62,top+available*.61,124,36,P.mint);this.text('8+ 适龄提示',w/2,top+available*.61+18,16,P.ink,'center');
     HEALTH_NOTICE.forEach((t,i)=>this.text(t,w/2,top+available*.73+i*20,12,P.ink,'center',w-24));

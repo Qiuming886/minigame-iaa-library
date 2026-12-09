@@ -335,7 +335,7 @@ export class WxGameApp {
     finally{this.adBusy=false;this.previous=this.now();this.audio.setPaused(false);if(!this.destroyed)this.render();}
   }
   checkIn(multiplier=1){const result=this.model.claimCheckIn(multiplier,this.now());if(result.ok){this.notice(`第 ${result.day} 天已领：${result.reward.name}`);this.audio.play('jackpot');this.save();}return result;}
-  share(){this.host.shareAppMessage?.({title:`月底救急：狂砸小猪罐 · 来「${this.model.state.home.name}」做客`,query:'from=stamina'});this.notice('分享面板已打开，返回可继续游戏');}
+  share(){this.host.shareAppMessage?.({title:`暴富小猪罐 · 来「${this.model.state.home.name}」做客`,query:'from=stamina'});this.notice('分享面板已打开，返回可继续游戏');}
   claimRent(multiplier=1){const n=this.model.claimHome(multiplier,this.now());this.notice(n?`房租到账 +¥${n.toLocaleString('zh-CN')}`:'小猪正在攒房租');if(n)this.audio.play('coin');this.save();return n;}
   openParcel(){
     if(this.modal!=='home'||!this.model.state.tutorial.homeWelcomed||this.adBusy)return null;

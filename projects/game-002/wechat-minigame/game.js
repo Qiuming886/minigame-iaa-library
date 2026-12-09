@@ -17,7 +17,7 @@ export function startGame(host=globalThis.wx, options={}) {
   // The first wx canvas is the on-screen canvas. All later ones are layers.
   const canvas=host.createCanvas();
   const app=new WxGameApp({host,canvas,...readViewport(host),...options});
-  const share=()=>({title:'月底救急：狂砸小猪罐 · 一起摸鱼还账单',query:'from=share'});
+  const share=()=>({title:'暴富小猪罐 · 一起敲猪还账单',query:'from=share'});
   host.showShareMenu?.({menus:['shareAppMessage']});
   host.onShareAppMessage?.(share);
   const bindings={TouchStart:e=>app.touchStart(e),TouchMove:e=>app.touchMove(e),TouchEnd:e=>app.touchEnd(e),TouchCancel:e=>app.touchCancel(e),Hide:()=>app.hide(),Show:()=>app.show(),WindowResize:()=>app.resize(readViewport(host))};

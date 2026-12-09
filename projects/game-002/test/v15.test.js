@@ -85,7 +85,7 @@ for(const [platform,Model,Stage,art] of [['H5',GameModel,DoodleStage,drawTitleAr
 }
 test('V15 SVG five round path letters wave independently; stamp and stars animate with a reduced-motion stop',()=>{
   const svg=titleLogoSVG(),css=read('styles.css');assert.equal((svg.match(/class="logo-letter"/g)||[]).length,5);
-  assert.match(svg,/paint-order="stroke fill"/);assert.match(svg,/#ff9db4/);assert.doesNotMatch(svg,/<image\b/);
+  assert.match(svg,/paint-order="stroke fill"/);assert.match(svg,/logo-pink/);assert.doesNotMatch(svg,/<image\b/);
   for(const name of ['logo-wave','logo-stamp','logo-sparkle','cta-ring'])assert.ok(css.includes('@keyframes '+name));
   assert.match(css,/animation-delay:calc\(var\(--letter\)/);assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{\.logo-letter[^}]*animation:none!important/);
   const a=canvasMock().ctx,b=canvasMock().ctx;drawTitleLogo(a,0,0,340,0,true);drawTitleLogo(b,0,0,340,42,true);assert.deepEqual(a.calls,b.calls);

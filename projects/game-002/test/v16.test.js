@@ -25,11 +25,11 @@ const coins=c=>c.calls.filter(([op,text])=>op==='fillText'&&text==='¥').length;
 const hasText=(c,text)=>c.calls.some(([op,value])=>op==='fillText'&&value===text);
 const hasPaint=(c,color)=>c.calls.some(([op,,value])=>op==='paint'&&value===color);
 
-test('V16 SVG puffy marshmallow title keeps all 5 letters and badge on both hosts',()=>{
+test('V16 SVG puffy marshmallow title keeps all 5 letters and mascot on both hosts',()=>{
   for(const svg of [titleLogoSVG(),wxLogo()]){
-    for(const ch of ['狂','砸','小','猪','罐'])assert.ok(svg.includes(ch));
+    for(const ch of ['暴','富','小','猪','罐'])assert.ok(svg.includes(ch));
     assert.equal((svg.match(/class="logo-letter"/g)||[]).length,5);
-    assert.match(svg,/月底救急/);assert.doesNotMatch(svg,/logo-ear|<image\b/);
+    assert.match(svg,/暴富小猪罐/);assert.doesNotMatch(svg,/logo-ear|<image\b/);
   }
 });
 
