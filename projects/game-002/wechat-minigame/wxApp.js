@@ -22,7 +22,7 @@ export class WxGameApp {
     this.scene=new DoodleStage(this.sceneCanvas,{width,height,dpr});this.vfx=new VFX2D(this.fxCanvas,{width,height,dpr});
     this.vfx.reducedMotion=reducedMotion;this.scene.reduced=reducedMotion;this.scene.sync(this.model.state);this.ui=new WxUI(this);this.hits=[];this.screen='splash';this.modal=null;
     this.welfareTab='checkin';this.roadmapTab='route';this.leaderboardPage=0;this.lastVibration=-Infinity;this.roundStarted=this.model.state.phase==='playing';this.settlementTracked=this.model.state.phase==='settled';
-    this.splashElapsed=0;this.guideElapsed=0;this.elapsed=0;this.lastSave=now();this.hidden=false;this.adBusy=false;this.destroyed=false;
+    this.splashElapsed=0;this.guideElapsed=0;this.elapsed=0;this.lastSave=now();this.dirty=false;this.hidden=false;this.adBusy=false;this.destroyed=false;
     this.residents=[];this.titlePokes={};this.celebrationRemaining=0;this.resultElapsed=0;this.drawer=null;this.themeIndex=0;this.selectedNest=null;this.bath=false;this.bubbles=[];this.sweeps=[];this.snack=null;
     this.renameSlot=null;this.roadmapChapter=chapterFor(this.model.state.stage);
     this.pointer=null;this.lastTargets=new Map();this.hitstop=0;this.scratchCells=new Set();this.scratchEvent=null;
@@ -58,7 +58,7 @@ export class WxGameApp {
     for(const b of this.bubbles)b.age+=dt;this.bubbles=this.bubbles.filter(b=>b.age<.9);
     for(const s of this.sweeps)s.age+=dt;this.sweeps=this.sweeps.filter(s=>s.age<.8);
     if(this.snack){this.snack.age+=dt;if(this.snack.age>2.4)this.snack=null;}
-    if(this.now()-this.lastSave>=2000){this.model.recoverStamina(this.now());this.model.accrueHome(this.now());this.save();}
+    if(this.now()-this.lastSave>=4000){this.model.recoverStamina(this.now());this.model.accrueHome(this.now());if(this.dirty||this.screen==='play'||this.modal==='home')this.save();else this.lastSave=this.now();}
     this.audio.setMode(this.screen!=='play'||this.modal||this.model.state.phase==='settled'?'chill':this.model.state.fever>0||this.model.state.fury>0||this.model.state.time<6?'rush':'play');
     this.render(this.adBusy?0:dt);
   }
@@ -97,7 +97,7 @@ export class WxGameApp {
     this.model.markHomeUnlockSeen();this.touchCancel();this.modal=null;this.save();
     if(goHome)this.open('home',true);else this.render();
   }
-  save(){this.lastSave=this.now();const ok=this.storage.write(this.model.save());if(!ok)this.notice('存档暂存失败，请保留本次游戏');return ok;}
+  save(sync=false){this.lastSave=this.now();this.dirty=false;const data=this.model.save();const ok=sync?this.storage.write(data):this.storage.writeAsync(data);if(!ok)this.notice('存档暂存失败，请保留本次游戏');return ok;}
   notice(text,duration=2400){this.toast={text,until:this.now()+duration};if(this.modal==='home')this.homeNotice=text;}
   skipSplash(){if(this.screen!=='splash')return;this.screen='title';this.guideElapsed=0;this.render();}
   coinTransition(action){
@@ -135,14 +135,19 @@ export class WxGameApp {
     this.audio.unlock();this.open(name,true);
   }
   announceNewPig(){const message=this.model.takePigIntro();if(message){this.notice(message,5000);this.save();}}
-  hide(){this.hidden=true;this.touchCancel();if(this.frameId!=null)this.cancelFrame(this.frameId);this.frameId=null;this.audio.setBackground(true);this.save();}
+  hide(){this.hidden=true;this.touchCancel();if(this.frameId!=null)this.cancelFrame(this.frameId);this.frameId=null;this.audio.setBackground(true);this.save(true);}
   show(){if(this.destroyed)return;this.hidden=false;this.previous=this.now();this.model.recoverStamina(this.now());this.model.accrueHome(this.now());this.audio.setBackground(false);this.schedule();this.render();}
   destroy(){this.hide();this.destroyed=true;this.running=false;this.unbind?.();this.scene.destroy();this.vfx.destroy();this.audio.destroy();}
   open(name,fromTitle=false){if(name==='home'&&!this.model.isHomeUnlocked){this.notice('还清第 1 张账单即可解锁涂鸦小屋！');return;}if(this.adBusy||this.modal==='perks'||!fromTitle&&name!=='settings'&&this.model.state.events.active||this.screen==='splash')return;this.touchCancel();this.modal=name;this.resetPending=false;this.audio.setMode('chill');this.drawer=null;this.renameSlot=null;this.bath=false;this.selectedNest=null;if(name==='album')this.albumPage=0;if(name==='roadmap')this.roadmapChapter=chapterFor(this.model.state.stage);this.model.accrueHome(this.now());if(name==='home'){this.model.checkHomeDiary(this.now());this.save();}this.render();}
   close(){if(this.adBusy||this.modal==='perks')return;this.touchCancel();this.modal=null;this.resetPending=false;this.drawer=null;this.renameSlot=null;this.bath=false;if(this.screen==='play')this.openPerks();this.save();this.render();}
   vibrate(type='light'){
     if(this.hidden||this.destroyed||this.adBusy||this.audio.muted||this.now()-this.lastVibration<40)return false;
-    try{if(typeof this.wx?.vibrateShort!=='function')return false;this.lastVibration=this.now();this.wx.vibrateShort({type});return true;}catch{return false;}
+    try{
+      if(typeof this.wx?.vibrateShort!=='function')return false;
+      this.lastVibration=this.now();
+      this.wx.vibrateShort({type});
+      return true;
+    }catch{return false;}
   }
   track(name,data={}){try{this.wx?.reportEvent?.(name,{stage:this.model.state.stage,...data});}catch{}}
   trackStart(){if(!this.roundStarted&&this.model.state.phase==='playing'){this.roundStarted=true;this.track('game_start');}}
@@ -202,7 +207,10 @@ export class WxGameApp {
   }
   point(event,ending=false){const list=ending?event?.changedTouches:event?.touches;const p=this.pointer?list?.find(t=>(t.identifier??0)===this.pointer.id):list?.[0];return p?{id:p.identifier??0,x:p.clientX??p.x,y:p.clientY??p.y}:null;}
   touchStart(event){
-    if(this.hidden||this.adBusy||this.pointer||this.vfx.transitioning)return;
+    if(this.hidden||this.adBusy||this.vfx.transitioning)return;
+    if(this.pointer){
+      if(this.now()-this.pointer.time>2500)this.touchCancel();else return;
+    }
     const p=this.point(event);if(!p)return;this.audio.unlock();
     if(this.screen==='splash'){this.skipSplash();return;}
     const candidates=[...this.hits].reverse().filter(r=>contains(r,p.x,p.y));
@@ -231,12 +239,13 @@ export class WxGameApp {
     Object.assign(q,{x:p.x,y:p.y,time:this.now()});
   }
   touchEnd(event){
-    const p=this.point(event,true),q=this.pointer;if(!p||!q)return;
+    const p=this.point(event,true),q=this.pointer;
+    if(!p||!q)return;
     this.pointer=null;this.scene.endPan();
     if(q.mode==='resident')this.finishResidentDrag();
     else if(q.mode==='button'&&!q.cancelled&&contains(q.hit,p.x,p.y))q.hit.action();
     else if(q.mode==='pending'){const point=this.scene.worldPoint(p.x,p.y-this.stageTop);this.scene.swingAt(point.x,point.z,'miss');this.vfx.whiff(p.x,p.y);this.audio.play('miss');}
-    this.render();
+    if(!this.running||q.mode==='button'||q.mode==='resident')this.render();
   }
   touchCancel(){this.finishResidentDrag(true);this.pointer=null;this.scene?.endPan();if(this.scene)this.scene.camera.velocity=0;}
   hitAt(x,y){
@@ -244,9 +253,12 @@ export class WxGameApp {
     const target=this.scene.pick(x,y-this.stageTop,100);if(!target)return;
     const key=`${target.kind}:${target.id}`,now=this.now();if(now-(this.lastTargets.get(key)??-Infinity)<105)return;
     this.lastTargets.set(key,now);if(this.lastTargets.size>64)this.lastTargets.delete(this.lastTargets.keys().next().value);
+    const hadPigSmashed=this.model.state.tutorial.pigSmashed;
     const events=target.kind==='cover'?this.model.flushCover(target.id,now,{wallNow:now}):target.kind==='trap'?this.model.hitTrap(target.id,now):this.model.hit(target.id,now,{wallNow:now});
     if(events.some(e=>['cover','hit','shieldBreak','trapHit','trapDeflect','phaseMiss'].includes(e.kind))){const p=this.scene.worldPoint(x,y-this.stageTop);this.scene.swingAt(p.x,p.z,target.kind==='cover'?'cover':events.some(e=>e.kind==='phaseMiss')?'miss':events.some(e=>e.kind==='break')?'break':'hit');}
-    this.handle(events);this.save();
+    this.handle(events);
+    if((!hadPigSmashed&&this.model.state.tutorial.pigSmashed)||events.some(e=>['settle','trapHit','trapDeflect','albumUnlock','flush'].includes(e.kind)))this.save();
+    else if(events.length)this.dirty=true;
   }
   handle(events=[]){
     this.trackStart();
@@ -406,8 +418,9 @@ export class WxGameApp {
   eventAt(p,previous=p){
     const active=this.model.state.events.active;if(!active)return;
     if(active.type==='scratch'){
-      if(this.scratchEvent!==active){this.scratchEvent=active;this.scratchCells.clear();}
+      if(this.scratchEvent!==active){this.scratchEvent=active;this.scratchCells.clear();this.ui.resetScratch(active);}
       const r=this.scratchRect;if(!r)return;
+      this.ui.scratchStroke(previous,p,r);
       // Sample the finger segment so a fast sweep cannot skip coating cells.
       const steps=Math.max(1,Math.ceil(Math.hypot(p.x-previous.x,p.y-previous.y)/6));
       for(let k=0;k<=steps;k++){const x=previous.x+(p.x-previous.x)*k/steps,y=previous.y+(p.y-previous.y)*k/steps;
@@ -415,8 +428,17 @@ export class WxGameApp {
       }
       this.audio.play('scratch');if(this.scratchCells.size>=96*.55){this.handle(this.model.revealScratch());this.touchCancel();this.save();}
     }else {
-      for(const item of active.items){const x=item.x*this.width,y=this.stageTop+rainY(item,active.elapsed)*this.stageHeight;if(Math.hypot(p.x-x,p.y-y)<30)this.handle(this.model.collectRain(item.id));}this.save();
+      const dx=p.x-previous.x,dy=p.y-previous.y,den=dx*dx+dy*dy;
+      let hitAny=false;
+      for(const item of active.items){
+        if(item.collected||active.elapsed<item.delay)continue;
+        const x=item.x*this.width,y=this.stageTop+rainY(item,active.elapsed)*this.stageHeight;
+        if(y<this.stageTop-10||y>this.stageTop+this.stageHeight+20)continue;
+        const t=den?Math.max(0,Math.min(1,((x-previous.x)*dx+(y-previous.y)*dy)/den)):0;
+        if(Math.hypot(x-previous.x-dx*t,y-previous.y-dy*t)<=(item.bomb?22:32)){this.handle(this.model.collectRain(item.id));hitAny=true;}
+      }
+      if(hitAny)this.dirty=true;
     }
-    this.render();
+    if(!this.running)this.render();
   }
 }

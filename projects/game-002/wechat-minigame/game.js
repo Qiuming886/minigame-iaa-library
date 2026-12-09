@@ -14,6 +14,8 @@ export function readViewport(host) {
 }
 
 export function startGame(host=globalThis.wx, options={}) {
+  // Ensure game audio plays even when iOS hardware silent switch is enabled.
+  try{host.setInnerAudioOption?.({obeyMuteSwitch:false,mixWithOther:false});}catch{}
   // The first wx canvas is the on-screen canvas. All later ones are layers.
   const canvas=host.createCanvas();
   const app=new WxGameApp({host,canvas,...readViewport(host),...options});

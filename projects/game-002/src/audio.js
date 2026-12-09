@@ -29,27 +29,49 @@ export class GameAudio {
     this.onVisibility=()=>this.setBackground(this.pageHidden||!!doc?.hidden);
     this.onHide=()=>{this.pageHidden=true;this.setBackground(true);};
     this.onShow=()=>{this.pageHidden=false;this.setBackground(!!doc?.hidden);};
+    this.onInterruptBegin=()=>this.setBackground(true);
+    this.onInterruptEnd=()=>{this.pageHidden=false;this.setBackground(!!doc?.hidden);};
     doc?.addEventListener?.('visibilitychange',this.onVisibility);
     host?.addEventListener?.('pagehide',this.onHide);host?.addEventListener?.('pageshow',this.onShow);
     host?.onHide?.(this.onHide);host?.onShow?.(this.onShow);
+    host?.onAudioInterruptionBegin?.(this.onInterruptBegin);
+    host?.onAudioInterruptionEnd?.(this.onInterruptEnd);
   }
   build() {
     const Context=this.host?.AudioContext||this.host?.webkitAudioContext;
     if(!Context&&typeof this.host?.createWebAudioContext!=='function')return false;
-    this.ctx=Context?new Context():this.host.createWebAudioContext();const c=this.ctx;
-    this.master=c.createGain();this.master.gain.value=this.muted?0:.72;
-    this.lowpass=c.createBiquadFilter();this.lowpass.type='lowpass';this.lowpass.frequency.value=6200;this.lowpass.Q.value=.55;
-    this.compressor=c.createDynamicsCompressor();
-    for(const [key,value] of Object.entries({threshold:-18,knee:18,ratio:5,attack:.003,release:.2}))this.compressor[key].value=value;
-    this.sfx=c.createGain();this.sfx.gain.value=.55;this.sfx.connect(this.master);
-    this.master.connect(this.lowpass).connect(this.compressor).connect(c.destination);
-    this.noiseBuffer=c.createBuffer(1,c.sampleRate,c.sampleRate);
-    const data=this.noiseBuffer.getChannelData(0);
-    for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+    const c=Context?new Context():this.host.createWebAudioContext();
+    const master=c.createGain();master.gain.value=this.muted?0:.72;
+    const sfx=c.createGain();sfx.gain.value=.55;sfx.connect(master);
+    let tail=master;
+    try{
+      if(typeof c.createBiquadFilter==='function'){
+        const lowpass=c.createBiquadFilter();lowpass.type='lowpass';lowpass.frequency.value=6200;lowpass.Q.value=.55;
+        tail.connect(lowpass);this.lowpass=lowpass;tail=lowpass;
+      }
+    }catch{this.lowpass=null;}
+    try{
+      if(typeof c.createDynamicsCompressor==='function'){
+        const comp=c.createDynamicsCompressor();
+        for(const [key,value] of Object.entries({threshold:-18,knee:18,ratio:5,attack:.003,release:.2}))if(comp[key])comp[key].value=value;
+        tail.connect(comp);this.compressor=comp;tail=comp;
+      }
+    }catch{this.compressor=null;}
+    tail.connect(c.destination);
+    this.ctx=c;this.master=master;this.sfx=sfx;this.noiseBuffer=null;
+    try{
+      if(typeof c.createBuffer==='function'&&c.sampleRate){
+        const buf=c.createBuffer(1,c.sampleRate,c.sampleRate);
+        const data=buf.getChannelData(0);
+        for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+        this.noiseBuffer=buf;
+      }
+    }catch{this.noiseBuffer=null;}
     return true;
   }
   unlock() {
     this.unlocked=true;
+    try{this.host?.setInnerAudioOption?.({obeyMuteSwitch:false,mixWithOther:false});}catch{}
     if(!this.muted&&!this.background&&!this.blocked)this.syncTrack();
     try { if(!this.ctx&&!this.build())return Promise.resolve(false); }
     catch { return Promise.resolve(false); }
@@ -236,32 +258,44 @@ export class GameAudio {
   stopVoices() {for(const v of [...this.voices])this.stopVoice(v);}
   tone(freq,duration,kind='sine',volume=.12,delay=0,endFreq=null,{at,bus,cutoff=null,filterType='lowpass',vibrato=0}={}) {
     if(this.muted||this.background||this.blocked||this.ctx?.state!=='running')return;
-    const c=this.ctx,t=(at??c.currentTime)+delay,o=c.createOscillator(),g=c.createGain();bus??=this.sfx;
-    o.type=kind;o.frequency.setValueAtTime(freq,t);
-    if(vibrato){
-      const steps=Math.ceil(duration/.025);
-      for(let i=1;i<=steps;i++){const u=i/steps,base=freq*((Number(endFreq)||freq)/freq)**u;
-        o.frequency.linearRampToValueAtTime(base*(1+Math.sin(u*duration*Math.PI*12)*vibrato),t+u*duration);}
-    }else if(Array.isArray(endFreq)){
-      o.frequency.exponentialRampToValueAtTime(endFreq[0],t+duration*.42);
-      o.frequency.exponentialRampToValueAtTime(endFreq[1],t+duration);
-    }else if(endFreq)o.frequency.exponentialRampToValueAtTime(Math.max(1,endFreq),t+duration);
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.006);
-    g.gain.exponentialRampToValueAtTime(.0001,t+duration);
-    const nodes=[o,g];o.connect(g);
-    if(cutoff){const f=c.createBiquadFilter();f.type=filterType;f.frequency.value=cutoff;f.Q.value=.55;g.connect(f).connect(bus);nodes.push(f);}
-    else g.connect(bus);
-    this.track(o,nodes,bus,t);o.start(t);o.stop(t+duration+.012);
+    try{
+      const c=this.ctx,t=(at??c.currentTime)+delay,o=c.createOscillator(),g=c.createGain();bus??=this.sfx;
+      o.type=kind;o.frequency.setValueAtTime(freq,t);
+      if(vibrato){
+        const steps=Math.ceil(duration/.025);
+        for(let i=1;i<=steps;i++){const u=i/steps,base=freq*((Number(endFreq)||freq)/freq)**u;
+          o.frequency.linearRampToValueAtTime(base*(1+Math.sin(u*duration*Math.PI*12)*vibrato),t+u*duration);}
+      }else if(Array.isArray(endFreq)){
+        o.frequency.exponentialRampToValueAtTime(endFreq[0],t+duration*.42);
+        o.frequency.exponentialRampToValueAtTime(endFreq[1],t+duration);
+      }else if(endFreq)o.frequency.exponentialRampToValueAtTime(Math.max(1,endFreq),t+duration);
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.006);
+      g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+      const nodes=[o,g];o.connect(g);
+      if(cutoff&&typeof c.createBiquadFilter==='function'){
+        const f=c.createBiquadFilter();f.type=filterType;f.frequency.value=cutoff;f.Q.value=.55;
+        g.connect(f);f.connect(bus);nodes.push(f);
+      }else g.connect(bus);
+      this.track(o,nodes,bus,t);o.start(t);o.stop(t+duration+.012);
+    }catch{}
   }
   noise(duration,volume,frequency=500,delay=0,type='bandpass',{at,bus}={}) {
-    if(this.muted||this.background||this.blocked||this.ctx?.state!=='running')return;
-    const c=this.ctx,t=(at??c.currentTime)+delay,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();bus??=this.sfx;
-    s.buffer=this.noiseBuffer;f.type=type;f.frequency.value=frequency;f.Q.value=.8;
-    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(volume,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
-    s.connect(f).connect(g).connect(bus);this.track(s,[s,f,g],bus,t);s.start(t);s.stop(t+duration+.01);
+    if(this.muted||this.background||this.blocked||this.ctx?.state!=='running'||!this.noiseBuffer)return;
+    try{
+      const c=this.ctx,t=(at??c.currentTime)+delay,s=c.createBufferSource(),g=c.createGain();bus??=this.sfx;
+      s.buffer=this.noiseBuffer;
+      g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(volume,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+      const nodes=[s,g];
+      if(typeof c.createBiquadFilter==='function'){
+        const f=c.createBiquadFilter();f.type=type;f.frequency.value=frequency;f.Q.value=.8;
+        s.connect(f);f.connect(g);nodes.push(f);
+      }else s.connect(g);
+      g.connect(bus);this.track(s,nodes,bus,t);s.start(t);s.stop(t+duration+.01);
+    }catch{}
   }
   play(kind,combo=0) {
     if(!SFX_KINDS.includes(kind))return;
+    if(this.unlocked&&!this.muted&&!this.background&&!this.blocked&&this.ctx&&this.ctx.state!=='running')this.resume();
     if(['coinLand','scratch','poke','oink'].includes(kind)){
       const now=this.ctx?.currentTime??0,min=kind==='coinLand'?.055:kind==='scratch'?.075:.12;
       if(now-(this.lastSound.get(kind)??-Infinity)<min)return;
@@ -349,6 +383,8 @@ export class GameAudio {
     this.doc?.removeEventListener?.('visibilitychange',this.onVisibility);
     this.host?.removeEventListener?.('pagehide',this.onHide);this.host?.removeEventListener?.('pageshow',this.onShow);
     this.host?.offHide?.(this.onHide);this.host?.offShow?.(this.onShow);
+    this.host?.offAudioInterruptionBegin?.(this.onInterruptBegin);
+    this.host?.offAudioInterruptionEnd?.(this.onInterruptEnd);
     try{return Promise.resolve(this.ctx?.close()).catch(()=>{});}catch{return Promise.resolve();}
   }
 }

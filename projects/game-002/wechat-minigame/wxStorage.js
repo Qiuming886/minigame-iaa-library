@@ -9,4 +9,13 @@ export class WxStorage {
     try{this.host.setStorageSync(key,value);this.lastError=null;return true;}
     catch(error){this.lastError=error;return false;}
   }
+  writeAsync(value,key=SAVE_KEY){
+    if(typeof this.host?.setStorage==='function'){
+      try{
+        this.host.setStorage({key,data:value,fail:error=>{this.lastError=error;}});
+        this.lastError=null;return true;
+      }catch(error){this.lastError=error;}
+    }
+    return this.write(value,key);
+  }
 }

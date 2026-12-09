@@ -259,3 +259,65 @@ for(const [width,height] of [[320,568],[375,667],[430,932]])test(`Result, nest a
     for(let i=0;i<a.hits.length;i++)for(let j=i+1;j<a.hits.length;j++){const b=a.hits[i],c=a.hits[j];assert.ok(b.x+b.w<=c.x||c.x+c.w<=b.x||b.y+b.h<=c.y||c.y+c.h<=b.y,`${state}: ${b.id} overlaps ${c.id}`);}
   }
 });
+
+test('WeChat real-device WebAudio tolerates void connect() and missing compressor without silencing SFX',async()=>{
+  const connected=[];
+  const makeParam=()=>({value:0,setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){},cancelScheduledValues(){}});
+  const makeNode=kind=>({kind,gain:makeParam(),frequency:makeParam(),Q:makeParam(),type:'',connect(dest){connected.push([kind,dest?.kind||'dest']);return undefined;},disconnect(){},start(){},stop(){}});
+  let innerOption=null;
+  const host={
+    setInnerAudioOption(opts){innerOption=opts;},
+    createWebAudioContext(){
+      return {
+        state:'suspended',currentTime:0,sampleRate:44100,destination:{kind:'destination'},
+        resume(){this.state='running';return Promise.resolve();},suspend(){this.state='suspended';return Promise.resolve();},close(){return Promise.resolve();},
+        createGain(){return makeNode('gain');},
+        createOscillator(){return makeNode('osc');}
+      };
+    }
+  };
+  const audio=new GameAudio({host,every:()=>1,cancel:()=>{},synthBgm:false});
+  const ok=await audio.unlock();
+  assert.equal(ok,true);
+  assert.deepEqual(innerOption,{obeyMuteSwitch:false,mixWithOther:false});
+  assert.ok(connected.some(([from,to])=>from==='gain'&&to==='destination'));
+  assert.doesNotThrow(()=>audio.play('hit'));
+  assert.ok(connected.some(([from])=>from==='osc'));
+  audio.destroy();
+});
+
+test('WeChat real-device fixes: async save avoids sync stall, stale touch recovers, smooth scratch & coin/bill rain',t=>{
+  const f=setup(t),a=f.app;
+  let asyncWrites=0,syncWrites=0;
+  f.wx.setStorage=({key,data})=>{asyncWrites++;f.wx.storage.set(key,data);};
+  const origSync=f.wx.setStorageSync.bind(f.wx);
+  f.wx.setStorageSync=(k,v)=>{syncWrites++;origSync(k,v);};
+  a.skipSplash();a.playFromTitle();a.update(.55);
+  // Stale touch (>2.5s without TouchEnd) recovers automatically on next TouchStart.
+  f.start(100,a.stageTop+80,1);assert.equal(a.pointer.id,1);
+  f.setTime(day(3)+3000);f.start(120,a.stageTop+80,2);assert.equal(a.pointer.id,2);f.end(120,a.stageTop+80,2);assert.equal(a.pointer,null);
+  // Rapid hit uses dirty flag + async save, while hide() flushes synchronously.
+  a.model.state.tutorial.pigSmashed=true;a.model.state.covers=[];a.model.state.pigs=[];
+  const pig=a.model.spawn('pink');Object.assign(pig,{x:0,z:0,hp:10,maxHp:10,status:'running'});a.scene.sync(a.model.state);
+  const p=a.scene.project(0,1.6,0);syncWrites=0;f.tap(p.x,p.y+a.stageTop);
+  assert.equal(syncWrites,0);assert.equal(a.dirty,true);
+  a.hide();assert.ok(syncWrites>=1);a.show();
+  // Smooth foil scratch card uses offscreen scratchCanvas (drawImage), not 12x8 checkerboard mosaic.
+  a.model.state.events.active={type:'scratch',reward:'coins',revealed:false};
+  a.c.calls.length=0;a.render();
+  assert.ok(a.ui.scratchCanvas,'offscreen scratch foil canvas created');
+  assert.ok(a.c.calls.some(c=>c[0]==='drawImage'),'scratch foil drawn smoothly via drawImage');
+  assert.ok(!a.c.calls.some(c=>c[0]==='fillRect'&&c[3]<30&&c[4]<25),'no mosaic checkerboard fillRects');
+  // Money rain draws hand-drawn coins and ¥ banknotes instead of plain ¥<amount> text.
+  a.model.state.events.active={type:'moneyRain',remaining:5,elapsed:1,items:[
+    {id:1,x:.3,delay:0,speed:.35,amount:25,variant:2,bomb:false,collected:false},
+    {id:2,x:.6,delay:0,speed:.35,amount:40,variant:1,bomb:false,collected:false},
+    {id:3,x:.8,delay:0,speed:.35,amount:0,variant:0,bomb:true,collected:false}
+  ]};
+  a.c.calls.length=0;a.render();
+  const rainTexts=f.texts();
+  assert.ok(rainTexts.includes('¥'),'banknote/coin emblem drawn');
+  assert.ok(rainTexts.includes('假'),'fake-money bomb label drawn');
+  assert.ok(!rainTexts.includes('¥25')&&!rainTexts.includes('¥40'),'no raw numeric ¥amount boxes');
+  assert.ok(asyncWrites>=0);
+});

@@ -9,7 +9,7 @@ import { resultWon, WEAPON_SKINS, ALBUM_MILESTONES, SKILLS, CHECKIN_REWARDS, SCR
 import { albumCards, albumSummary } from './src/albumView.js';
 import { titleCopy } from './src/titleView.js';
 import { rainY, STAMINA_REGEN_MS } from './src/model.js';
-const {P,tear,wobblyLine:line,wobblyBlob:blob,star}=doodle;
+const {P,tear,txt,wobblyLine:line,wobblyBlob:blob,coin,star}=doodle;
 export const HEALTH_NOTICE=['抵制不良游戏，拒绝盗版游戏。','注意自我保护，谨防受骗上当。','适度游戏益脑，沉迷游戏伤身。','合理安排时间，享受健康生活。'];
 // UI-only tokens; the start screen has its own shared storybook palette.
 const UI_INK = '#5c3d28';
@@ -23,7 +23,32 @@ const VIDEO_ACTIONS = new Set(['double-earnings','checkin-double','perk-all','st
 const money=n=>Math.floor(n).toLocaleString('zh-CN');
 
 export class WxUI {
-  constructor(app){this.a=app;this.c=app.c;}
+  constructor(app){this.a=app;this.c=app.c;this.scratchCanvas=null;this.scratchCardRef=null;}
+  resetScratch(active){
+    this.scratchCardRef=active;
+    if(!this.scratchCanvas&&typeof this.a.host?.createCanvas==='function'){
+      this.scratchCanvas=this.a.host.createCanvas();
+      this.scratchCanvas.width=280;this.scratchCanvas.height=116;
+    }
+    if(!this.scratchCanvas)return;
+    const sc=this.scratchCanvas.getContext('2d');
+    sc.save();sc.globalCompositeOperation='source-over';sc.clearRect(0,0,280,116);
+    sc.fillStyle='#a7aaa0';sc.fillRect(0,0,280,116);
+    for(let i=0;i<110;i++)line(sc,(i*29)%280,0,(i*29)%280-34,116,i%2?'#bbc0b2':'#91958d',2,i,.8);
+    tear(sc,18,31,244,50,'#b6b9ac',P.ink,2001);
+    txt(sc,'刮开这点小幸运',140,58,22,P.ink,-.025,2002,'center');
+    sc.restore();
+  }
+  scratchStroke(from,to,box){
+    if(!this.scratchCanvas||!box)return;
+    const sc=this.scratchCanvas.getContext('2d');
+    const fx=(from.x-box.x)/box.w*280,fy=(from.y-box.y)/box.h*116;
+    const tx=(to.x-box.x)/box.w*280,ty=(to.y-box.y)/box.h*116;
+    sc.save();sc.globalCompositeOperation='destination-out';sc.lineWidth=36;sc.lineCap='round';sc.lineJoin='round';
+    sc.beginPath();sc.moveTo(fx,fy);sc.lineTo(tx,ty);sc.stroke();
+    sc.beginPath();sc.arc(tx,ty,18,0,Math.PI*2);sc.fill();
+    sc.restore();
+  }
   text(value,x,y,size=16,color=UI.ink,align='left',maxWidth,weight=700){
     const c=this.c;c.save();c.fillStyle=color;c.font=`${weight} ${size}px Kaiti, STKaiti, sans-serif`;c.textAlign=align;c.textBaseline='middle';
     if(maxWidth)c.fillText(String(value),x,y,maxWidth);else c.fillText(String(value),x,y);c.restore();
@@ -639,19 +664,39 @@ export class WxUI {
   event(){
     const a=this.a,e=a.model.state.events.active;a.hits=a.hits.filter(h=>['back-title','settings-open'].includes(h.id));
     if(e.type==='scratch'){
-      if(a.scratchEvent!==e){a.scratchEvent=e;a.scratchCells.clear();}
+      if(a.scratchEvent!==e){a.scratchEvent=e;a.scratchCells.clear();this.resetScratch(e);}
+      else if(this.scratchCardRef!==e)this.resetScratch(e);
       const r=this.overlay('手绘刮刮乐',340);this.text('手指滑动，刮开涂层领大奖',a.width/2,r.y+77,15,UI.soft,'center');
       const box={x:r.x+22,y:r.y+108,w:r.w-44,h:150};a.scratchRect=box;this.paper(box.x,box.y,box.w,box.h,UI.gold);
       this.text(SCRATCH_REWARDS.find(r=>r.id===e.reward).name,a.width/2,box.y+76,20,UI.ink,'center',box.w-10);
-      for(let row=0;row<8;row++)for(let col=0;col<12;col++)if(!a.scratchCells.has(row*12+col)){this.c.fillStyle=(row+col)%2?'#a9ae9d':'#babdaa';this.c.fillRect(box.x+col*box.w/12,box.y+row*box.h/8,box.w/12+1,box.h/8+1);}
+      if(this.scratchCanvas){
+        this.c.save();this.c.beginPath();this.c.rect(box.x+2,box.y+2,box.w-4,box.h-4);this.c.clip();
+        this.c.drawImage(this.scratchCanvas,box.x+2,box.y+2,box.w-4,box.h-4);
+        this.c.restore();
+      }
       this.text(`已刮开 ${Math.floor(a.scratchCells.size/96*100)}% · 刮开 55% 自动领奖`,a.width/2,r.y+292,13,UI.ink,'center');
     }else{
       this.c.fillStyle='rgba(255,248,231,.88)';this.c.fillRect(0,a.stageTop,a.width,a.stageHeight);
       this.text(`天降钞票雨 ${e.remaining.toFixed(1)}秒`,a.width/2,a.stageTop+24,24,UI.danger,'center');
-      this.text('点击接钞票 · 避开炸弹',a.width/2,a.stageTop+53,15,UI.ink,'center');
-      for(const item of e.items){const q=rainY(item,e.elapsed);if(item.collected||e.elapsed<item.delay||q<0||q>1.1)continue;const x=item.x*a.width,y=a.stageTop+q*a.stageHeight;if(y>a.stageTop+a.stageHeight-12)continue;
-        if(item.bomb){blob(this.c,x,y,20,20,'#484542',UI.ink,item.id);line(this.c,x,y-20,x+9,y-31,UI.ink,3,item.id);star(this.c,x+10,y-32,6,UI.danger,UI.ink,item.id);}
-        else {this.paper(x-25,y-16,50,32,UI.mint);this.text('¥'+item.amount,x,y,16,UI.ink,'center');}
+      this.text('划屏抢钱 · 避开假币炸弹',a.width/2,a.stageTop+53,15,UI.ink,'center');
+      for(const item of e.items){
+        const q=rainY(item,e.elapsed);if(item.collected||e.elapsed<item.delay||q<0||q>1.1)continue;
+        const x=item.x*a.width,y=a.stageTop+q*a.stageHeight;if(y>a.stageTop+a.stageHeight-12)continue;
+        this.c.save();this.c.translate(x,y);this.c.rotate(Math.sin(e.elapsed*3+item.id)*.23);
+        if(item.bomb){
+          blob(this.c,0,0,17,18,'#5c5952',P.ink,item.id);
+          line(this.c,0,-16,7,-27,P.ink,2,item.id);
+          star(this.c,8,-28,6,P.red,P.ink,item.id);
+          txt(this.c,'假',0,1,12,P.pale,0,item.id,'center');
+        }else if(item.variant===2){
+          coin(this.c,0,0,17,P,item.id);
+        }else{
+          tear(this.c,-27,-15,54,30,item.variant?P.pink:P.mint,P.ink,item.id);
+          blob(this.c,0,0,10,10,null,P.ink,item.id+3,'oval',1);
+          txt(this.c,'¥',0,0,17,P.ink,0,item.id,'center');
+          for(const side of [-1,1])line(this.c,side*18,-7,side*18,7,P.ink,1,item.id+side);
+        }
+        this.c.restore();
       }
     }
   }
