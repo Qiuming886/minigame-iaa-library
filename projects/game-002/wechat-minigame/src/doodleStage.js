@@ -783,14 +783,20 @@ export function weaponPose(h, age) {
 export class DoodleStage {
  constructor(canvas, { width, height, dpr } = {}) {
    this.canvas=canvas;this.c=canvas.getContext('2d');this.state=null;this.time=0;this.weaponTime=0;this.grain=paperGrain(P);this.fragments=[];this.coins=[];this.captures=[];this.impactCues=[];this.visualHits=new Map();
+   this.explicitSize=Boolean(width&&height);
    this.reduced=!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
    this.camera=new PanoramaCamera(this.reduced);this.resize(width,height,dpr);
    this.onResize=()=>this.resize();globalThis.window?.addEventListener?.('resize',this.onResize);
  }
  get cameraX(){return this.camera.x}
- rect(){return this.canvas.getBoundingClientRect?.() || {left:0,top:0,width:this.width,height:this.height};}
- resize(width,height,dpr){
+ rect(){
+   if(this.explicitSize)return {left:0,top:0,width:this.width,height:this.height};
    const r=this.canvas.getBoundingClientRect?.();
+   return r&&r.width>0&&r.height>0?r:{left:0,top:0,width:this.width,height:this.height};
+ }
+ resize(width,height,dpr){
+   if(width&&height)this.explicitSize=true;
+   const r=this.explicitSize?null:this.canvas.getBoundingClientRect?.();
    this.width=width||r?.width||this.width||this.canvas.width||W;
    this.height=height||r?.height||this.height||this.canvas.height||H;
    this.dpr=Math.max(1,Math.min(dpr||globalThis.devicePixelRatio||this.dpr||1,2));

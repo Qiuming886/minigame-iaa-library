@@ -321,3 +321,19 @@ test('WeChat real-device fixes: async save avoids sync stall, stale touch recove
   assert.ok(!rainTexts.includes('¥25')&&!rainTexts.includes('¥40'),'no raw numeric ¥amount boxes');
   assert.ok(asyncWrites>=0);
 });
+
+test('WeChat offscreen sceneCanvas with physical-pixel getBoundingClientRect() still picks center pig accurately',t=>{
+  const f=setup(t,{width:390,height:844,ratio:2}),a=f.app;
+  // Simulate WeChat lib 3.x where offscreen wx.createCanvas().getBoundingClientRect() returns physical pixels (width*dpr).
+  a.sceneCanvas.getBoundingClientRect=()=>({left:0,top:0,width:a.sceneCanvas.width,height:a.sceneCanvas.height});
+  a.skipSplash();a.playFromTitle();a.update(.55);
+  a.model.state.covers=[];a.model.state.pigs=[];
+  const pig=a.model.spawn('pink');Object.assign(pig,{x:0,z:0,hp:10,maxHp:10,status:'running'});a.scene.sync(a.model.state);
+  const p=a.scene.project(0,1.6,0);
+  // Center pig must project near screen center (x ~ 195), NOT 2x physical pixels (390) or top-left!
+  assert.ok(Math.abs(p.x-a.width/2)<12,`expected x near ${a.width/2}, got ${p.x}`);
+  const picked=a.scene.pick(p.x,p.y);
+  assert.deepEqual(picked,{kind:'pig',id:pig.id});
+  f.tap(p.x,p.y+a.stageTop);
+  assert.ok(pig.hp<10,'center tap must hit center pig instead of top-left');
+});
