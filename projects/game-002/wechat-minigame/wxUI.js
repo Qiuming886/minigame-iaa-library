@@ -635,7 +635,7 @@ export class WxUI {
   drawer(){
     const a=this.a,w=a.width,h=Math.min(395,a.bottom-a.safeTop-62),y=a.bottom-h;
     a.hits=[];this.c.fillStyle=UI.scrim;this.c.fillRect(0,a.safeTop,w,y-a.safeTop);this.paper(8,y,w-16,h,UI.paper,{modal:true});
-    this.text(a.drawer==='nest'?'8 格合成猪窝':'6 套手绘家具',22,y+26,22);
+    this.text(a.drawer==='nest'?'合成猪窝':'小屋装修店',22,y+26,22);
     this.button('drawer-close','收起',w-76,y+5,56,44,()=>{a.drawer=null;a.selectedNest=null;},{size:14});
     if(a.drawer==='nest'){
       const cw=(w-48)/4,ch=90;
@@ -671,7 +671,7 @@ export class WxUI {
     if(e.type==='scratch'){
       if(a.scratchEvent!==e){a.scratchEvent=e;a.scratchCells.clear();this.resetScratch(e);}
       else if(this.scratchCardRef!==e)this.resetScratch(e);
-      const r=this.overlay('手绘刮刮乐',340);this.text('手指滑动，刮开涂层领大奖',a.width/2,r.y+77,15,UI.soft,'center');
+      const r=this.overlay('幸运刮刮乐',340);this.text('手指滑动，刮开涂层领大奖',a.width/2,r.y+77,15,UI.soft,'center');
       const box={x:r.x+22,y:r.y+108,w:r.w-44,h:150};a.scratchRect=box;this.paper(box.x,box.y,box.w,box.h,UI.gold);
       this.text(SCRATCH_REWARDS.find(r=>r.id===e.reward).name,a.width/2,box.y+76,20,UI.ink,'center',box.w-10);
       if(this.scratchCanvas){
