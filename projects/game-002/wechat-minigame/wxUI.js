@@ -124,14 +124,13 @@ export class WxUI {
     paper?.addColorStop(0,'#fffaf0');paper?.addColorStop(.58,'#faf0d7');paper?.addColorStop(1,'#f1e1bc');
     c.fillStyle=paper||'#faf0d7';c.fillRect(0,0,w,a.height);
     c.fillStyle='rgba(156,130,102,0.08)';for(let row=27;row<a.height;row+=28)c.fillRect(0,row,w,1);
-    this.button('title-roadmap','',10,y,44,48,()=>a.titleShortcut('roadmap'),{plain:true});this.text('路线图',32,y+40,10,P.soft,'center');
-    this.text('8+',68,y+24,11,P.soft,'center');
-    const walletWidth=Math.max(78,w-218);
-    this.rounded(86,y+4,walletWidth,40,20,P.pale,'#b59b78');drawIcon(c,'coin',91,y+14,20);
-    this.text(`¥${money(a.model.state.wallet)}`,115,y+24,14,P.ink,'left',walletWidth-32);
-    this.button('title-stamina',a.model.state.stamina+'/5',w-128,y,68,48,()=>a.titleShortcut('stamina'),{size:13});
-    this.button('title-settings','',w-54,y,44,48,()=>a.titleShortcut('settings'),{plain:true});this.text('设置',w-32,y+40,10,P.soft,'center');
-    this.text(copy.badge,w/2,y+62,12,'#674d38','center',w-110);
+    this.button('title-roadmap','',10,y,52,44,()=>a.titleShortcut('roadmap'),{plain:true});this.text('路线',36,y+38,10,UI.soft,'center');
+    const walletX=68,walletW=Math.max(82,w-202);
+    this.rounded(walletX,y+5,walletW,34,17,UI.paper,UI.border,1.5);drawIcon(c,'coin',walletX+8,y+12,20);
+    this.text(`¥${money(a.model.state.wallet)}`,walletX+32,y+22,15,UI.ink,'left',walletW-40);
+    this.button('title-stamina',a.model.state.stamina+'/5',w-128,y,66,44,()=>a.titleShortcut('stamina'),{size:13});
+    this.button('title-settings','',w-58,y,48,44,()=>a.titleShortcut('settings'),{plain:true});this.text('设置',w-34,y+38,10,UI.soft,'center');
+    this.text(`${copy.badge} · 8+`,w/2,y+58,11,UI.soft,'center',w-40);
     // The compact music control is in Settings; retain its native action ID there.
     const logoWidth=Math.min(w-20,h<580?230:350),logoY=y+74;
     drawTitleLogo(c,(w-logoWidth)/2,logoY,logoWidth,a.elapsed,a.reducedMotion);
@@ -193,12 +192,13 @@ export class WxUI {
   }
   hud(){
     const a=this.a,s=a.model.state,w=a.width,y=a.safeTop;
-    this.button('back-title','首页',8,y,68,48,()=>a.backToTitle(),{icon:'back',size:12});
-    const bump=a.reducedMotion?1:1+.22*Math.max(0,1-(a.elapsed-(a.walletBump??-10))/.28);
-    this.c.save();this.c.translate(94,y+24);this.c.scale(bump,bump);drawIcon(this.c,'coin',-11,-11,22);this.c.restore();
-    this.text(`¥${money(s.wallet)}`,110,y+24,18,UI.ink,'left',w-250);
-    this.button('stamina',s.stamina+'/5',w-132,y,70,48,()=>a.open('stamina'),{size:13});
-    this.button('settings-open','',w-54,y,46,48,()=>a.open('settings'));
+    this.button('back-title','',10,y,52,44,()=>a.backToTitle(),{plain:true});this.text('首页',36,y+38,10,UI.soft,'center');
+    const walletX=68,walletW=Math.max(82,w-202),bump=a.reducedMotion?1:1+.22*Math.max(0,1-(a.elapsed-(a.walletBump??-10))/.28);
+    this.rounded(walletX,y+5,walletW,34,17,UI.paper,UI.border,1.5);
+    this.c.save();this.c.translate(walletX+18,y+22);this.c.scale(bump,bump);drawIcon(this.c,'coin',-10,-10,20);this.c.restore();
+    this.text(`¥${money(s.wallet)}`,walletX+32,y+22,15,UI.ink,'left',walletW-40);
+    this.button('stamina',s.stamina+'/5',w-128,y,66,44,()=>a.open('stamina'),{size:13});
+    this.button('settings-open','',w-58,y,48,44,()=>a.open('settings'),{plain:true});this.text('设置',w-34,y+38,10,UI.soft,'center');
     this.text(`第 ${s.stage} 关 · ${a.model.bill.name}`,16,y+72,15,UI.ink,'left',w-95);
     this.rounded(w-76,y+52,60,40,14,UI.tint,UI.border,1.8);
     this.text(`${Math.ceil(s.time)}秒`,w-46,y+72,20,s.time<6?UI.danger:UI.ink,'center');
