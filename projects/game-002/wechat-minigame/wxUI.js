@@ -123,7 +123,7 @@ export class WxUI {
   }
   title(){
     const a=this.a,w=a.width,h=a.bottom-a.safeTop,y=a.safeTop,copy=titleCopy(a.model.state),c=this.c;
-    const logoWidth=Math.min(w-32,h<580?210:270),logoY=y+68;
+    const logoWidth=Math.min(w-32,h<580?210:270),logoY=y+82;
     const playY=a.bottom-170,layout=titleRoomLayout(w,a.height,playY-8),scale=layout.scale;
     layout.windowTop=(logoY+logoWidth*138/340+8)/scale;
     drawTitleArt(c,a.elapsed,a.reducedMotion,a.titlePokes,w,a.model,drawRoomShell,layout);

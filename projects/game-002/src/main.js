@@ -164,46 +164,69 @@ function handle(events, impactPoint = null, fromHome = false) {
   scene.sync(model.state); if(canUpdateEvents())eventView?.update(performance.now()); if(home?.isOpen)home.render(); updateHUD(); save();
 }
 
+const hudMemo = {};
+function setText(el, key, value) { if (hudMemo[key] !== value) { hudMemo[key] = value; el.textContent = value; } }
+function setHTML(el, key, value) { if (hudMemo[key] !== value) { hudMemo[key] = value; el.innerHTML = value; } }
+
 function updateHUD() {
   const s = model.state, bill = model.bill;
   const onTitle = title?.visible || titleResumePending;
-  audio.setMode(onTitle || !settingsModal.hidden || album.isOpen || rewards?.blocking || home?.isOpen || roadmap.isOpen || s.phase==='settled'|| eventView?.blocking || !els.staminaModal.hidden ? 'chill': s.fever>0 || s.fury>0 || s.combo>=12 || (s.phase==='playing'&& s.time<=6) ? 'rush': 'play');
+  const targetMode = onTitle || !settingsModal.hidden || album.isOpen || rewards?.blocking || home?.isOpen || roadmap.isOpen || s.phase==='settled'|| eventView?.blocking || !els.staminaModal.hidden ? 'chill': s.fever>0 || s.fury>0 || s.combo>=12 || (s.phase==='playing'&& s.time<=6) ? 'rush': 'play';
+  if (hudMemo.mode !== targetMode) { hudMemo.mode = targetMode; audio.setMode(targetMode); }
   rewards?.update();
   album.render();
   $('home-dot').hidden = !model.homeAttention;
   $('capture-net').hidden = s.phase === 'settled'|| !!s.events.active || !s.pigs.some(p=>p.type==='baby');
-  for(const id of ['paw','shock','blast'])$(id).disabled=album.isOpen||rewards?.blocking||!!s.events.active||eventView?.blocking||home?.isOpen||roadmap.isOpen||adBusy;
-  const hints = scene.getHints();
-  for (const [side, button] of [['left',els.panLeft],['right',els.panRight]]) {
-    button.hidden = !hints[side];
-    if (hints[side]) button.setAttribute('aria-label', `向${side==='left'?'左':'右'}寻找${hints[side].label}`);
+  const skillsBlocked = album.isOpen||rewards?.blocking||!!s.events.active||eventView?.blocking||home?.isOpen||roadmap.isOpen||adBusy;
+  if (hudMemo.skillsBlocked !== skillsBlocked) { hudMemo.skillsBlocked = skillsBlocked; for(const id of ['paw','shock','blast'])$(id).disabled=skillsBlocked; }
+  if (!onTitle) {
+    const hints = scene.getHints();
+    for (const [side, button] of [['left',els.panLeft],['right',els.panRight]]) {
+      button.hidden = !hints[side];
+      if (hints[side]) {
+        const lbl = `向${side==='left'?'左':'右'}寻找${hints[side].label}`;
+        if (hudMemo['hint_'+side] !== lbl) { hudMemo['hint_'+side] = lbl; button.setAttribute('aria-label', lbl); }
+      }
+    }
+    const camVal = String(Math.round(scene.cameraX));
+    if (document.activeElement !== els.panorama && hudMemo.camVal !== camVal) {
+      hudMemo.camVal = camVal; els.panorama.value = camVal;
+      els.panorama.setAttribute('aria-valuetext', `${Math.round(scene.cameraX/290*100)}%，左中右全景`);
+    }
   }
-  if (document.activeElement !== els.panorama) els.panorama.value = String(Math.round(scene.cameraX));
-  els.panorama.setAttribute('aria-valuetext', `${Math.round(scene.cameraX/290*100)}%，左中右全景`);
   const recovery = s.stamina < 5 ? countdown(model.staminaCountdownMs) : '';
-  els.staminaCount.textContent = `${s.stamina}/5`;
-  els.staminaHudTimer.hidden = !recovery; els.staminaHudTimer.textContent = recovery;
-  els.stamina.setAttribute('aria-label', `体力 ${s.stamina}/5${recovery ? `，${recovery} 后恢复 1 点` : ''}，查看恢复方式`);
-  els.staminaTitle.textContent = s.stamina ? '体力补给站': '体力耗尽啦！';
-  els.staminaDescription.textContent = `当前体力 ${s.stamina}/5 · 每 12 分钟免费恢复 1 点`;
-  els.staminaNext.hidden = !recovery; els.staminaModalTimer.textContent = recovery || '00:00';
-  els.wallet.textContent = `¥${Math.floor(s.wallet).toLocaleString('zh-CN')}`;
-  els.combo.textContent = `${s.combo} 连砸`; els.combo.classList.toggle('hot', s.combo >= 10);
-  els.name.innerHTML = `<em class="hud-stage-tag">第 ${s.stage} 关</em> ${bill.name}`; els.stageLabel.textContent = `第 ${s.stage} 张账单 · ${model.theme.name}`;
-  $('rank-title').textContent = rankFor(s.stage);
-  els.timer.textContent = String(Math.ceil(s.time)).padStart(2, '0');
+  const stamKey = `${s.stamina}|${recovery}`;
+  if (hudMemo.stamKey !== stamKey) {
+    hudMemo.stamKey = stamKey;
+    els.staminaCount.textContent = `${s.stamina}/5`;
+    els.staminaHudTimer.hidden = !recovery; els.staminaHudTimer.textContent = recovery;
+    els.stamina.setAttribute('aria-label', `体力 ${s.stamina}/5${recovery ? `，${recovery} 后恢复 1 点` : ''}，查看恢复方式`);
+    els.staminaTitle.textContent = s.stamina ? '体力补给站': '体力耗尽啦！';
+    els.staminaDescription.textContent = `当前体力 ${s.stamina}/5 · 每 12 分钟免费恢复 1 点`;
+    els.staminaNext.hidden = !recovery; els.staminaModalTimer.textContent = recovery || '00:00';
+  }
+  setText(els.wallet, 'wallet', `¥${Math.floor(s.wallet).toLocaleString('zh-CN')}`);
+  setText(els.combo, 'combo', `${s.combo} 连砸`); els.combo.classList.toggle('hot', s.combo >= 10);
+  setHTML(els.name, 'name', `<em class="hud-stage-tag">第 ${s.stage} 关</em> ${bill.name}`);
+  setText(els.stageLabel, 'stageLabel', `第 ${s.stage} 张账单 · ${model.theme.name}`);
+  setText($('rank-title'), 'rankTitle', rankFor(s.stage));
+  setText(els.timer, 'timer', String(Math.ceil(s.time)).padStart(2, '0'));
   els.timer.classList.toggle('urgent', s.phase === 'playing'&& s.time <= 6);
-  els.fill.style.width = `${Math.min(100, s.earned / bill.target * 100)}%`;
-  els.progress.innerHTML = `${iconSVG('coin')} ¥${Math.floor(s.earned).toLocaleString('zh-CN')} / ¥${bill.target.toLocaleString('zh-CN')}`;
+  const pct = `${Math.min(100, s.earned / bill.target * 100)}%`;
+  if (hudMemo.fill !== pct) { hudMemo.fill = pct; els.fill.style.width = pct; }
+  setHTML(els.progress, 'progress', `${iconSVG('coin')} ¥${Math.floor(s.earned).toLocaleString('zh-CN')} / ¥${bill.target.toLocaleString('zh-CN')}`);
   els.tip.hidden = s.phase !== 'ready';
-  els.tip.textContent = '拍草找猪 · 左右拖';
-  if(s.phase==='settled')renderResultSummary(s.result);
-  els.pawSub.textContent = s.fury > 0 ? `暴走 ${Math.ceil(s.fury)}秒` : s.charge >= 55 ? '已充能！': `视频补充 · ${s.charge}%`;
-  els.shockSub.textContent = s.shockCooldown > 0 ? `冷却 ${Math.ceil(s.shockCooldown)}秒` : '随时可用';
-  els.blastSub.textContent = s.charge >= 100 ? '已充能！': `视频补充 · ${s.charge}%`;
-  $('paw').setAttribute('aria-label',s.charge>=55?'释放猫爪暴走':'看激励视频补充能量，释放猫爪暴走');
-  $('blast').setAttribute('aria-label',s.charge>=100?'释放爆屏技能':'看激励视频补充能量，释放爆屏技能');
-  $('paw').classList.toggle('ready', s.charge >= 55); $('blast').classList.toggle('ready', s.charge >= 100);
+  setText(els.tip, 'tip', '拍草找猪 · 左右拖');
+  if(s.phase==='settled'){
+    const resKey=`${s.result}|${s.earned}|${Math.floor(s.wallet)}|${s.adDoubled}|${s.stage}`;
+    if(hudMemo.resKey!==resKey){hudMemo.resKey=resKey;renderResultSummary(s.result);}
+  } else hudMemo.resKey='';
+  setText(els.pawSub, 'pawSub', s.fury > 0 ? `暴走 ${Math.ceil(s.fury)}秒` : s.charge >= 55 ? '已充能！': `视频补充 · ${s.charge}%`);
+  setText(els.shockSub, 'shockSub', s.shockCooldown > 0 ? `冷却 ${Math.ceil(s.shockCooldown)}秒` : '随时可用');
+  setText(els.blastSub, 'blastSub', s.charge >= 100 ? '已充能！': `视频补充 · ${s.charge}%`);
+  const pawReady = s.charge >= 55, blastReady = s.charge >= 100;
+  if (hudMemo.pawReady !== pawReady) { hudMemo.pawReady = pawReady; $('paw').setAttribute('aria-label',pawReady?'释放猫爪暴走':'看激励视频补充能量，释放猫爪暴走'); $('paw').classList.toggle('ready', pawReady); }
+  if (hudMemo.blastReady !== blastReady) { hudMemo.blastReady = blastReady; $('blast').setAttribute('aria-label',blastReady?'释放爆屏技能':'看激励视频补充能量，释放爆屏技能'); $('blast').classList.toggle('ready', blastReady); }
 }
 
 function renderAlbum() {
@@ -636,7 +659,10 @@ function frame(now) {
   }
 
   scene.tutorialVisible=!inputBlocked()&&!title?.visible&&!document.hidden&&!pageHidden;
-  scene.sync(model.state); scene.update(visualDt, model.state, dt); vfx.update(dt, model.state.combo, inputBlocked()?0:model.state.fever);
+  if((!title?.visible||vfx.transitioning)&&!document.hidden&&!pageHidden){
+    scene.sync(model.state); scene.update(visualDt, model.state, dt);
+  }
+  vfx.update(dt, model.state.combo, inputBlocked()?0:model.state.fever);
   const tutorialText=scene.tutorialVisible?scene.getTutorialTarget()?.text||'':'';
   if($('tutorial-status').textContent!==tutorialText)$('tutorial-status').textContent=tutorialText;
   vfx.canvas.classList.toggle('coin-transition',vfx.transitioning);els.game.classList.toggle('coin-transitioning',vfx.transitioning);

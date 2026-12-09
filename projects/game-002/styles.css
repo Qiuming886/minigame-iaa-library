@@ -55,7 +55,7 @@ button:focus-visible{outline:2px dashed #b34248;outline-offset:3px}
 .action:active{transform:translateY(5px) scale(.92);filter:drop-shadow(0 1px 0 #2b242070)}.action.ready{filter:drop-shadow(2px 3px 0 #2b242070) saturate(1.35)}
 .action-icon{height:27px;width:45px;display:grid;place-items:center}.action-icon svg{width:42px;height:27px;overflow:visible;fill:#f3a5a8;stroke:#2b2420;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.action-shock svg{fill:none;stroke-width:3}.action-blast svg{fill:#d65b59}
 .action b{font-size:clamp(13px,3.5vw,15px);line-height:1.08;white-space:nowrap}.action small{font-size:12px;font-weight:700;line-height:1}
-.result,.stamina-modal,.ad-preview{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:15px;background:#30271bb5;backdrop-filter:blur(2px)}
+.result,.stamina-modal,.ad-preview{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:15px;background:#30271bc4}
 .result[hidden],.stamina-modal[hidden],.stamina-skills[hidden],.stamina-next[hidden],.stamina-pill small[hidden],.result-actions button[hidden],.stamina-return[hidden]{display:none}
 .stamina-modal{z-index:30}.ad-preview{position:fixed;z-index:100}
 .result-card,.stamina-card,.ad-card{position:relative;width:100%;max-height:92%;overflow:auto;padding:22px 16px 18px;text-align:center;background:#fff9eb;clip-path:polygon(0 1%,8% 0,17% 1%,29% 0,39% 1%,49% 0,61% 1%,72% 0,84% 1%,94% 0,100% 1%,99% 12%,100% 25%,99% 40%,100% 53%,99% 68%,100% 81%,99% 100%,88% 99%,75% 100%,62% 99%,49% 100%,37% 99%,22% 100%,11% 99%,0 100%,1% 85%,0 68%,1% 52%,0 37%,1% 19%);filter:drop-shadow(4px 5px #2b2420)}
@@ -501,6 +501,7 @@ button:focus-visible,#title-art:focus-visible,#home-room:focus-visible{outline:3
 #title-play .title-mallet{animation:mallet-smash 2.2s ease-in-out infinite}
 #title-play:active{animation:none;transform:translateY(5px) scale(.97);box-shadow:0 1px 0 #a3423a,0 3px 8px rgba(163,66,58,.24);filter:none}
 #title-play:focus-visible{outline:0;box-shadow:0 6px 0 #a3423a,0 0 0 4px rgba(255,228,132,.82),0 10px 20px rgba(163,66,58,.24);filter:none}
+.title-inner h1{margin:20px auto 0;pointer-events:none}
 .title-logo{max-width:304px}
 .title-submeta{display:inline-flex;align-self:center;padding:2px 10px;border-radius:12px;background:rgba(255,250,240,.78);border:1px solid rgba(184,157,125,.55)}
 .title-shortcuts button{padding:0;gap:5px}
