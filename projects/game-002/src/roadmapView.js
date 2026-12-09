@@ -1,6 +1,8 @@
 import { iconSVG } from './icons.js';
 import { roadmapFor, chapterFor } from './progression.js';
-import { doodle } from './doodleStage.js';
+import { doodle, drawPigPreview } from './doodleStage.js';
+
+const RIVAL_AVATARS=['boss','gold','magnet','ghost','freezer','bomb','runner','crystal','disguise','pink','gold','pink'];
 
 const { P, wobblyLine: line, wobblyBlob: blob, tear, txt, star } = doodle;
 const MAP_WIDTH = 340, MAP_HEIGHT = 460;
@@ -233,20 +235,48 @@ export class RoadmapView {
   }
   renderLeaderboard() {
     const rows=this.model.leaderboardRows(),player=rows.find(row=>row.isPlayer),list=this.doc.getElementById('leaderboard-rows');
-    this.doc.getElementById('leaderboard-summary').textContent=`第 ${player.rank} 名 · ${player.name} · 身价 ¥${player.worth.toLocaleString('zh-CN')}`;
+    const summary=this.doc.getElementById('leaderboard-summary');
+    const nextRival=rows[player.rank-2]||null;
+    summary.replaceChildren();
+    const hero=this.doc.createElement('div');hero.className='lb-hero-top';
+    const pCanvas=this.doc.createElement('canvas');pCanvas.width=84;pCanvas.height=84;pCanvas.className='lb-avatar';pCanvas.setAttribute('aria-hidden','true');
+    const pc=pCanvas.getContext?.('2d');if(pc){pc.save();pc.scale(1.5,1.5);drawPigPreview(pc,'pink',true,28,31,.42);pc.restore();}
+    const pInfo=this.doc.createElement('div');pInfo.className='lb-hero-info';
+    const pTitle=this.doc.createElement('strong');pTitle.textContent=`第 ${player.rank} 名 · ${player.name}`;
+    const pSub=this.doc.createElement('small');pSub.innerHTML=`${iconSVG('coin')}身价 ¥${player.worth.toLocaleString('zh-CN')} · `;
+    const pRankSpan=this.doc.createElement('span');pRankSpan.textContent=player.rankTitle;pSub.append(pRankSpan);
+    pInfo.append(pTitle,pSub);hero.append(pCanvas,pInfo);summary.append(hero);
+    const progWrap=this.doc.createElement('div');progWrap.className='lb-next-wrap';
+    const progText=this.doc.createElement('small');
+    if(nextRival){
+      const gap=Math.max(0,nextRival.worth-player.worth),pct=Math.min(100,Math.round(player.worth/Math.max(1,nextRival.worth)*100));
+      progText.textContent=`距超越「${nextRival.name}」还差 ¥${gap.toLocaleString('zh-CN')}`;
+      const bar=this.doc.createElement('div');bar.className='lb-next-bar';
+      const fill=this.doc.createElement('i');fill.style.width=`${pct}%`;bar.append(fill);
+      progWrap.append(progText,bar);
+    }else{progText.textContent='全服登顶！你就是暴富天花板！';progWrap.append(progText);}
+    summary.append(progWrap);
     list.replaceChildren();
-    for(const row of rows){
-      const item=this.doc.createElement('li'),label=this.doc.createElement('span'),name=this.doc.createElement('strong'),worth=this.doc.createElement('small');
-      item.className='leaderboard-row'+(row.isPlayer?' is-player':'');name.textContent=`${row.rank}. ${row.name}`;
-      worth.textContent=`¥${row.worth.toLocaleString('zh-CN')}${row.isPlayer?' · '+row.rankTitle:row.passed?' · 已超越':''}`;
-      label.append(name,worth);item.append(label);
+    rows.forEach((row,idx)=>{
+      const item=this.doc.createElement('li');item.className='leaderboard-row'+(row.isPlayer?' is-player':'')+(row.rank<=3?` rank-top-${row.rank}`:'');
+      const badge=this.doc.createElement('span');badge.className='lb-rank-badge';
+      if(row.rank===1)badge.innerHTML=iconSVG('crown');else badge.textContent=String(row.rank);
+      const av=this.doc.createElement('canvas');av.width=76;av.height=76;av.className='lb-avatar';av.setAttribute('aria-hidden','true');
+      const ac=av.getContext?.('2d');if(ac){ac.save();ac.scale(1.4,1.4);drawPigPreview(ac,row.isPlayer?'pink':RIVAL_AVATARS[idx%RIVAL_AVATARS.length],true,27,30,.4);ac.restore();}
+      const label=this.doc.createElement('span');label.className='lb-info';
+      const name=this.doc.createElement('strong'),worth=this.doc.createElement('small');
+      name.textContent=row.name;
+      worth.innerHTML=`${iconSVG('coin')}¥${row.worth.toLocaleString('zh-CN')}`;
+      if(row.isPlayer||row.passed){const tag=this.doc.createElement('em');tag.textContent=row.isPlayer?` · ${row.rankTitle}`:' · 已超越';worth.append(tag);}
+      label.append(name,worth);item.append(badge,av,label);
       if(!row.isPlayer){
         const button=this.doc.createElement('button');button.className='paper-button';button.disabled=!row.claimable;
-        button.textContent=row.claimable?`领超车奖 +¥${row.overtakeBonus.toLocaleString('zh-CN')}`:row.passed?'已领超车奖':'待超越';
+        if(row.claimable)button.innerHTML=`${iconSVG('gift')}领 +¥${row.overtakeBonus.toLocaleString('zh-CN')}`;
+        else button.textContent=row.passed?'✓ 已领':'待超越';
         button.addEventListener('click',()=>{if(!this.isOpen||this.tab!=='leaderboard')return;const reward=this.model.claimOvertake(row.id);if(reward){this.render();this.onChange(`超车奖金 +¥${reward.bonus}`);}});item.append(button);
       }
       list.append(item);
-    }
+    });
   }
   close() {
     this.modal.hidden = true;

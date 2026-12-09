@@ -339,13 +339,18 @@ export class WxUI {
     this.paper(r.x+14,r.y+114,r.w-28,43,UI.gold);
     this.text(`第 ${player.rank} 名 · ${player.name}`,r.x+22,r.y+127,14,UI.ink,'left',r.w-44);
     this.text(`身价 ¥${money(player.worth)} · ${player.rankTitle}`,r.x+22,r.y+146,12,UI.ink,'left',r.w-44);
+    const avatars=['boss','gold','magnet','ghost','freezer','bomb','runner','crystal','disguise','pink','gold','pink'];
     rows.slice(a.leaderboardPage*count,(a.leaderboardPage+1)*count).forEach((row,i)=>{
-      const x=r.x+14,y=r.y+165+i*64,w=r.w-28;
+      const x=r.x+14,y=r.y+165+i*64,w=r.w-28,globalIdx=a.leaderboardPage*count+i;
       this.paper(x,y,w,58,row.isPlayer?'#fff0ba':UI.card);
-      const labelW=row.isPlayer?w-16:w-112;
-      this.text(`${row.rank}. ${row.name}`,x+8,y+17,12,UI.ink,'left',labelW);
-      this.text(`¥${money(row.worth)}${row.isPlayer?' · 你':row.passed?' · 已超越':''}`,x+8,y+39,11,UI.soft,'left',labelW);
-      if(!row.isPlayer)this.button('overtake-'+row.id,row.claimable?`领超车奖\n+¥${money(row.overtakeBonus)}`:row.passed?'已领取':'待超越',x+w-100,y+7,92,44,()=>a.claimOvertake(row.id),{disabled:!row.claimable,fill:UI.gold,size:12});
+      const medalFill=row.rank===1?'#ffd866':row.rank===2?'#e4eaf0':row.rank===3?'#f0c6a2':UI.tint;
+      this.rounded(x+6,y+17,22,22,11,medalFill,UI.border,1.2);
+      if(row.rank===1)drawIcon(this.c,'crown',x+9,y+20,16);else this.text(String(row.rank),x+17,y+28,11,UI.ink,'center');
+      drawPigPreview(this.c,row.isPlayer?'pink':avatars[globalIdx%avatars.length],true,x+48,y+31,.33);
+      const labelW=row.isPlayer?w-76:w-170;
+      this.text(row.name,x+68,y+18,12,UI.ink,'left',labelW);
+      this.text(`¥${money(row.worth)}${row.isPlayer?' · 你':row.passed?' · 已超越':''}`,x+68,y+40,11,UI.soft,'left',labelW);
+      if(!row.isPlayer)this.button('overtake-'+row.id,row.claimable?`领超车奖\n+¥${money(row.overtakeBonus)}`:row.passed?'✓ 已领':'待超越',x+w-100,y+7,92,44,()=>a.claimOvertake(row.id),{disabled:!row.claimable,fill:UI.gold,size:12});
     });
     const y=r.y+r.h-50;
     this.button('leaderboard-prev','上一页',r.x+14,y,80,44,()=>{a.leaderboardPage--;},{disabled:a.leaderboardPage===0,size:13});

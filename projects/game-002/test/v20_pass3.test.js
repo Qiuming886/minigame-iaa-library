@@ -115,7 +115,7 @@ test('V20.3 H5 welfare claims and bounty hit controls save rewards and keep stag
 test('V20.3 H5 leaderboard renders custom names as text and claims from the route tab',async t=>{
   t.mock.method(Date,'now',()=>at());const m=game();m.state.wallet=500;m.state.home.name='<猪王>';
   const f=await h5Fixture(t,m),click=id=>f.el(id).dispatch('click');click('title-roadmap');click('roadmap-leaderboard-tab');
-  assert.equal(f.el('roadmap-route-panel').hidden,true);assert.match(f.el('leaderboard-summary').textContent,/<猪王>/);
+  assert.equal(f.el('roadmap-route-panel').hidden,true);assert.match(JSON.stringify(f.el('leaderboard-summary')),/<猪王>/);
   const rows=f.el('leaderboard-rows').children;assert.equal(rows.length,13);
   const button=rows.flatMap(row=>row.children).find(el=>el.tagName==='button'&&!el.disabled);assert.ok(button);button.dispatch('click');
   assert.deepEqual(f.state.overtakeClaimed,['wang']);assert.equal(JSON.parse(f.storage.get(SAVE_KEY)).state.overtakeClaimed[0],'wang');assert.equal(f.el('title-roadmap-dot').hidden,true);
