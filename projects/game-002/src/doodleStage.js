@@ -73,6 +73,44 @@ function previewPig(c,type){
     hp:10,maxHp:10,resting:true,quiet:true,preview:true},0);
 }
 
+export function drawWeaponPreview(c,skinId='classic',unlocked=true,x=0,y=0,scale=1){
+  const previousBoil=boil;boil=0;c.save();
+  try{
+    c.translate(x,y);c.scale(scale,scale);
+    if(!unlocked)c.globalAlpha=.38;
+    if(skinId==='slipper'){
+      c.rotate(-.24);
+      wobblyBlob(c,0,0,13,22,unlocked?P.mint:'#cfc3ac',P.ink,570,'pear',2.2);
+      wobblyBlob(c,0,-1,9.5,18,unlocked?'#ef907e':'#b9ad97',P.ink,571,'pear',1.2);
+      wobblyLine(c,-8,6,0,-10,unlocked?P.mint:'#cfc3ac',3.8,572);wobblyLine(c,0,-10,9,5,unlocked?P.mint:'#cfc3ac',3.8,573);
+      wobblyLine(c,-5,12,5,12,'#8c5448',1,574);
+    }else if(skinId==='fish'){
+      c.rotate(-.28);
+      tear(c,-10,11,20,10,unlocked?'#7f9fa8':'#b7b0a2',P.ink,580);
+      wobblyBlob(c,0,-4,12,20,unlocked?'#a9bdc3':'#ccc4b6',P.ink,581,'pear',2.2);
+      wobblyLine(c,-5,-16,0,-11,P.ink,1.8,582);wobblyLine(c,-5,-11,0,-16,P.ink,1.8,583);
+      for(let i=0;i<3;i++)wobblyLine(c,-5,-2+i*5,4,-4+i*5,'#66838e',1.2,585+i);
+    }else if(skinId==='pan'){
+      c.rotate(-.2);
+      wobblyLine(c,6,4,21,25,P.ink,6.5,590);wobblyLine(c,6,4,21,25,unlocked?'#777774':'#a69c8e',3.2,591);
+      wobblyBlob(c,-3,-4,16,16,unlocked?'#474b4a':'#9c9385',P.ink,592,'oval',2.2);
+      wobblyBlob(c,-3,-4,11,11,null,'#8b9491',593,'oval',1.2);
+      wobblyLine(c,-11,-10,-6,-14,'#d4dfd9',2.2,594);
+    }else if(skinId==='goldbrick'){
+      c.rotate(-.14);
+      tear(c,-21,-13,42,28,unlocked?'#c49139':'#b4a892',P.ink,600);
+      tear(c,-21,-13,38,22,unlocked?P.gold:'#cfc4af',P.ink,601);
+      txt(c,'发财',-2,-2,12,P.ink,-.04,602,'center');
+      if(unlocked)star(c,18,-15,5,P.pale,P.ink,603);
+    }else{
+      c.rotate(-.32);
+      wobblyLine(c,0,2,14,27,P.ink,7,503);wobblyLine(c,0,2,14,27,'#b58e65',4,504);
+      wobblyBlob(c,-2,-6,21,12,P.red,P.ink,502,'squircle',2.4);
+      wobblyLine(c,-11,-9,6,-9,'#f7b8a8',1.6,505);
+    }
+  }finally{c.restore();boil=previousBoil;}
+}
+
 // One fixed contour for both states, independent of the stage's boiling-line clock.
 // Cache per host: no DOM is needed in WeChat, and no canvases are allocated per frame.
 export function drawPigPreview(c,type,unlocked,x=0,y=0,scale=1){

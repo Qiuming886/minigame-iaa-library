@@ -745,12 +745,24 @@ button:focus-visible,#title-art:focus-visible,#home-room:focus-visible{outline:3
 .reward-dot[hidden]{display:none}
 .album-rewards{flex-shrink:0;margin:0 0 8px;padding:8px;border:1.5px dashed var(--ui-border-soft);border-radius:9px 13px 8px 11px;background:var(--ui-paper-tint)}
 .album-rewards h3{font-size:13px;margin:0 0 6px}
-.album-milestones,.album-skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-.album-skins{margin-top:6px}.album-skins button{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:4px;min-width:0}
-.album-skins strong{font-size:12px}.album-skins small{font-size:10px;line-height:1.3}
-.album-milestones button{font:inherit;font-size:11px;min-width:0;padding:3px}
-.album-book button[aria-pressed="true"]{background:var(--ui-mint,#cde2d3);border:2px solid var(--ui-ink)}
-.album-book button:disabled{color:var(--ui-ink-soft);opacity:.65}
+.album-milestones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.album-milestones button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:34px;height:34px;font:inherit;font-size:11px;min-width:0;padding:2px 6px;border-radius:17px;border:1.5px solid var(--ui-border-soft);background:#fffdf6;color:var(--ui-ink)}
+.album-milestones button span{font-weight:700;opacity:.72}.album-milestones button b{font-weight:800;display:inline-flex;align-items:center;gap:2px}
+.album-milestones .doodle-icon{width:13px;height:13px;flex-shrink:0}
+.album-milestones .milestone-claimed{background:#e7f1e8;border-color:#98b89d;color:#4a6e51;opacity:1}
+.album-milestones .milestone-locked{background:var(--ui-paper-tint);color:var(--ui-ink-soft);opacity:.78}
+.album-milestones .reward-ready{background:var(--ui-gold);border-color:var(--ui-ink);color:var(--ui-ink);box-shadow:0 2px 0 rgba(92,61,40,.18)}
+.album-skins{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:8px}
+.album-skins .skin-card{display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:4px 2px 5px;min-width:0;min-height:76px;border-radius:12px;border:1.5px solid var(--ui-border-soft);background:#fffdf7;color:var(--ui-ink);transition:transform .14s ease,border-color .14s ease}
+.album-skins .skin-card canvas{width:48px;height:40px;display:block;pointer-events:none}
+.album-skins .skin-card strong{font-size:11px;line-height:1.15;white-space:nowrap}
+.album-skins .skin-card small{font-size:9.5px;line-height:1.15;color:var(--ui-ink-soft);display:inline-flex;align-items:center;gap:1px;white-space:nowrap}
+.album-skins .skin-card small .lock-icon{width:10px;height:10px}
+.album-skins .skin-card.equipped{background:var(--ui-mint,#d7ebd9);border:2px solid var(--ui-ink);box-shadow:0 2px 0 rgba(92,61,40,.18)}
+.album-skins .skin-card.equipped small{color:#355d3e;font-weight:800}
+.album-skins .skin-card.locked{background:#f3ead7;border-style:dashed;opacity:.82}
+.album-book button[aria-pressed="true"]{background:var(--ui-mint,#d7ebd9);border:2px solid var(--ui-ink)}
+.album-book button:disabled{color:var(--ui-ink-soft)}
 .album-book .reward-ready,.roadmap-rewards .reward-ready{background:var(--ui-gold);animation:cta-pulse 1.8s ease-in-out infinite}
 .roadmap-rewards{display:flex;gap:8px;align-items:center;margin:8px 0}.roadmap-rewards strong{white-space:nowrap;font-size:14px}.roadmap-rewards button{flex:1;min-height:44px;font-size:12px;padding:6px}
 .roadmap-earned-stars{color:#9d6d20;white-space:nowrap}

@@ -1,7 +1,7 @@
 import { drawIcon } from './src/icons.js';
 import { drawTitleLogo } from './src/titleLogo.js';
 import { TITLE_CAST } from './src/titleView.js';
-import { doodle, drawBountyPig, drawHamster, drawMergePig, drawPigPreview, drawTitleArt, TITLE_ART, titleRunnerPose } from './src/doodleStage.js';
+import { doodle, drawBountyPig, drawHamster, drawMergePig, drawPigPreview, drawWeaponPreview, drawTitleArt, TITLE_ART, titleRunnerPose } from './src/doodleStage.js';
 import { drawParcelBox, drawResultHero, drawHomeUnlockPreview, drawRoomShell, drawDirtMarks, drawPoop, drawSnack, drawBathBubble, drawBroomSweep, drawFurniture, drawBathtubBack, drawBathtubFront, drawBathTowel } from './src/homeArt.js';
 import { drawRoadmapMap } from './src/roadmapView.js';
 import { roadmapFor } from './src/progression.js';
@@ -181,16 +181,19 @@ export class WxUI {
     const s=a.model.state,mw=(r.w-44)/3;
     ALBUM_MILESTONES.forEach((reward,i)=>{
       const claimed=s.albumClaimed.includes(reward.count),ready=s.album.length>=reward.count&&!claimed;
-      this.button('album-claim-'+reward.count,`${reward.count}/10\n${claimed?'已领':`领 ¥${reward.coins}`}`,r.x+14+i*(mw+8),r.y+86,mw,44,()=>a.claimAlbumMilestone(reward.count),{disabled:!ready,fill:ready?UI.gold:UI.tint,size:11});
+      this.button('album-claim-'+reward.count,`${reward.count}/10 ${claimed?'✓已领':`¥${reward.coins}`}`,r.x+14+i*(mw+8),r.y+86,mw,44,()=>a.claimAlbumMilestone(reward.count),{disabled:!ready,fill:claimed?UI.mint:ready?UI.gold:UI.tint,size:11});
     });
+    const sw=(r.w-52)/5,shortNames={classic:'木锤',slipper:'人字拖',fish:'咸鱼拍',pan:'平底锅',goldbrick:'黄金砖'};
     WEAPON_SKINS.forEach((skin,i)=>{
-      const unlocked=a.model.isSkinUnlocked(skin.id),equipped=s.weaponSkin===skin.id;
-      const hint=equipped?'装备中':unlocked?'换上':skin.unlockType==='album'?`图鉴 ${skin.unlockNeed}/10 解锁`:`${skin.unlockNeed} 星解锁`;
-      this.button('album-skin-'+skin.id,skin.name+'\n'+hint,r.x+14+i%3*(mw+8),r.y+136+Math.floor(i/3)*50,mw,44,()=>a.equipWeaponSkin(skin.id),{disabled:!unlocked,fill:equipped?UI.mint:UI.tint,size:11});
+      const unlocked=a.model.isSkinUnlocked(skin.id),equipped=s.weaponSkin===skin.id,sx=r.x+14+i*(sw+6),sy=r.y+136;
+      this.button('album-skin-'+skin.id,'',sx,sy,sw,62,()=>a.equipWeaponSkin(skin.id),{disabled:!unlocked,fill:equipped?UI.mint:unlocked?UI.paper:UI.tint,size:10});
+      drawWeaponPreview(this.c,skin.id,unlocked,sx+sw/2,sy+24,.62);
+      if(!unlocked)drawIcon(this.c,'lock',sx+sw-15,sy+4,12);
+      this.text(shortNames[skin.id]||skin.name,sx+sw/2,sy+50,10,unlocked?UI.ink:UI.soft,'center',sw-4);
     });
-    const cards=albumCards(s).slice(page*5,page*5+5),cw=(r.w-36)/2,ch=(r.h-320)/3;
+    const cards=albumCards(s).slice(page*5,page*5+5),cw=(r.w-36)/2,ch=(r.h-282)/3;
     cards.forEach((card,i)=>{
-      const x=r.x+14+i%2*(cw+8),y=r.y+240+Math.floor(i/2)*(ch+8);
+      const x=r.x+14+i%2*(cw+8),y=r.y+206+Math.floor(i/2)*(ch+8);
       this.paper(x,y,cw,ch,card.unlocked?'#fff2d7':UI.paper);
       if(ch<76){
         drawPigPreview(this.c,card.type,card.unlocked,x+20,y+ch/2,.32);
