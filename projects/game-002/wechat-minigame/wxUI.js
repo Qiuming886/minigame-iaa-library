@@ -113,13 +113,49 @@ export class WxUI {
     if(a.adBusy){c.fillStyle=UI.scrim;c.fillRect(0,a.safeTop,w,a.bottom-a.safeTop);this.paper(20,a.height/2-35,w-40,70,UI.paper,{modal:true});this.text('视频播放中…',w/2,a.height/2,20,UI.ink,'center');a.hits=[];}
   }
   splash(){
-    const a=this.a,w=a.width,top=a.safeTop,available=a.bottom-top;
-    star(this.c,w*.22,top+available*.15,22,P.gold,P.ink,30);
-    this.text('暴富小猪罐',w/2,top+available*.27,36,P.red,'center');
-    drawMergePig(this.c,1,w/2,top+available*.47,44,a.elapsed,10);
-    this.paper(w/2-62,top+available*.61,124,36,P.mint);this.text('8+ 适龄提示',w/2,top+available*.61+18,16,P.ink,'center');
-    HEALTH_NOTICE.forEach((t,i)=>this.text(t,w/2,top+available*.73+i*20,12,P.ink,'center',w-24));
-    this.text('轻点跳过 · 1.5 秒后进入封面',w/2,a.bottom-12,12,P.soft,'center');
+    const a=this.a,c=this.c,w=a.width,top=a.safeTop,available=a.bottom-top,t=a.reducedMotion?0:a.elapsed;
+    // Soft cream pastel striped wallpaper + warm center radial sunlight
+    c.fillStyle='#fff3da';c.fillRect(0,0,w,a.height);
+    c.fillStyle='rgba(255,250,242,0.62)';
+    for(let sx=0;sx<w;sx+=28)c.fillRect(sx,0,14,a.height);
+    const glow=c.createRadialGradient?.(w/2,top+available*.44,12,w/2,top+available*.44,Math.min(w,available)*.52);
+    glow?.addColorStop(0,'rgba(255,232,160,0.45)');glow?.addColorStop(1,'rgba(255,243,218,0)');
+    if(glow){c.fillStyle=glow;c.fillRect(0,0,w,a.height);}
+    // Cozy pastel bunting flags draped along the top safe edge
+    c.save();c.strokeStyle='#b89572';c.lineWidth=1.2;c.beginPath();c.moveTo(0,top+10);c.quadraticCurveTo(w/2,top+34,w,top+10);c.stroke();
+    const flagColors=['#ffd0dc','#ffe596','#cde6c8'];
+    for(let i=0;i<9;i++){
+      const u=(i+.5)/9,fx=u*w,fy=top+10+Math.sin(u*Math.PI)*18;
+      c.beginPath();c.moveTo(fx-9,fy);c.lineTo(fx+9,fy);c.lineTo(fx,fy+14);c.closePath();
+      c.fillStyle=flagColors[i%3];c.fill();c.strokeStyle='#9c7b58';c.lineWidth=1;c.stroke();
+    }
+    c.restore();
+    // ZCOOL KuaiLe bubbly hand-lettered 暴富小猪罐 logo
+    const logoW=Math.min(w-44,available<520?210:276),logoY=top+available*.09;
+    drawTitleLogo(c,(w-logoW)/2,logoY,logoW,t,a.reducedMotion);
+    // Sunlit mint rug + bouncing crowned pig & pudding hamster duo
+    const heroY=top+available*.45,hop=a.reducedMotion?0:Math.abs(Math.sin(t*5.5))*7;
+    blob(c,w/2,heroY+28,96,24,'#cde4c6','#9c7b58',910,'oval',1.5);
+    blob(c,w/2,heroY+28,86,18,null,'#fffaf0',911,'oval',1.6);
+    c.save();c.translate(w/2-38,heroY+14-hop*.65);c.scale(.86,.86);drawHamster(c,{x:0,y:0,z:0},{run:Math.sin(t*9)});c.restore();
+    drawMergePig(c,3,w/2+22,heroY+4-hop,36,t,10);
+    star(c,w/2-74,heroY-24+(a.reducedMotion?0:Math.sin(t*3)*3),7,P.gold,P.ink,912);
+    star(c,w/2+76,heroY-18+(a.reducedMotion?0:Math.cos(t*3)*3),6,P.pink,P.ink,913);
+    drawIcon(c,'coin',w/2+56,heroY-44+(a.reducedMotion?0:Math.sin(t*4)*3),18);
+    // Animated strawberry-peach loading progress bar with riding piggy icon
+    const barW=Math.min(248,w-64),barX=(w-barW)/2,barY=top+available*.59,prog=Math.min(1,Math.max(.08,a.elapsed/1.45));
+    this.rounded(barX,barY,barW,16,8,'#fffaf0','#8c6a4a',1.8);
+    const fillW=Math.max(14,(barW-4)*prog),barGrad=c.createLinearGradient?.(barX,barY,barX+barW,barY);
+    barGrad?.addColorStop(0,'#ffc29e');barGrad?.addColorStop(1,'#f07466');
+    this.rounded(barX+2,barY+2,fillW,12,6,barGrad||'#f07466',null,0);
+    drawIcon(c,'pig',barX+fillW-8,barY-16,22);
+    this.text(`正在布置暴富小屋… ${Math.round(prog*100)}%`,w/2,barY+28,12,'#7a5236','center',w-32);
+    // Clean WeChat compliance footer (8+ badge + Health Notice)
+    const badgeY=top+available*.69;
+    this.rounded(w/2-54,badgeY,108,28,14,'#d9ebd6','#8c6a4a',1.5);
+    this.text('8+ 适龄提示',w/2,badgeY+14,13,UI.ink,'center');
+    HEALTH_NOTICE.forEach((lineText,i)=>this.text(lineText,w/2,badgeY+44+i*18,11,UI.soft,'center',w-28));
+    this.text('轻点屏幕跳过',w/2,a.bottom-10,11,'#9c7b58','center');
   }
   title(){
     const a=this.a,w=a.width,h=a.bottom-a.safeTop,y=a.safeTop,copy=titleCopy(a.model.state),c=this.c;
