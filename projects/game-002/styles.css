@@ -358,7 +358,7 @@ button{min-height:44px;touch-action:manipulation}
 .rewards-card button:disabled{opacity:.6;transform:none}
 
 /* V16: one warm sketchbook desk, from the interactive bill to the paper tabs. */
-.title-screen{position:absolute;inset:0;z-index:28;overflow:hidden;background:repeating-linear-gradient(180deg,transparent 0 27px,rgba(156,130,102,0.08) 27px 28px),radial-gradient(circle at 50% 34%,#fffaf0 0%,#faf0d7 58%,#f1e1bc 100%)}
+.title-screen{position:absolute;inset:0;z-index:28;overflow:hidden;background:linear-gradient(180deg,#d7effb 0%,#eaf6fc 30%,#fff3e4 62%,#dff0cf 100%)}
 .title-inner{position:relative;display:flex;flex-direction:column;width:100%;height:100%;text-align:center;isolation:isolate}
 .title-meta{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:max(10px,env(safe-area-inset-top)) 16px 0;font-size:12px;font-weight:800}
 #title-rank{padding:5px 8px;color:#674d38;background:#fffaf0ba;border:1.5px solid #ab8b63;border-radius:9px 7px 10px 6px}
@@ -374,7 +374,7 @@ button{min-height:44px;touch-action:manipulation}
 @keyframes logo-stamp{0%,100%{transform:rotate(-1deg) scale(1)}50%{transform:rotate(1deg) scale(1.025)}}
 @keyframes logo-sparkle{0%,100%{opacity:.55;transform:translateY(1px) scale(.9)}50%{opacity:1;transform:translateY(-3px) scale(1.08)}}
 #title-art{display:block;position:relative;z-index:0;width:100%;height:auto;aspect-ratio:9/10;margin:-28px 0 0;flex:none;align-self:center;cursor:pointer;touch-action:manipulation;background:transparent;border:0;padding:0;box-shadow:none}
-.title-ground{position:absolute;z-index:2;bottom:0;width:100%;padding:16px 0 max(16px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#f1e1bc00 0%,#f1e1bc 26%,#f1e1bc 100%)}
+.title-ground{position:absolute;z-index:2;bottom:0;width:100%;padding:16px 0 max(16px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(215,235,197,0) 0%,#d8ecc6 20%,#cbe4b6 100%)}
 .title-cta{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;margin:0 auto;isolation:isolate}
 .title-ticket{position:relative;z-index:2;order:2;margin:10px auto 0;padding:0 12px;font:800 12.5px/1.4 "Kaiti","STKaiti","PingFang SC",sans-serif;color:#7a5236;background:transparent;border:0;box-shadow:none;letter-spacing:.5px;white-space:nowrap}
 .title-play{position:relative;order:1;display:flex;align-items:center;justify-content:center;gap:10px;width:232px;min-height:66px;padding:10px 18px;font-size:28px;font-weight:900;color:#fff9ec;background:transparent;border:0;filter:drop-shadow(3px 5px 0 rgba(74,47,30,.36));animation:cta-tempt 2.6s ease-in-out infinite;transition:transform .1s,filter .1s;overflow:visible;isolation:isolate;cursor:pointer}
@@ -479,10 +479,17 @@ button:focus-visible,#title-art:focus-visible,#home-room:focus-visible{outline:3
 #title-rank{margin:0;padding:2px 8px;border:0;background:transparent;color:var(--ui-ink-soft);font-size:11px;font-weight:800}
 .title-age{padding:1px 5px;font-size:10px;border:1px solid var(--ui-border-soft);border-radius:5px;color:var(--ui-ink-soft)}
 #title-art{margin:8px 0 16px;min-height:0;max-height:100%;object-fit:contain}
-.title-ground{padding-top:8px;background:#f1e1bc}.title-inner{overflow:hidden}
-.title-play{animation:none;filter:drop-shadow(2px 3px 0 #2b242033);box-shadow:none;border:0;border-radius:0}
-.title-play::before{background:#f4cd58}.title-play::after{border-color:#8b6936}.title-play b{color:#2b2420;text-shadow:none}.title-play .title-mallet{animation:none}.cta-ring{display:none}
-.title-play:focus-visible{outline:0;filter:drop-shadow(0 0 4px #416f65) drop-shadow(2px 3px 0 #2b242033)}
+.title-ground{padding-top:8px;isolation:isolate}.title-ground::before{content:"";position:absolute;z-index:-1;left:-8%;top:-24px;width:116%;height:calc(100% + 24px);border-top:2px solid #8c6a4a;border-radius:50% 50% 0 0 / 34px 34px 0 0;background:linear-gradient(180deg,#fffaf0 0 3px,#d3e8c0 4px,#cbe4b6 100%);pointer-events:none}.title-inner{overflow:hidden}
+#title-play{animation:none;filter:none;background:linear-gradient(180deg,#ff9c8c 0%,#ef7365 100%);border:2.5px solid #5c3522;border-radius:28px;box-shadow:0 5px 0 #9f463c,0 8px 16px rgba(92,53,34,.18);color:#fffaf2;text-shadow:0 2px 0 #7a342c;transition:transform .1s,box-shadow .1s}
+#title-play::before{content:none}
+#title-play::after{inset:5px;border:1.4px dashed rgba(255,250,240,.6);border-radius:21px;clip-path:none}
+#title-play b{color:#fffaf2;text-shadow:0 2px 0 #7a342c;font-family:"PingFang SC","Hiragino Sans GB","Yuanti SC","Microsoft YaHei",sans-serif;letter-spacing:0}
+#title-play .title-mallet{animation:mallet-smash 2.6s ease-in-out infinite}
+#title-play:active{transform:translateY(4px) scale(.98);box-shadow:0 1px 0 #9f463c,0 3px 8px rgba(92,53,34,.18);filter:none}
+#title-play:focus-visible{outline:3px solid #7a342c;outline-offset:7px;filter:none}
+#title-ticket{background:rgba(255,250,240,.85);border:1.4px solid #b89d7d;border-radius:14px;padding:2px 12px}
+.cta-ring{display:none}
+@media(prefers-reduced-motion:reduce){#title-play .title-mallet{animation:none!important}#title-play{transition:none}}
 .title-shortcuts button{position:relative}.title-shortcuts i{position:absolute;top:0;right:7px;width:9px;height:9px;border:1.5px solid #fff8e7;border-radius:50%;background:#bd494c}.title-shortcuts i[hidden]{display:none}
 .settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:24px 0;font-size:16px}.settings-row button{min-width:80px;min-height:44px;background:#d7e9d6}
 .settings-danger{margin-top:32px;border-top:1px dashed #b59b78;padding-top:16px}.settings-danger p{font-size:13px;color:#674d38}.settings-danger #reset{width:100%;min-height:48px;background:#fff8e7;color:#a23238;border:1.5px solid #a23238;font-size:14px}

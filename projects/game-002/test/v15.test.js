@@ -85,7 +85,7 @@ for(const [platform,Model,Stage,art] of [['H5',GameModel,DoodleStage,drawTitleAr
 }
 test('V15 SVG five round path letters wave independently; stamp and stars animate with a reduced-motion stop',()=>{
   const svg=titleLogoSVG(),css=read('styles.css');assert.equal((svg.match(/class="logo-letter"/g)||[]).length,5);
-  assert.match(svg,/stroke-width="14"/);assert.match(svg,/stroke="#fff8e7"/);assert.doesNotMatch(svg,/<text\b|<image\b/);
+  assert.match(svg,/paint-order="stroke fill"/);assert.match(svg,/#ff9db4/);assert.doesNotMatch(svg,/<image\b/);
   for(const name of ['logo-wave','logo-stamp','logo-sparkle','cta-ring'])assert.ok(css.includes('@keyframes '+name));
   assert.match(css,/animation-delay:calc\(var\(--letter\)/);assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{\.logo-letter[^}]*animation:none!important/);
   const a=canvasMock().ctx,b=canvasMock().ctx;drawTitleLogo(a,0,0,340,0,true);drawTitleLogo(b,0,0,340,42,true);assert.deepEqual(a.calls,b.calls);
@@ -94,8 +94,8 @@ test('V15 SVG five round path letters wave independently; stamp and stars animat
 test('V15 independent CTA ticket, crescent highlight, coral gradient, ring and single compact title layout',()=>{
   const html=read('index.html'),css=read('styles.css');assert.match(html,/id="title-ticket"[\s\S]*class="cta-ring"[\s\S]*id="title-play"/);
   assert.match(css,/#title-art\{[^}]*margin:-28px 0 0;flex:none/);assert.doesNotMatch(css,/justify-content:space-between[^}]*\}[^]*\.title-inner h1\{margin:4px 6px/);
-  assert.match(css,/\.title-play::before\{[^}]*background:#e8735b/);assert.match(css,/\.title-play::after\{[^}]*border:1\.4px dashed/);
-  assert.match(css,/\.title-ground\{[^}]*linear-gradient\(180deg,#f1e1bc00/);
+  assert.match(css,/\.title-play::after\{[^}]*border:1\.4px dashed/);
+  assert.match(css,/\.title-ground\{[^}]*#d8ecc6/);
 });
 test('V15 toast belongs to stage below HUD, and live tutorial has an accessible status',()=>{
   const html=read('index.html'),css=read('styles.css');assert.match(html,/<\/header>\s*<section class="stage"[^>]*>\s*<div class="album-toast" id="toast"/);

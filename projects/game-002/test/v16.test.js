@@ -25,19 +25,11 @@ const coins=c=>c.calls.filter(([op,text])=>op==='fillText'&&text==='¥').length;
 const hasText=(c,text)=>c.calls.some(([op,value])=>op==='fillText'&&value===text);
 const hasPaint=(c,color)=>c.calls.some(([op,,value])=>op==='paint'&&value===color);
 
-test('V16 SVG 砸 keeps 匚 and an open-bottom 巾 in every stroke layer on both hosts',()=>{
+test('V16 SVG puffy marshmallow title keeps all 5 letters and badge on both hosts',()=>{
   for(const svg of [titleLogoSVG(),wxLogo()]){
-    const paths=[...svg.matchAll(/<path d="([^"]+)"/g)].map(m=>m[1]);
-    const za=paths.filter(d=>d.startsWith('M 4 8 L 25 7'));
-    assert.equal(za.length,3);
-    for(const path of za){
-      const right=path.slice(path.indexOf('M 32 7'));
-      assert.match(right,/^M 32 7 L 54 7 M 32 7 L 32 48 L 55 48/);
-      assert.match(right,/M 39 37 L 39 19 L 49 19 L 49 37 M 44 12 L 44 43$/);
-      assert.doesNotMatch(right,/Z|L 39 36/);
-    }
+    for(const ch of ['狂','砸','小','猪','罐'])assert.ok(svg.includes(ch));
     assert.equal((svg.match(/class="logo-letter"/g)||[]).length,5);
-    assert.match(svg,/月底救急/);assert.doesNotMatch(svg,/logo-ear/);
+    assert.match(svg,/月底救急/);assert.doesNotMatch(svg,/logo-ear|<image\b/);
   }
 });
 
@@ -148,16 +140,15 @@ for(const [width,height] of [[320,568],[375,667],[390,844]])for(const reducedMot
       app.update(.3);
     }
     assert.deepEqual(sounds,['hit','oink','poke','oink']);assert.equal(app.model.save(),before);
-    assert.equal(app.c.depth,0);assert.ok(app.c.calls.some(([op,,color])=>op==='addColorStop'&&color==='#faf0d7'));
+    assert.equal(app.c.depth,0);assert.ok(app.c.calls.some(([op,,color])=>op==='addColorStop'&&color==='#d7effb'));
   });
 }
 
-test('V16.1 H5 paper, native fade, accessible description and generated modules are synced',()=>{
+test('V16.1 H5 pastel sky, native meadow, accessible description and generated modules are synced',()=>{
   const css=read('styles.css'),html=read('index.html'),ui=read('wechat-minigame/wxUI.js');
-  assert.match(css,/radial-gradient\(circle at 50% 34%,#fffaf0 0%,#faf0d7 58%,#f1e1bc 100%\)/);
-  assert.match(css,/repeating-linear-gradient\([^}]*rgba\(156,130,102,0\.08\)[^}]*28px/);
-  assert.match(css,/\.title-ground\{[^}]*#f1e1bc00 0%,#f1e1bc 26%,#f1e1bc 100%/);
-  assert.match(css,/\.title-shortcuts button \[data-doodle\]\{[^}]*box-shadow:0 3px 0 #c5b18b/);
-  assert.match(html,/aria-label="布丁仓鼠、粉猪和皇冠金猪在滚动账单上奔跑；戳小猪跳跃爆金币，逗仓鼠冒爱心/);assert.doesNotMatch(ui,/#cfe3be|#b4c69e/);
+  assert.match(css,/linear-gradient\(180deg,#d7effb 0%,#eaf6fc 30%,#fff3e4 62%,#dff0cf 100%\)/);
+  assert.match(css,/\.title-ground\{[^}]*#d8ecc6/);
+  assert.match(html,/aria-label="布丁仓鼠、粉猪和皇冠金猪在滚动账单上奔跑；戳小猪跳跃爆金币，逗仓鼠冒爱心/);
+  assert.match(ui,/#d7effb/);
   for(const file of ['doodleStage','titleLogo','titleView'])assert.equal(read(`src/${file}.js`),read(`wechat-minigame/src/${file}.js`));
 });

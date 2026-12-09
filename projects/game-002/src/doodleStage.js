@@ -162,24 +162,61 @@ export function titleRunnerPose(runner,time=0,reducedMotion=false,pokes={}){
 }
 const TITLE_BILLS = Object.freeze(['奶茶 ¥28','房租 ¥2,500','宵夜 ¥68','外卖 ¥45','咖啡 ¥32','花呗 ¥888','猫粮 ¥120','水电 ¥160']);
 function titleSky(c,t){
-  for(const [i,x,y] of [[0,38,59],[1,303,111]]){
-    wobblyBlob(c,x,y,25,8,'#fffdf6',null,500+i);
-    wobblyBlob(c,x-7,y-5,12,10,'#fffdf6',null,502+i);
-    wobblyBlob(c,x+8,y-3,10,8,'#fffdf6',null,504+i);
-    wobblyLine(c,x-19,y+9,x+15,y+8,rgba(P.soft,.3),1,506+i,.6);
+  // Quiet, open silhouettes sit at the edges so the running trio stays prominent.
+  for(const [i,x,y,scale] of [[0,39,29,.85],[1,292,20,1],[2,28,102,.7],[3,320,93,.8]]){
+    c.save();c.translate(x+Math.sin(t*.13+i*1.8)*9,y);c.scale(scale,scale);
+    c.beginPath();c.moveTo(-25,6);c.bezierCurveTo(-38,0,-29,-13,-18,-10);
+    c.bezierCurveTo(-20,-29,5,-30,10,-16);c.bezierCurveTo(25,-24,37,-9,29,-1);
+    c.bezierCurveTo(43,13,13,15,3,12);c.bezierCurveTo(-9,16,-24,16,-25,6);c.closePath();
+    c.fillStyle='#fffdf8';c.fill();c.strokeStyle='#c7b6a4';c.lineWidth=1.2;c.stroke();
+    wobblyBlob(c,-12,8,9,2,'#fbe3e5',null,502+i);wobblyBlob(c,15,7,7,2,'#fbe3e5',null,506+i);c.restore();
   }
-  for(const [i,x,y] of [[0,29,114],[1,273,33],[2,330,143],[3,112,19]]){
-    c.save();c.globalAlpha=.6+Math.sin(t*2+i)*.16;
-    star(c,x,y,4+i%2,P.gold,P.soft,510+i);c.restore();
+  // A buttery sun, with a cream highlight and faint hand-drawn rays.
+  wobblyBlob(c,273,50,14,14,'#f7dc83','#d6bfa1',510,'oval',1.1);
+  wobblyBlob(c,269,46,4,3,'#fffdf6',null,511);
+  for(let i=0;i<7;i++){const a=i*TAU/7;wobblyLine(c,273+Math.cos(a)*19,50+Math.sin(a)*19,273+Math.cos(a)*23,50+Math.sin(a)*23,'#e7c77d',1,512+i,.3);}
+  c.beginPath();c.moveTo(0,169);c.bezierCurveTo(53,118,101,129,184,188);c.bezierCurveTo(255,133,307,135,360,170);c.lineTo(360,400);c.lineTo(0,400);c.closePath();titleHillFill(c,'#d7ebc5');
+  c.beginPath();c.moveTo(0,199);c.bezierCurveTo(75,154,126,195,199,201);c.bezierCurveTo(263,157,314,149,360,182);c.lineTo(360,400);c.lineTo(0,400);c.closePath();titleHillFill(c,'#c7e2b3');
+  titleCottage(c,28,143,false);titleCottage(c,332,148,true);
+  for(let i=0;i<8;i++){
+    const x=20+i*45+Math.sin(t*.18+i)*8,y=22+(i*43)%137+Math.sin(t*.23+i*2)*7;
+    c.save();c.translate(x,y);c.rotate(Math.sin(t*.2+i)*.7);
+    c.beginPath();c.moveTo(0,-4);c.bezierCurveTo(8,-6,7,4,0,6);c.bezierCurveTo(-5,1,-5,-2,0,-4);c.fillStyle='#ffb7c9';c.globalAlpha=.72;c.fill();c.restore();
   }
-  // Two curves make a crescent without painting over the sketchbook background.
-  c.save();c.translate(313,34);c.rotate(-.25);
-  c.beginPath();c.moveTo(6,-14);c.bezierCurveTo(-19,-18,-19,18,6,14);
-  c.bezierCurveTo(-7,9,-7,-9,6,-14);c.closePath();
-  c.fillStyle='#f7dc83';c.fill();c.strokeStyle=P.ink;c.lineWidth=1.6;c.stroke();c.restore();
-  for(const [i,x,y] of [[0,53,21],[1,282,80],[2,337,64]]){
-    c.save();c.globalAlpha=.8;coin(c,x,y+Math.sin(t*1.8+i)*3,7,P,520+i);c.restore();
+  for(const [i,x,y] of [[0,18,73],[1,263,18],[2,344,126],[3,113,14]]){
+    c.save();c.globalAlpha=.5+Math.sin(t*.8+i)*.15;star(c,x,y+Math.sin(t*.3+i)*3,3+i%2,'#f4cd58','#d6b37b',520+i);c.restore();
   }
+}
+function titleHillFill(c,color){
+  // Feather the responsive canvas edges into the sky using portable Canvas
+  // primitives, including on hosts without gradient support.
+  c.save();c.clip();c.fillStyle=color;c.fillRect(60,0,240,TITLE_ART.height);
+  for(let i=0;i<15;i++){
+    c.globalAlpha=(i+.5)/15;c.fillRect(i*4,0,4,TITLE_ART.height);c.fillRect(356-i*4,0,4,TITLE_ART.height);
+  }
+  c.restore();
+}
+function titleCottage(c,x,y,shop){
+  c.save();c.translate(x,y);c.lineJoin='round';
+  // Small windows, pig-ear roof or scalloped striped awning, all local strokes.
+  tear(c,-19,-25,38,30,shop?'#fff3d8':'#fce1df','#b59a7e',525);
+  if(shop){
+    tear(c,-22,-33,44,12,'#fffaf0','#b59a7e',526);
+    for(let i=0;i<4;i++){
+      c.fillStyle='#f4aba4';c.fillRect(-20+i*11,-32,5,10);
+      wobblyBlob(c,-17+i*11,-20,5,3,i%2?'#fffaf0':'#f4aba4','#b59a7e',527+i,'oval',.6);
+    }
+    wobblyLine(c,7,-39,7,-46,'#b59a7e',1.5,532,.2);
+    tear(c,1,-43,12,10,'#f4d9a8','#b59a7e',533);
+    for(let i=0;i<3;i++)wobblyBlob(c,4+i*3,-36,1,1,'#8c6a4a',null,534+i);
+  }else{
+    c.beginPath();c.moveTo(-24,-25);c.lineTo(-15,-44);c.lineTo(-7,-36);c.quadraticCurveTo(0,-41,8,-36);c.lineTo(16,-44);c.lineTo(24,-25);c.closePath();c.fillStyle='#efb4b5';c.fill();c.strokeStyle='#b59a7e';c.lineWidth=1.3;c.stroke();
+    wobblyBlob(c,0,-27,7,4,'#ffc7cd','#b59a7e',537,'oval',.7);
+    for(const dx of [-2,2])wobblyBlob(c,dx,-27,1,1,'#b59a7e',null,538);
+  }
+  tear(c,-4,-12,9,17,'#e3c7a3','#b59a7e',539);
+  for(const dx of [-12,13]){wobblyBlob(c,dx,-13,4,5,'#e0f0ef','#b59a7e',540+dx,'oval',.7);}
+  c.restore();
 }
 function titleReceiptDoodle(c,kind,seed){
   if(kind==='coin'){coin(c,0,0,8,P,seed);return;}
@@ -199,6 +236,7 @@ function titleReceiptDoodle(c,kind,seed){
 }
 function titleBillWheel(c,t){
   const {x,y,r}=TITLE_EARTH;
+  c.save();c.beginPath();c.arc(x,y,r+5,0,TAU);c.strokeStyle='rgba(255,250,230,.75)';c.lineWidth=12;c.shadowColor='#fff0cc';c.shadowBlur=18;c.stroke();c.restore();
   c.save();c.translate(x,y);c.rotate(-t*.16);
   // Alternating shallow teeth keep the silhouette circular, like torn receipt paper.
   c.beginPath();
@@ -214,7 +252,10 @@ function titleBillWheel(c,t){
     i?c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):c.moveTo(rr,0);
   }
   c.closePath();c.strokeStyle='#e8d8b8';c.lineWidth=2;c.stroke();
-  crayonStipple(c,0,0,r-12,r-12,'#c8a77a',530,110);
+  crayonStipple(c,0,0,r-12,r-12,'#e4c3a5',530,110);
+  for(let i=0;i<8;i++){
+    const a=i*TAU/8;c.beginPath();c.arc(0,0,r-19,a+.06,a+.28);c.strokeStyle=i%2?'#ffe5a0':'#f9d0da';c.lineWidth=5;c.stroke();
+  }
   for(let i=0;i<48;i++){
     const a=i*TAU/48,co=Math.cos(a),si=Math.sin(a);
     wobblyLine(c,co*(r-8),si*(r-8),co*(r-14)-si*3,si*(r-14)+co*3,rgba(P.soft,.16),1.2,540+i,.5);

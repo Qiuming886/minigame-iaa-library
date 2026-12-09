@@ -39,9 +39,9 @@ test('V13 all 17 specified icons share SVG stroke tokens and draw natively witho
     const c=canvasMock().ctx;drawIcon(c,name,2,3,44);assert.ok(c.calls.some(q=>q[0]==='stroke'));assert.equal(c.depth,0);
   }
 });
-test('V13 original logo is path lettering with embedded pig, coin and seal, no text font dependency',()=>{
-  const svg=titleLogoSVG();assert.match(svg,/狂砸小猪罐.*月底救急/);assert.doesNotMatch(svg,/<text\b|font-family|<image/);assert.match(svg,/data-icon="pig"/);assert.match(svg,/data-icon="coin"/);
-  const c=canvasMock().ctx;drawTitleLogo(c,0,0,340);assert.equal(c.depth,0);assert.ok(c.calls.filter(q=>q[0]==='stroke').length>20);
+test('V13 logo has embedded pig, coin and badge without bitmap assets',()=>{
+  const svg=titleLogoSVG();assert.match(svg,/狂砸小猪罐.*月底救急/);assert.doesNotMatch(svg,/<image/);assert.match(svg,/data-icon="pig"/);assert.match(svg,/data-icon="coin"/);
+  const c=canvasMock().ctx;drawTitleLogo(c,0,0,340);assert.equal(c.depth,0);assert.ok(c.calls.filter(q=>q[0]==='strokeText'||q[0]==='fillText').length>=10);
 });
 test('V13 oink has two warm filtered nasal glides and increasing coin landing pitches',async()=>{
   assert.ok(SFX_KINDS.includes('oink'));const {a}=audioSetup();a.synthBgm=false;await a.unlock();a.play('oink');

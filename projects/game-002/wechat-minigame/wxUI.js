@@ -11,7 +11,7 @@ import { titleCopy } from './src/titleView.js';
 import { rainY, STAMINA_REGEN_MS } from './src/model.js';
 const {P,tear,wobblyLine:line,wobblyBlob:blob,star}=doodle;
 export const HEALTH_NOTICE=['抵制不良游戏，拒绝盗版游戏。','注意自我保护，谨防受骗上当。','适度游戏益脑，沉迷游戏伤身。','合理安排时间，享受健康生活。'];
-// UI-only tokens: keep the shared illustration palette and V18 title art unchanged.
+// UI-only tokens; the start screen has its own shared storybook palette.
 const UI_INK = '#5c3d28';
 const UI = Object.freeze({
   ink:UI_INK,soft:'#8a6c52',paper:'#fffaf0',tint:'#f6ebd5',border:'#cbb38e',
@@ -46,8 +46,9 @@ export class WxUI {
     const dy=pressed?3:0,radius=close?22:primary||video||id.startsWith('perk-')?14:12;
     c.save();if(disabled)c.globalAlpha*=.52;
     if(title){
-      // The hub retains its original torn-paper controls and dimensions.
-      if(!plain)tear(c,x,y,w,h,pressed?P.gold:P.pale,P.ink,Math.floor(x+y)+123);
+      // Preserve hub hit rectangles while keeping the stamina pill airy.
+      if(id==='title-stamina')this.rounded(x,y+5,w,34,17,pressed?UI.tint:UI.paper,UI.border,1.5);
+      else if(!plain)tear(c,x,y,w,h,pressed?P.gold:P.pale,P.ink,Math.floor(x+y)+123);
       else if(pressed)this.rounded(x,y,w,h,12,P.gold);
     }else if(!plain){
       if(!disabled&&!close&&!danger)this.rounded(x,y+4,w,h,radius,lip);
@@ -120,10 +121,9 @@ export class WxUI {
   }
   title(){
     const a=this.a,w=a.width,h=a.bottom-a.safeTop,y=a.safeTop,copy=titleCopy(a.model.state),c=this.c;
-    const paper=c.createRadialGradient?.(w*.5,a.height*.34,0,w*.5,a.height*.34,Math.hypot(w*.5,a.height*.66));
-    paper?.addColorStop(0,'#fffaf0');paper?.addColorStop(.58,'#faf0d7');paper?.addColorStop(1,'#f1e1bc');
-    c.fillStyle=paper||'#faf0d7';c.fillRect(0,0,w,a.height);
-    c.fillStyle='rgba(156,130,102,0.08)';for(let row=27;row<a.height;row+=28)c.fillRect(0,row,w,1);
+    const sky=c.createLinearGradient(0,0,0,a.height);
+    sky.addColorStop(0,'#d7effb');sky.addColorStop(.3,'#eaf6fc');sky.addColorStop(.62,'#fff3e4');sky.addColorStop(1,'#dff0cf');
+    c.fillStyle=sky;c.fillRect(0,0,w,a.height);
     this.button('title-roadmap','',10,y,52,44,()=>a.titleShortcut('roadmap'),{plain:true});this.text('路线',36,y+38,10,UI.soft,'center');
     if(a.model.starChestReady||a.model.leaderboardAttention)blob(c,54,y+7,4.5,4.5,P.red,null,2810);
     const walletX=68,walletW=Math.max(82,w-202);
@@ -135,22 +135,35 @@ export class WxUI {
     // The compact music control is in Settings; retain its native action ID there.
     const logoWidth=Math.min(w-20,h<580?230:350),logoY=y+74;
     drawTitleLogo(c,(w-logoWidth)/2,logoY,logoWidth,a.elapsed,a.reducedMotion);
-    const playY=a.bottom-162,artY=logoY+logoWidth*126/340+8;
+    const playY=a.bottom-162,artY=logoY+logoWidth*132/340+8;
     const scale=Math.min(w/TITLE_ART.width,Math.max(0,playY-48-artY)/360),artX=(w-TITLE_ART.width*scale)/2;
     c.save();c.translate(artX,artY);c.scale(scale,scale);drawTitleArt(c,a.elapsed,a.reducedMotion,a.titlePokes,TITLE_ART.width);c.restore();
-    const desk=c.createLinearGradient?.(0,playY-68,0,playY+99+55);
-    desk?.addColorStop(0,'#f1e1bc00');desk?.addColorStop(.26,'#f1e1bc');desk?.addColorStop(1,'#f1e1bc');
-    c.fillStyle=desk||'#f1e1bc';c.fillRect(0,playY-68,w,a.height-playY+68);
+    const meadow=c.createLinearGradient(0,playY-68,0,a.height);
+    meadow.addColorStop(0,'rgba(215,235,197,0)');meadow.addColorStop(.2,'#d8ecc6');meadow.addColorStop(1,'#cbe4b6');
+    c.fillStyle=meadow;c.fillRect(0,playY-68,w,a.height-playY+68);
+    c.beginPath();c.moveTo(-12,playY+2);c.bezierCurveTo(w*.22,playY-42,w*.78,playY-42,w+12,playY+2);
+    c.lineTo(w+12,a.height);c.lineTo(-12,a.height);c.closePath();c.fillStyle='#d3e8c0';c.fill();
+    c.beginPath();c.moveTo(-12,playY+2);c.bezierCurveTo(w*.22,playY-42,w*.78,playY-42,w+12,playY+2);c.strokeStyle='#8c6a4a';c.lineWidth=1.6;c.stroke();
+    for(const [dx,dy] of [[24,20],[w-27,34],[45,85],[w-43,99]]){
+      const fy=playY+dy;line(c,dx,fy,dx-1,fy+10,'#91b27b',1.2,805,.3);
+      for(let i=0;i<5;i++){const angle=i*Math.PI*2/5;blob(c,dx+Math.cos(angle)*3,fy+Math.sin(angle)*3,2,2.5,'#fffaf0',null,806+i);}
+      blob(c,dx,fy,1.8,1.8,'#ffd666',null,812);
+    }
     for(const runner of TITLE_CAST){const p=titleRunnerPose(runner,a.elapsed,a.reducedMotion,a.titlePokes),size=Math.max(44,p.r*1.6*scale);a.hits.push({id:'title-poke-'+p.kind,x:artX+p.x*scale-size/2,y:artY+p.y*scale-size/2,w:size,h:size,action:()=>a.pokeTitle(p.kind)});}
     const pressed=a.pointer?.hit?.id==='title-play'&&!a.pointer.cancelled,pulse=a.reducedMotion||pressed?1:1+Math.sin(a.elapsed*2.4)*.025;
     const cx=w/2,cy=playY+34,pw=232,ph=66;
     c.save();c.translate(cx,cy+(pressed?4:0));c.rotate(-.02);c.scale(pulse,pulse);
-    tear(c,-pw/2+3,-ph/2+5,pw,ph,'rgba(74,47,30,.32)',null,801);
-    tear(c,-pw/2,-ph/2,pw,ph,P.gold,P.ink,802);
-    c.save();c.setLineDash?.([5,4]);c.strokeStyle='#8b6936';c.lineWidth=1.4;c.strokeRect(-pw/2+6,-ph/2+6,pw-12,ph-12);c.setLineDash?.([]);c.restore();
+    c.save();c.shadowColor='rgba(92,53,34,.18)';c.shadowBlur=16;c.shadowOffsetY=8;
+    this.rounded(-pw/2,-ph/2+5,pw,ph,28,'#9f463c');c.restore();
+    const coral=c.createLinearGradient(0,-ph/2,0,ph/2);coral.addColorStop(0,'#ff9c8c');coral.addColorStop(1,'#ef7365');
+    this.rounded(-pw/2,-ph/2,pw,ph,28,coral,'#5c3522',2.5);
+    c.save();c.setLineDash([5,4]);this.rounded(-pw/2+5,-ph/2+5,pw-10,ph-10,21,null,'rgba(255,250,240,.6)',1.4);c.restore();
     c.save();c.translate(-68,0);c.rotate(a.reducedMotion?-.12:Math.sin(a.elapsed*3.2)*.18-.08);drawIcon(c,'mallet',-16,-16,32);c.restore();
-    this.text(copy.play,16.5,0,26,P.ink,'center',156);c.restore();
-    this.text(copy.subtitle,cx,cy+ph/2+18,12,'#7a5236','center',w-32);
+    c.font='900 26px "PingFang SC","Hiragino Sans GB","Yuanti SC","Microsoft YaHei",sans-serif';c.textAlign='center';c.textBaseline='middle';
+    c.fillStyle='#7a342c';c.fillText(copy.play,16.5,2,156);c.fillStyle='#fffaf2';c.fillText(copy.play,16.5,0,156);c.restore();
+    c.save();c.font='800 12px Kaiti, STKaiti, sans-serif';const stageWidth=Math.min(w-32,c.measureText(copy.subtitle).width+24);c.restore();
+    this.rounded(cx-stageWidth/2,cy+ph/2+7,stageWidth,24,12,'rgba(255,250,240,.85)','#b89d7d',1.4);
+    this.text(copy.subtitle,cx,cy+ph/2+19,12,'#7a5236','center',stageWidth-24);
     a.hits.push({id:'title-play',x:cx-pw/2,y:cy-ph/2,w:pw,h:ph,action:()=>a.playFromTitle()});
     [['home','涂鸦小屋','home'],['album','小猪图鉴','book'],['checkin','福利签到','gift']].forEach(([id,label,icon],i)=>{
       const sx=cx+(i-1)*82,sy=a.bottom-40;
