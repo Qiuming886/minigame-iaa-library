@@ -86,12 +86,20 @@ export class WxUI {
       this.rounded(x+3,y+3,w-6,h-6,11,UI.paper);c.restore();
     }
     icon ||= ({'back-title':'back','settings-open':'gear','title-settings':'gear','title-roadmap':'map','title-stamina':'bolt','settings-music':a.audio.muted?'muted':'music',home:'home','title-home':'home','title-album':'book','title-checkin':'gift',roadmap:'map','result-back-title':'home','result-home':'home','result-album':'book',checkin:'gift',stamina:'bolt',mute:a.audio.muted?'muted':'music','title-music':a.audio.muted?'muted':'music','perk-all':'video','double-earnings':'video',extend:'video','stamina-ad':'video','checkin-double':'video','rent-double':'video',scoop:'broom',bath:'tub',feed:'apple','rename-custom':'pen',paw:'paw',shock:'grass',blast:'bolt'})[id];
-    const perk=id.startsWith('perk-')&&!video,iconSize=perk?28:20;
+    const perk=id.startsWith('perk-')&&!video,iconSize=perk?28:20,parts=label.split('\n');
+    let groupCenter=false,iconX=x+(label?(perk?16:7):(w-iconSize)/2),textX=perk?x+56:x+w/2+(icon?11:0);
+    if(icon&&label&&!perk&&parts.length===1&&id!=='stamina'&&id!=='title-stamina'){
+      c.save();c.font=`${title?700:primary||video?900:800} ${size}px Kaiti, STKaiti, sans-serif`;
+      const tw=Math.min(w-iconSize-20,c.measureText?c.measureText(parts[0]).width:parts[0].length*size);
+      c.restore();
+      const groupW=iconSize+6+tw,startX=x+Math.max(8,(w-groupW)/2);
+      iconX=startX;textX=startX+iconSize+6+tw/2;groupCenter=true;
+    }
     if(id==='stamina'||id==='title-stamina')this.badgeIcon('bolt',x+5,y+(h-24)/2);
-    else if(icon)drawIcon(c,icon,x+(label?(perk?16:7):(w-iconSize)/2),y+dy+(h-iconSize)/2-(plain?6:0),iconSize);
-    const parts=label.split('\n');parts.forEach((part,i)=>{
+    else if(icon)drawIcon(c,icon,iconX,y+dy+(h-iconSize)/2-(plain?6:0),iconSize);
+    parts.forEach((part,i)=>{
       const color=title?P.ink:primary?UI.paper:danger?UI.danger:disabled?UI.soft:i&&id.startsWith('upgrade-')?'#c9493b':i?UI.soft:UI.ink;
-      this.text(part,perk?x+56:x+w/2+(icon?11:0),y+dy+h/2+(i-(parts.length-1)/2)*18,i?12:size,color,perk?'left':'center',w-(perk?72:icon?35:10),title?700:i?700:primary||video||perk?900:800);
+      this.text(part,groupCenter?textX:(perk?x+56:x+w/2+(icon?11:0)),y+dy+h/2+(i-(parts.length-1)/2)*18,i?12:size,color,perk?'left':'center',w-(perk?72:icon?35:10),title?700:i?700:primary||video||perk?900:800);
     });c.restore();
     if(!disabled)a.hits.push({id,x,y,w,h,action:()=>{if(!['title-play','next'].includes(id))a.audio.play('uiClick');action();}});
   }
@@ -496,7 +504,7 @@ export class WxUI {
   }
   home(){
     const a=this.a,s=a.model.state,w=a.width,top=a.safeTop;
-    const showGuide=s.tutorial.homeWelcomed&&!s.tutorial.homeVisited,controls=a.bottom-146;
+    const showGuide=s.tutorial.homeWelcomed&&!s.tutorial.homeVisited,controls=a.bottom-154;
     const diary=s.tutorial.homeWelcomed?s.home.diary.pending:null;
     // Diary floats as a pig speech bubble inside the room, so it never squeezes the room height.
     const bannerBottom=showGuide?top+134:top+76;
@@ -590,10 +598,10 @@ export class WxUI {
     const bw=(w-48)/3;
     [['scoop',`铲屎 (${s.home.care.poops.length})`,()=>a.scoop()],['bath',a.bath?'搓搓小猪!':'搓澡',()=>{a.touchCancel();a.bath=!a.bath;if(a.bath){a.audio.play('oink');a.audio.play('bubble');}a.notice(a.bath?'按住小猪，来回搓泡泡':'洗澡完成');}],['feed','喂零食',()=>{a.feed(['apple','melon','tea'][s.home.care.fedCount%3]);}]].forEach(([id,label,fn],i)=>this.button(id,label,16+i*(bw+8),controls,bw,44,fn,{fill:id==='bath'&&a.bath?UI.mint:UI.tint,size:14}));
     const rentLabel=a.model.homeClaimable>=1?`收房租 ¥${money(a.model.homeClaimable)}`:'攒房租中';
-    this.button('rent',rentLabel,16,controls+50,(w-40)/2,44,()=>a.claimRent(),{fill:UI.gold,disabled:a.model.homeClaimable<1,size:14});
-    this.button('rent-double','房租 ×2',24+(w-40)/2,controls+50,(w-40)/2,44,()=>a.reward('rent'),{disabled:a.model.homeClaimable<1,size:14});
-    this.button('nest','合成猪窝 ▴',16,controls+100,(w-40)/2,44,()=>a.openHomeDrawer('nest'),{fill:UI.tint,size:14});
-    this.button('shop','装修商店 ▴',24+(w-40)/2,controls+100,(w-40)/2,44,()=>a.openHomeDrawer('shop'),{fill:UI.tint,size:14});
+    this.button('rent',rentLabel,16,controls+54,(w-40)/2,44,()=>a.claimRent(),{fill:UI.gold,disabled:a.model.homeClaimable<1,size:14});
+    this.button('rent-double','房租 ×2',24+(w-40)/2,controls+54,(w-40)/2,44,()=>a.reward('rent'),{disabled:a.model.homeClaimable<1,size:14});
+    this.button('nest','合成猪窝 ▴',16,controls+108,(w-40)/2,44,()=>a.openHomeDrawer('nest'),{fill:UI.tint,size:14});
+    this.button('shop','装修商店 ▴',24+(w-40)/2,controls+108,(w-40)/2,44,()=>a.openHomeDrawer('shop'),{fill:UI.tint,size:14});
     if(showGuide){
       if(s.tutorial.homeGuideStep===0)this.guidePulse(14,controls-2,w-28,48);
       else for(const id of ['nest','shop']){const hit=a.hits.find(h=>h.id===id);this.guidePulse(hit.x,hit.y,hit.w,hit.h);}
