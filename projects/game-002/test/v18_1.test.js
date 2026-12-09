@@ -75,7 +75,7 @@ for(const [width,height] of [[320,568],[375,812],[430,932]])test(`V18.1 WeChat $
   a.screen='play';a.render();click('home-unlock-later');assert.ok(texts().includes('新玩法解锁：涂鸦小屋！'));
   for(const h of a.hits){assert.ok(h.y>=a.safeTop,h.id);assert.ok(h.y+h.h<=a.bottom,h.id);}
   a.screen='title';click('title-home');click('home-welcome-claim');assert.equal(a.modal,'home');assert.ok(texts().some(s=>s.includes('新手引导 1/2')));
-  const next=a.hits.find(h=>h.id==='home-guide-next');assert.ok(next.y+next.h<=a.roomRect.y);assert.ok(a.roomRect.y+a.roomRect.h<a.hits.find(h=>h.id==='scoop').y);
+  const next=a.hits.find(h=>h.id==='home-guide-next');assert.ok(next.y+next.h<=a.roomRect.y);assert.ok(a.roomRect.y+a.roomRect.h<a.hits.find(h=>h.id==='nest').y);assert.ok(a.hits.find(h=>h.id==='scoop').x>a.width/2);
   click('home-guide-next');assert.equal(a.model.state.tutorial.homeGuideStep,1);assert.ok(texts().some(s=>s.includes('新手引导 2/2')));
   click('close');click('title-home');assert.equal(a.model.state.tutorial.homeVisited,false);
   click('home-guide-next');assert.equal(a.model.state.tutorial.homeVisited,true);assert.ok(!a.hits.some(h=>h.id==='home-guide-next'));
