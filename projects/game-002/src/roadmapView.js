@@ -208,7 +208,7 @@ export class RoadmapView {
     this.doc.getElementById('roadmap-stars').textContent=`★ ${this.model.totalStars} / 72`;
     this.chest.disabled=!this.model.starChestReady;
     this.chest.className=`paper-button${this.model.starChestReady?' reward-ready':''}`;
-    this.chest.textContent=this.model.starChestReady?'星级大宝箱 · 领取金币 +2体力':'星级大宝箱 · 每 6★ 领一次（'+this.model.totalStars%6+'/6）';
+    this.chest.innerHTML=this.model.starChestReady?`${iconSVG('gift')}领星级宝箱`:`${iconSVG('gift')}宝箱 ${this.model.totalStars%6}/6★`;
     for (let i=0;i<2;i++) this.doc.getElementById('roadmap-chapter-'+i).setAttribute('aria-pressed', String(i===this.chapter));
     this.doc.getElementById('roadmap-summary').textContent = progress.summary;
     const meter = this.doc.getElementById('roadmap-progress');

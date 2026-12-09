@@ -785,6 +785,18 @@ button:focus-visible,#title-art:focus-visible,#home-room:focus-visible{outline:3
 .album-book button[aria-pressed="true"]{background:var(--ui-mint,#d7ebd9);border:2px solid var(--ui-ink)}
 .album-book button:disabled{color:var(--ui-ink-soft)}
 .album-book .reward-ready,.roadmap-rewards .reward-ready{background:var(--ui-gold);animation:cta-pulse 1.8s ease-in-out infinite}
+.roadmap-status-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 8px;padding:6px 10px;background:var(--ui-paper-tint);border:1.4px solid var(--ui-border-soft);border-radius:14px}
+.roadmap-meta-stats{display:flex;align-items:center;gap:10px;min-width:0}
+.roadmap-meta-stats #roadmap-summary{margin:0;font-size:12.5px;font-weight:800;color:var(--ui-ink);white-space:nowrap}
+.roadmap-meta-stats #roadmap-stars{font-size:12.5px;font-weight:800;color:#b87a1c;white-space:nowrap}
+#roadmap-star-chest{display:inline-flex;align-items:center;gap:4px;min-height:32px;height:32px;padding:0 10px;border-radius:16px;font-size:11.5px;font-weight:800;white-space:nowrap;flex-shrink:0;background:#fffdf6;border:1.4px solid var(--ui-border-soft);color:var(--ui-ink-soft)}
+#roadmap-star-chest .doodle-icon{width:14px;height:14px}
+#roadmap-star-chest.reward-ready{background:var(--ui-gold);border-color:var(--ui-ink);color:var(--ui-ink);animation:cta-pulse 1.8s ease-in-out infinite}
+.roadmap-chapters{display:flex;gap:6px;margin:4px auto 0;max-width:340px;padding:0 6px}
+.roadmap-chapters button{flex:1;min-width:0;min-height:34px;height:34px;padding:2px 8px;font-size:12px;font-weight:700;line-height:1.2;border-radius:12px 12px 0 0;border:1.4px solid var(--ui-border-soft);border-bottom:0;background:var(--ui-paper-tint);color:var(--ui-ink-soft)}
+.game .roadmap-chapters [aria-pressed="true"]{background:#d9ebd6;border:1.6px solid var(--ui-ink);border-bottom:0;color:var(--ui-ink);font-weight:900;box-shadow:none}
+.roadmap-canvas{display:block;width:100%;max-width:340px;height:auto;margin:0 auto;border-radius:0 0 12px 12px;border:1.6px solid var(--ui-border-soft)}
+.roadmap-tabs{margin:6px 0 8px}.roadmap-tabs button{min-height:38px;height:38px;font-size:13px}
 .roadmap-rewards{display:flex;gap:8px;align-items:center;margin:8px 0}.roadmap-rewards strong{white-space:nowrap;font-size:14px}.roadmap-rewards button{flex:1;min-height:44px;font-size:12px;padding:6px}
 .roadmap-earned-stars{color:#9d6d20;white-space:nowrap}
 .result-stars{text-align:center;margin:4px 0 6px}.result-stars[hidden]{display:none}.result-stars svg{width:28px;height:28px;vertical-align:middle}.result-stars small{display:block;font-size:11px;color:var(--ui-ink-soft);line-height:1.4}

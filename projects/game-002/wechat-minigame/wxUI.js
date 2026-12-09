@@ -327,10 +327,10 @@ export class WxUI {
     [['route','逆袭路线'],['leaderboard','身价榜']].forEach(([id,label],i)=>this.button('roadmap-'+id,label,r.x+16+i*(bw+8),r.y+60,bw,44,()=>{a.roadmapTab=id;},{fill:a.roadmapTab===id?UI.gold:UI.tint}));
     if(a.roadmapTab==='leaderboard'){this.leaderboard(r);return;}
     const p=roadmapFor(a.model.state,a.roadmapChapter);
-    this.text(p.summary+` · ★ ${a.model.totalStars} / 72`,r.x+16,r.y+122,13,UI.ink,'left',r.w-32);this.bar(r.x+16,r.y+138,r.w-32,p.cleared,24);
-    ['第 1–12 关\n逆袭篇','第 13–24 关\n暴富篇'].forEach((label,i)=>this.button('chapter-'+i,label,r.x+16+i*(bw+8),r.y+155,bw,48,()=>{a.roadmapChapter=i;},{fill:p.chapter===i?UI.gold:UI.tint,size:14}));
-    this.button('roadmap-star-chest',a.model.starChestReady?'星级大宝箱 · 领金币 +2体力':`星级大宝箱 · 每 6★ 领一次（${a.model.totalStars%6}/6）`,r.x+16,r.y+211,r.w-32,44,()=>a.claimStarChest(),{disabled:!a.model.starChestReady,fill:a.model.starChestReady?UI.gold:UI.tint,size:13});
-    const scale=Math.min((r.w-24)/340,(r.h-283)/460),x=r.x+(r.w-340*scale)/2,y=r.y+261;
+    this.text(`${p.summary} · ★ ${a.model.totalStars}/72`,r.x+16,r.y+132,12,UI.ink,'left',r.w-142);
+    this.button('roadmap-star-chest',a.model.starChestReady?'领星级宝箱':`宝箱 ${a.model.totalStars%6}/6★`,r.x+r.w-118,r.y+110,102,44,()=>a.claimStarChest(),{disabled:!a.model.starChestReady,fill:a.model.starChestReady?UI.gold:UI.tint,size:12});
+    ['逆袭篇 · 1–12关','暴富篇 · 13–24关'].forEach((label,i)=>this.button('chapter-'+i,label,r.x+16+i*(bw+8),r.y+160,bw,44,()=>{a.roadmapChapter=i;},{fill:p.chapter===i?UI.mint:UI.tint,size:12}));
+    const scale=Math.min((r.w-24)/340,(r.h-228)/460),x=r.x+(r.w-340*scale)/2,y=r.y+210;
     this.c.save();this.c.translate(x,y);this.c.scale(scale,scale);drawRoadmapMap(this.c,p);this.c.restore();
     if(p.chapter===1)this.text(p.endless.status==='current'?` ${p.endless.name}`:'第25关起无尽模式 · '+p.endless.statusText,a.width/2,r.y+r.h-12,12,UI.ink,'center',r.w-24);
   }
