@@ -283,7 +283,7 @@ export class WxGameApp {
       if(e.kind==='trapDeflect'){this.audio.play('crit');this.audio.play('coin');this.vfx.burst(p.x,p.y,'trapDeflect');this.vfx.coinFlight(p.x,p.y,28,this.safeTop+24,7,i=>this.walletArrival(i));}
       if(e.kind==='trapClear')this.vfx.burst(p.x,p.y,'flush');
       if(e.kind==='hit'){this.scene.markImpact(e.pig);this.hitstop=HIT_STOP;this.vfx.burst(p.x,p.y,e.crit?'paw':'hit',this.model.state.combo);this.audio.play('hit');if(e.crit)this.audio.play('crit');if(e.hamster)this.scene.hamsterAttack(e.pig);}
-      if(e.kind==='break'){this.scene.explode(e.pig,7,0);this.vfx.burst(p.x,p.y,e.pig.type==='gold'?'bigbreak':'break',this.model.state.combo,e.amount);this.vfx.coinFlight(p.x,p.y,28,this.safeTop+24,8,i=>this.walletArrival(i));this.audio.play('break');if(['gold','crystal','freezer','magnet','ghost','boss'].includes(e.pig.type))this.audio.play('oink');}
+      if(e.kind==='break'){this.scene.explode(e.pig,7,0);this.vfx.burst(p.x,p.y,e.pig.type==='gold'?'bigbreak':'break',this.model.state.combo,e.amount);this.vfx.coinFlight(p.x,p.y,28,this.safeTop+24,8,i=>this.walletArrival(i));this.audio.play('break');if(['gold','crystal','freezer','magnet','ghost','boss'].includes(e.pig.type)||Math.random()<0.28)this.audio.play('oink');}
       if(e.kind==='coins'){this.audio.play('coin',this.model.state.combo);if(!events.some(e=>e.kind==='break'))this.vfx.coinFlight(p.x,p.y,28,this.safeTop+24,4);}
       if(e.kind==='cover'){this.vfx.rustle(p.x,p.y);this.audio.play('rustle');}
       if(e.kind==='flush'){this.vfx.burst(p.x,p.y,'flush');this.audio.play('flush');if(Math.random()<.38)this.audio.play('oink');}

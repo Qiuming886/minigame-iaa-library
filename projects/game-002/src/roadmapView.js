@@ -1,4 +1,5 @@
-import { iconSVG } from './icons.js';
+import { COMING_SOON_CHAPTER } from './config.js';
+import { iconSVG, drawIcon } from './icons.js';
 import { roadmapFor, chapterFor } from './progression.js';
 import { doodle, drawPigPreview } from './doodleStage.js';
 
@@ -169,6 +170,26 @@ export function drawRoadmapMap(canvas, progress) {
   } finally { c.restore(); }
 }
 
+/** Shared responsive preview; locked scenes are informational, never hit targets. */
+export function drawComingSoonCard(c,x,y,w,h) {
+  c.save();
+  tear(c,x,y,w,h,P.pale,P.soft,2400);
+  const text=(value,xx,yy,size,max=w-24)=>{c.font=`${size}px sans-serif`;c.fillStyle=P.ink;c.textAlign='center';c.textBaseline='middle';c.fillText(value,xx,yy,max);};
+  star(c,x+27,y+24,8,P.gold,P.soft,2401);
+  text('敬请期待',x+w/2,y+24,20);
+  text(COMING_SOON_CHAPTER.subtitle,x+w/2,y+51,11);
+  const gap=8,bw=(w-32-gap)/2,row=Math.min(54,(h-112)/3);
+  COMING_SOON_CHAPTER.stages.forEach((name,i)=>{
+    const bx=x+16+(i%2)*(bw+gap),by=y+69+Math.floor(i/2)*row;
+    tear(c,bx,by,bw,row-6,i%2?P.paper:'#e4eadb',P.soft,2410+i);
+    drawIcon(c,'lock',bx+7,by+(row-6)/2-7,14);
+    text(name,bx+bw/2+8,by+(row-6)/2,12,bw-32);
+  });
+  text('更多高能机关与神秘新猪即将上线，',x+w/2,y+h-29,11);
+  text('敬请期待！',x+w/2,y+h-13,11);
+  c.restore();
+}
+
 export class RoadmapView {
   constructor(model, {onChange=()=>{}}={}) {
     this.onChange=onChange;this.tab='route';
@@ -188,7 +209,7 @@ export class RoadmapView {
     for(const tab of ['route','leaderboard'])this.doc.getElementById('roadmap-'+tab+'-tab').addEventListener('click',()=>{this.tab=tab;this.render();});
     this.closeButton.addEventListener('click', () => this.close());
     this.modal.addEventListener('click', event => { if (event.target === this.modal) this.close(); });
-    for (let i=0;i<2;i++) this.doc.getElementById('roadmap-chapter-'+i).addEventListener('click', () => { this.chapter=i;this.render(); });
+    for (let i=0;i<3;i++) this.doc.getElementById('roadmap-chapter-'+i).addEventListener('click', () => { this.chapter=i;this.render(); });
   }
   get isOpen() { return !this.modal.hidden; }
   open() {
@@ -211,12 +232,26 @@ export class RoadmapView {
     this.chest.disabled=!this.model.starChestReady;
     this.chest.className=`paper-button${this.model.starChestReady?' reward-ready':''}`;
     this.chest.innerHTML=this.model.starChestReady?`${iconSVG('gift')}领星级宝箱`:`${iconSVG('gift')}宝箱 ${this.model.totalStars%6}/6★`;
-    for (let i=0;i<2;i++) this.doc.getElementById('roadmap-chapter-'+i).setAttribute('aria-pressed', String(i===this.chapter));
+    for (let i=0;i<3;i++) this.doc.getElementById('roadmap-chapter-'+i).setAttribute('aria-pressed', String(i===this.chapter));
     this.doc.getElementById('roadmap-summary').textContent = progress.summary;
     const meter = this.doc.getElementById('roadmap-progress');
     meter.setAttribute('aria-valuenow', String(progress.cleared));
     meter.setAttribute('aria-valuemax', '24');
     this.doc.getElementById('roadmap-fill').style.width = `${progress.cleared/24*100}%`;
+    if(this.chapter===2){
+      this.doc.getElementById('roadmap-summary').textContent=COMING_SOON_CHAPTER.title;
+      this.doc.getElementById('roadmap-endless').hidden=true;
+      const previewHeight=300,ratio=this.canvas.width/MAP_WIDTH;
+      this.canvas.height=previewHeight*ratio;this.canvas.style.aspectRatio=`${MAP_WIDTH} / ${previewHeight}`;
+      const c=this.canvas.getContext('2d');
+      if(c){c.save();c.setTransform(ratio,0,0,ratio,0,0);drawComingSoonCard(c,0,0,MAP_WIDTH,previewHeight);c.restore();}
+      const list=this.doc.getElementById('roadmap-nodes');list.replaceChildren();
+      for(const name of COMING_SOON_CHAPTER.stages){const item=this.doc.createElement('li');item.className='roadmap-node';item.innerHTML=`${iconSVG('lock')} ${name} · 敬请期待`;list.append(item);}
+      this.canvas.setAttribute('aria-label',COMING_SOON_CHAPTER.subtitle+'。更多高能机关与神秘新猪即将上线，敬请期待！');
+      return;
+    }
+    this.canvas.height=MAP_HEIGHT*this.canvas.width/MAP_WIDTH;this.canvas.style.aspectRatio=`${MAP_WIDTH} / ${MAP_HEIGHT}`;
+    this.canvas.setAttribute('aria-label','24关双篇章手绘冒险路线图');
     drawRoadmapMap(this.canvas, progress);
     const list = this.doc.getElementById('roadmap-nodes');
     list.replaceChildren();

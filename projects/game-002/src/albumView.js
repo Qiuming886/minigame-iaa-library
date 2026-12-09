@@ -1,4 +1,4 @@
-import { PIGS, ALBUM_MILESTONES, WEAPON_SKINS } from './config.js';
+import { PIGS, ALBUM_MILESTONES, WEAPON_SKINS, COMING_SOON_SKINS } from './config.js';
 import { drawPigPreview, drawWeaponPreview } from './doodleStage.js';
 import { iconSVG } from './icons.js';
 
@@ -23,6 +23,7 @@ export class AlbumView {
     this.modal=this.doc.getElementById('album-modal');this.modal.hidden=true;
     this.grid=this.doc.getElementById('album-grid');this.summary=this.doc.getElementById('album-summary');
     this.milestones=this.doc.getElementById('album-milestones');this.skins=this.doc.getElementById('album-skins');
+    this.doc.getElementById('album-skins-preview').innerHTML=`${iconSVG('lock')} 神秘限定皮肤：${COMING_SOON_SKINS.map(skin=>skin.name).join(' · ')}（敬请期待）`;
     this.closeButton=this.doc.getElementById('album-close');
     this.closeButton.addEventListener('click',()=>this.close());
     this.modal.addEventListener('click',e=>{if(e.target===this.modal)this.close();});

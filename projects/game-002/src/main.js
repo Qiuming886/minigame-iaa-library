@@ -133,7 +133,7 @@ function handle(events, impactPoint = null, fromHome = false) {
       scene.explode(event.pig, event.pig.type === 'gold'? 8 : 6, 0);
       vfx.coinFlight(p.x, p.y, wt.x, wt.y, event.pig.type === 'gold'? 10 : event.pig.type === 'disguise'|| event.pig.type === 'runner'? 10 : 7, bumpWallet);
       vfx.burst(p.x, p.y, ['gold','bomb'].includes(event.pig.type) ? 'bigbreak': 'break', model.state.combo, event.amount);
-      audio.play(event.pig.type === 'bomb'? 'bomb': 'break');if(['gold','crystal','freezer','magnet','ghost','boss'].includes(event.pig.type))audio.play('oink');
+      audio.play(event.pig.type === 'bomb'? 'bomb': 'break');if(['gold','crystal','freezer','magnet','ghost','boss'].includes(event.pig.type)||Math.random()<0.28)audio.play('oink');
       hitstop = Math.max(hitstop, HIT_STOP);
       const praise = { 5: '手感起飞!', 10: '老板都怕你!', 15: '这波血赚!', 20: '暴富之神!'}[model.state.combo];
       if (praise) { const r = els.game.getBoundingClientRect(); vfx.text(r.width / 2, r.height * .26, praise, 26, '#c75255'); }

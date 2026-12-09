@@ -3,9 +3,9 @@ import { drawTitleLogo } from './src/titleLogo.js';
 import { TITLE_CAST } from './src/titleView.js';
 import { doodle, drawBountyPig, drawHamster, drawMergePig, drawPigPreview, drawWeaponPreview, drawTitleArt, TITLE_ART, titleRunnerPose, titleRoomLayout } from './src/doodleStage.js';
 import { drawParcelBox, drawResultHero, drawHomeUnlockPreview, drawRoomShell, drawDirtMarks, drawPoop, drawSnack, drawBathBubble, drawBroomSweep, drawFurniture, drawBathtubBack, drawBathtubFront, drawBathTowel } from './src/homeArt.js';
-import { drawRoadmapMap } from './src/roadmapView.js';
+import { drawRoadmapMap, drawComingSoonCard } from './src/roadmapView.js';
 import { roadmapFor } from './src/progression.js';
-import { resultWon, WEAPON_SKINS, ALBUM_MILESTONES, SKILLS, CHECKIN_REWARDS, SCRATCH_REWARDS, rankFor, PIGS, PIG_NICKNAMES, HOME_NAMES, MERGE_PIGS, PERKS, DAILY_QUESTS } from './src/config.js';
+import { COMING_SOON_CHAPTER, COMING_SOON_THEMES, COMING_SOON_SKINS, resultWon, WEAPON_SKINS, ALBUM_MILESTONES, SKILLS, CHECKIN_REWARDS, SCRATCH_REWARDS, rankFor, PIGS, PIG_NICKNAMES, HOME_NAMES, MERGE_PIGS, PERKS, DAILY_QUESTS } from './src/config.js';
 import { albumCards, albumSummary } from './src/albumView.js';
 import { titleCopy } from './src/titleView.js';
 import { rainY, STAMINA_REGEN_MS } from './src/model.js';
@@ -269,9 +269,11 @@ export class WxUI {
       if(!unlocked)drawIcon(this.c,'lock',sx+sw-15,sy+4,12);
       this.text(shortNames[skin.id]||skin.name,sx+sw/2,sy+50,10,unlocked?UI.ink:UI.soft,'center',sw-4);
     });
-    const cards=albumCards(s).slice(page*5,page*5+5),cw=(r.w-36)/2,ch=(r.h-282)/3;
+    drawIcon(this.c,'lock',r.x+14,r.y+205,12);
+    this.text(`神秘限定皮肤：${COMING_SOON_SKINS.map(skin=>skin.name).join(' · ')}（敬请期待）`,r.x+30,r.y+212,10,UI.soft,'left',r.w-44);
+    const cards=albumCards(s).slice(page*5,page*5+5),cw=(r.w-36)/2,ch=(r.h-310)/3;
     cards.forEach((card,i)=>{
-      const x=r.x+14+i%2*(cw+8),y=r.y+206+Math.floor(i/2)*(ch+8);
+      const x=r.x+14+i%2*(cw+8),y=r.y+234+Math.floor(i/2)*(ch+8);
       this.paper(x,y,cw,ch,card.unlocked?'#fff2d7':UI.paper);
       if(ch<76){
         drawPigPreview(this.c,card.type,card.unlocked,x+20,y+ch/2,.32);
@@ -389,7 +391,9 @@ export class WxUI {
     const p=roadmapFor(a.model.state,a.roadmapChapter);
     this.text(`${p.summary} · ★ ${a.model.totalStars}/72`,r.x+16,r.y+132,12,UI.ink,'left',r.w-142);
     this.button('roadmap-star-chest',a.model.starChestReady?'领星级宝箱':`宝箱 ${a.model.totalStars%6}/6★`,r.x+r.w-118,r.y+110,102,44,()=>a.claimStarChest(),{disabled:!a.model.starChestReady,fill:a.model.starChestReady?UI.gold:UI.tint,size:12});
-    ['逆袭篇 · 1–12关','暴富篇 · 13–24关'].forEach((label,i)=>this.button('chapter-'+i,label,r.x+16+i*(bw+8),r.y+160,bw,44,()=>{a.roadmapChapter=i;},{fill:p.chapter===i?UI.mint:UI.tint,size:12}));
+    const chapterWidth=(r.w-44)/3;
+    ['逆袭篇 · 1–12关','暴富篇 · 13–24关','25–36关·敬请期待'].forEach((label,i)=>this.button('chapter-'+i,label,r.x+16+i*(chapterWidth+6),r.y+160,chapterWidth,44,()=>{a.roadmapChapter=i;},{fill:a.roadmapChapter===i?UI.mint:UI.tint,size:11}));
+    if(a.roadmapChapter===2){drawComingSoonCard(this.c,r.x+12,r.y+210,r.w-24,r.h-222);return;}
     const scale=Math.min((r.w-24)/340,(r.h-228)/460),x=r.x+(r.w-340*scale)/2,y=r.y+210;
     this.c.save();this.c.translate(x,y);this.c.scale(scale,scale);drawRoadmapMap(this.c,p);this.c.restore();
     if(p.chapter===1)this.text(p.endless.status==='current'?` ${p.endless.name}`:'第25关起无尽模式 · '+p.endless.statusText,a.width/2,r.y+r.h-12,12,UI.ink,'center',r.w-24);
@@ -648,13 +652,14 @@ export class WxUI {
       this.text('同级二合一 · 10% 闪光房租 ×1.5',w/2,y+273,13,UI.soft,'center');
       this.button('adopt',`领养奶猪 ¥${money(a.model.adoptionCost)}`,22,y+296,w-44,50,()=>a.adopt(),{fill:UI.tint,disabled:!a.model.state.home.nest.includes(0)||a.model.state.wallet<a.model.adoptionCost});
     }else{
+      this.text(`新品预告：${COMING_SOON_THEMES.map(theme=>theme.name).join(' · ')}（敬请期待）`,w/2,y+h-14,10,UI.soft,'center',w-40);
       this.button('theme-prev','‹',16,y+56,44,44,()=>{a.themeIndex=(a.themeIndex+5)%6;});
       const theme=a.theme,progress=a.model.setProgress(theme.id),themeOpen=a.model.isThemeUnlocked(theme.id);
       if(!themeOpen)drawIcon(this.c,'lock',w/2-62,y+61,16);
       this.text(theme.name+` ${progress.owned}/6`,w/2+(themeOpen?0:8),y+70,17,UI.ink,'center');
       this.text(themeOpen?`齐套房租 +${Math.round((theme.rentMultiplier-1)*100)}% · 砸猪 +${Math.round(theme.smashBonus*100)}%`:`第 ${theme.unlockStage} 关解锁`,w/2,y+91,11,UI.soft,'center');
       this.button('theme-next','›',w-60,y+56,44,44,()=>{a.themeIndex=(a.themeIndex+1)%6;});
-      const cw=(w-40)/2,ch=(h-120-16)/3;
+      const cw=(w-40)/2,ch=(h-120-36)/3;
       a.furnitureItems.forEach((item,i)=>{const x=16+i%2*(cw+8),yy=y+112+Math.floor(i/2)*(ch+6),owned=a.model.state.home.ownedItems.includes(item.id),equipped=a.model.state.home.equipped[item.slot]===item.id,locked=!owned&&!themeOpen;
         this.button('furniture-'+item.id,'',x,yy,cw,ch,()=>a.furniture(item.id),{disabled:!owned&&(!themeOpen||a.model.state.wallet<item.price),fill:equipped?UI.mint:locked?UI.tint:UI.card});
         if(locked){this.c.save();this.c.globalAlpha=.38;drawFurniture(this.c,item.id,x+25,yy+ch/2,.28);this.c.restore();drawIcon(this.c,'lock',x+16,yy+ch/2-9,18);}

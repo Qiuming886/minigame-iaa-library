@@ -241,3 +241,17 @@ export const LEADERBOARD_RIVALS = [
   { id: 'wu', name: '买下整条涂鸦街的吴老板', worth: 25000000, overtakeBonus: 128888 },
   { id: 'ma', name: '月球买房的马总', worth: 50000000, overtakeBonus: 288888 }
 ];
+
+
+// V23 previews remain separate from the playable economy and unlock tables.
+export const STAGE_ENVIRONMENTS = Object.freeze({
+  flicker: Object.freeze({ id: 'flicker', name: '忽明忽暗', tip: '灯光闪烁 · 留意暗处小猪' }),
+  mist: Object.freeze({ id: 'mist', name: '阵风薄雾', tip: '薄雾飘动 · 敲击吹散视野' }),
+  disco: Object.freeze({ id: 'disco', name: '霓虹节奏', tip: '灯光交替 · 紧跟节奏连砸' }),
+  lowgrav: Object.freeze({ id: 'lowgrav', name: '低重力场', tip: '太空失重 · 小猪浮空弹跳' })
+});
+const ENVIRONMENT_STAGES = Object.freeze({4:'flicker',10:'flicker',16:'flicker',22:'flicker',8:'mist',15:'mist',20:'mist',5:'disco',9:'disco',17:'disco',21:'disco',12:'lowgrav',24:'lowgrav'});
+export function environmentFor(stage) { return STAGE_ENVIRONMENTS[ENVIRONMENT_STAGES[stage]] || null; }
+export const COMING_SOON_CHAPTER = Object.freeze({ title: '第 25–36 关（敬请期待）', subtitle: '奇幻宇宙篇 · 神秘新场景与机关施工中', stages: Object.freeze(['赛博猪城', '糖果云端', '恐龙公园', '海底龙宫', '黄金金字塔', '时空列车']) });
+export const COMING_SOON_THEMES = Object.freeze([{ id: 'cyber_room', name: '赛博霓虹屋', note: '敬请期待' }, { id: 'cloud_room', name: '星际云端屋', note: '敬请期待' }].map(Object.freeze));
+export const COMING_SOON_SKINS = Object.freeze([{ id: 'star_wand', name: '星月魔杖', note: '敬请期待' }, { id: 'koi_hammer', name: '锦鲤金锤', note: '敬请期待' }].map(Object.freeze));

@@ -1,5 +1,5 @@
 import { HOME_CAP_SECONDS } from './model.js';
-import { FURNITURE, NEST_SLOTS, MERGE_PIGS, HOME_THEMES, SLOT_NAMES, PIG_NICKNAMES, HOME_NAMES, SHINY_MESSAGE } from './config.js';
+import { COMING_SOON_THEMES, FURNITURE, NEST_SLOTS, MERGE_PIGS, HOME_THEMES, SLOT_NAMES, PIG_NICKNAMES, HOME_NAMES, SHINY_MESSAGE } from './config.js';
 import { doodle, drawMergePig } from './doodleStage.js';
 import { drawParcelBox, drawFurniture, drawRoomShell, drawPoop, drawSnack, drawDirtMarks, drawBathBubble, drawBroomSweep, drawBathtubBack, drawBathtubFront, drawBathTowel } from './homeArt.js';
 export { drawFurniture } from './homeArt.js';
@@ -15,6 +15,7 @@ export class HomeView {
   constructor(model,{onChange,onEvents,audio,iaa,onCoins}){
     Object.assign(this,{model,onChange,onEvents,audio,iaa,onCoins});
     const $=id=>document.getElementById(id);this.modal=$('home-modal');this.card=$('home-card');this.drawer=$('home-drawer');this.room=$('home-room');this.grid=$('nest-grid');this.shop=$('furniture-grid');this.adopt=$('home-adopt');this.status=$('home-status');
+    $('home-shop').textContent=`新品预告：${COMING_SOON_THEMES.map(theme=>theme.name).join(' · ')}（敬请期待）`;
     this.parcel=$('home-parcel');this.diary=$('home-diary');
     this.parcel.addEventListener('click',()=>this.openParcel());
     $('home-diary-claim').addEventListener('click',()=>this.claimHomeDiary());

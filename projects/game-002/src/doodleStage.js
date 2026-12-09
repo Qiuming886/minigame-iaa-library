@@ -1,5 +1,5 @@
 // The drawing primitives and pig silhouette below are the original Concept A Canvas strokes.
-import { THEMES, weaponTierFor } from './config.js';
+import { THEMES, weaponTierFor, environmentFor } from './config.js';
 import { W, H, WORLD_W, CAMERA_MAX, depthScale, spot, coverScale, coverBounds, sizeOf, pigLift, PanoramaCamera } from './panorama.js';
 const TAU=Math.PI*2;
 const palettes={a:{paper:'#f6eedb',ink:'#2b2420',soft:'#9c8266',pink:'#f295a8',gold:'#f4cd58',mint:'#8ecfc0',red:'#d85b55',floor:'#e5d8bd',pale:'#fff8e7',button:'#c8a77a'}};
@@ -24,7 +24,7 @@ let boil=0;
     function tear(c,x,y,w,h,fill,ink,seed){c.beginPath();for(let i=0;i<=8;i++){let px=x+w*i/8,py=y+jit(seed+i,2.1);i?c.lineTo(px,py):c.moveTo(px,py)}for(let i=1;i<=4;i++)c.lineTo(x+w+jit(seed+10+i,2.1),y+h*i/4);for(let i=7;i>=0;i--)c.lineTo(x+w*i/8,y+h+jit(seed+20+i,2.1));for(let i=3;i>=1;i--)c.lineTo(x+jit(seed+40+i,2.1),y+h*i/4);c.closePath();c.fillStyle=fill;c.fill();if(ink){c.strokeStyle=ink;c.lineWidth=1.8;c.stroke()}}
     function paintMark(c,x1,y1,x2,y2,color,width,seed){c.save();c.lineCap='butt';for(let i=-2;i<=2;i++)wobblyLine(c,x1,y1+i*2,x2,y2+i*2,rgba(color,.65),width/5,seed+i,2.5);c.restore()}
     function drawCrown(c,x,y,s,p,seed){c.save();c.translate(x,y);c.rotate(-.13);let pts=[[-.75,.45],[-.9,-.55],[-.3,-.18],[0,-.9],[.36,-.18],[.88,-.6],[.75,.48]];c.beginPath();pts.forEach(([px,py],i)=>i?c.lineTo(px*s+jit(seed+i,1),py*s+jit(seed+i+8,1)):c.moveTo(px*s,py*s));c.closePath();c.fillStyle=p.gold;c.fill();c.strokeStyle=p.ink;c.lineWidth=2.3;c.stroke();for(let i=-1;i<=1;i++)wobblyBlob(c,i*s*.5,-s*.36,s*.055,s*.07,p.red,null,seed+i+34,'oval',0);c.restore()}
-    function drawPig(g,pig,t){let {c,p,style}=g;let x=pig.x,y=pig.y+(pig.resting?0:Math.sin(t*5+pig.phase)*2.5)-(pig.air>0?Math.sin((1-pig.air/.85)*Math.PI)*22:0),s=pig.size,dir=pig.vx>=0?1:-1,type=pig.type,stroke=style==='d'?rgba(p.ink,.58):style==='b'?'#121716':p.ink,main=type==='freezer'?'#a9deef':type==='magnet'?'#e87768':type==='ghost'?'#e7e7ee':type==='boss'?'#f2cd8a':type==='baby'?p.pale:type==='gold'?p.gold:type==='crystal'?p.mint:type==='disguise'?'#cfb98d':type==='bomb'?(style==='b'?'#596d67':style==='d'?'#876f68':'#484542'):type==='runner'?(style==='b'?p.mint:style==='c'?'#dbe1e8':style==='d'?p.mint:p.pale):p.pink;
+    function drawPig(g,pig,t){let {c,p,style}=g;let x=pig.x,y=pig.y+pigBounceOffset(pig,t,pig.motionScale||1,pig.reducedMotion),s=pig.size,dir=pig.vx>=0?1:-1,type=pig.type,stroke=style==='d'?rgba(p.ink,.58):style==='b'?'#121716':p.ink,main=type==='freezer'?'#a9deef':type==='magnet'?'#e87768':type==='ghost'?'#e7e7ee':type==='boss'?'#f2cd8a':type==='baby'?p.pale:type==='gold'?p.gold:type==='crystal'?p.mint:type==='disguise'?'#cfb98d':type==='bomb'?(style==='b'?'#596d67':style==='d'?'#876f68':'#484542'):type==='runner'?(style==='b'?p.mint:style==='c'?'#dbe1e8':style==='d'?p.mint:p.pale):p.pink;
       c.save();c.translate(x,y);let squash=pig.impact>0?Math.cos((1-pig.impact/.22)*Math.PI/2):0;c.scale(dir*(1+squash*.27),1-squash*.3);let run=pig.resting?0:Math.sin(t*(type==='runner'||type==='disguise'?19:12)+pig.phase),leg=pig.legLength??(pig.resting?(pig.preview&&type==='runner'?23:7):type==='runner'?37:type==='baby'?15:25);
       if(!pig.preview)wobblyBlob(c,0,s*.45+leg,s*.93,s*.17,rgba(style==='b'?'#101313':p.soft,.18),null,62,'oval',0);
       // Legs come from behind the body, and alternate at different speeds.
@@ -780,6 +780,18 @@ export function weaponPose(h, age) {
     alpha: q < prepQ ? .4+.6*q/prepQ : q < .62 ? 1 : Math.pow((1 - q) / .38, .8),
     contact: age >= SWING_IMPACT && age < SWING_IMPACT + HIT_STOP };
 }
+// One shared offset keeps dark-phase eye glints aligned with airborne pigs.
+export function pigBounceOffset(pig,time,scale=1,reduced=false) {
+  if(reduced)return 0;
+  return ((pig.resting?0:Math.sin(time*5+(pig.phase??pig.id))*2.5)-(pig.air>0?Math.sin((1-pig.air/.85)*Math.PI)*22:0))*scale;
+}
+export function environmentDarkness(time,reduced=false) {
+  if(reduced)return .18;
+  const phase=((time%4.4)+4.4)%4.4;
+  if(phase<2.2||phase>=4)return 0;
+  if(phase<2.8)return .24*(1-Math.cos((phase-2.2)/.6*Math.PI*4));
+  return .44+.04*Math.sin((phase-2.8)/1.2*Math.PI);
+}
 export class DoodleStage {
  constructor(canvas, { width, height, dpr } = {}) {
    this.canvas=canvas;this.c=canvas.getContext('2d');this.state=null;this.time=0;this.weaponTime=0;this.grain=paperGrain(P);this.fragments=[];this.coins=[];this.captures=[];this.impactCues=[];this.visualHits=new Map();
@@ -979,7 +991,79 @@ export class DoodleStage {
    const vx=x+this.cameraX/WORLD_W*width,vw=W/WORLD_W*width;
    c.save();c.globalAlpha=.55;tear(c,vx,y-2,vw,5,P.pale,rgba(P.ink,.65),1680);c.restore();
  }
+ // Environmental pass uses a fixed number of primitives; no canvases or random noise.
+ render() {
+   if(!this.state||this.state.phase!=='playing')return;
+   const env=environmentFor(this.state.stage);if(!env)return;
+   const c=this.c,t=this.reduced?0:this.time;
+   const hit=this.hitMark,age=hit?(this.weaponTime??this.time)-hit.time:Infinity;
+   c.save();
+   if(env.id==='flicker'){
+     const alpha=environmentDarkness(t,this.reduced);
+     if(alpha>0){c.fillStyle=`rgba(18,22,38,${alpha})`;c.fillRect(0,0,W,H);}
+     if(alpha>.12){
+       let lights=0;
+       if(hit&&age>=0&&age<.5){this.environmentGlow(hit.x-this.cameraX,hit.y,1-age/.5);lights++;}
+       c.fillStyle=P.pale;
+       for(const pig of this.state.pigs){
+         if(pig.status==='hiding'||pig.phased)continue;
+         const pt=spot(pig.x,pig.z),d=depthScale(pig.z),x=pt.x-this.cameraX;
+         if(x<-30||x>W+30)continue;
+         const y=pt.y-pigLift(pig.type)*d+pigBounceOffset(pig,this.time)*d;
+         if(lights<3&&(pig.type==='gold'||pig.type==='boss')){this.environmentGlow(x,y,.75);lights++;}
+         const eye=x-sizeOf(pig.type)*.32*d*(pig.vx>=0?1:-1);
+         c.fillRect(eye-1.3,y-sizeOf(pig.type)*.2*d,2.6,2.6);
+         c.fillRect(eye+4,y-sizeOf(pig.type)*.2*d+.6,1.5,1.5);
+       }
+     }
+   }else if(env.id==='mist'){
+     let nearest=-1,distance=Infinity;
+     if(!this.reduced&&hit&&age>=0&&age<.5)for(let i=0;i<3;i++){
+       const x=((i*157+t*13)%(W+160))-80,y=H*.43+i*47;
+       const dist=(x-(hit.x-this.cameraX))**2+(y-hit.y)**2;
+       if(dist<distance){distance=dist;nearest=i;}
+     }
+     for(let i=0;i<3;i++){
+       let x=((i*157+t*13)%(W+160))-80;const y=H*.43+i*47;
+       if(i===nearest)x+=(x>=hit.x-this.cameraX?1:-1)*24*Math.sin(age/.5*Math.PI);
+       wobblyBlob(c,x,y,96,22,'rgba(246,244,234,0.30)',null,2300+i,'oval',0);
+     }
+   }else if(env.id==='disco'){
+     const beat=(Math.sin(t*Math.PI*2/1.6)+1)/2,sweep=Math.sin(t*.65)*32;
+     for(let i=0;i<2;i++){
+       c.globalAlpha=this.reduced?.55:(i?1-beat:beat);
+       c.fillStyle=i?'rgba(255,118,164,0.12)':'rgba(255,214,92,0.14)';
+       c.beginPath();c.moveTo(i?W:0,0);c.lineTo(W*.32+sweep+i*65,H);c.lineTo(W*.65+sweep+i*65,H);c.closePath();c.fill();
+     }
+     c.globalAlpha=1;
+   }else if(env.id==='lowgrav'){
+     c.strokeStyle=P.pale;c.lineWidth=1.2;c.beginPath();
+     for(let i=0;i<8;i++){
+       const x=24+(i*53)%(W-40)+Math.sin(t*.35+i)*5,y=H-((i*61+t*9)%H);
+       c.moveTo(x-2,y);c.lineTo(x+2,y);c.moveTo(x,y-3);c.lineTo(x,y+3);
+     }
+     c.stroke();
+   }
+   if(!this.state.events?.active){
+     tear(c,12,10,W-24,24,P.pale,P.soft,2330);
+     c.font='11px sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillStyle=P.ink;
+     c.fillText(`${env.name} · ${env.tip}`,20,22,W-40);
+   }
+   c.restore();
+ }
+ environmentGlow(x,y,strength) {
+   const c=this.c;c.save();
+   if(!this.environmentGradient){
+     this.environmentGradient=c.createRadialGradient(0,0,2,0,0,64);
+     this.environmentGradient.addColorStop(0,'rgba(255,222,143,.42)');
+     this.environmentGradient.addColorStop(1,'rgba(255,222,143,0)');
+   }
+   c.translate(x,y);c.globalAlpha=strength;c.fillStyle=this.environmentGradient;
+   c.fillRect(-64,-64,128,128);c.restore();
+ }
  update(dt,state,realDt=dt){
+   this.state=state;
+   const env=state.phase==='playing'?environmentFor(state.stage):null;
    // The 45ms downstroke follows real time even during a visual hit-stop.
    this.weaponTime=(this.weaponTime??this.time)+realDt;
    this.time+=dt;this.camera.update(dt);
@@ -1007,7 +1091,7 @@ export class DoodleStage {
        const visual=this.visualHits.get(o.pig.id),age=visual?this.time-visual.time:0;
        const pig=visual?{...o.pig,impact:age<0?0:Math.max(0,.22-age),flash:age<0?0:Math.max(0,.08-age)}:o.pig,pt=spot(o.pig.x,o.pig.z),d=depthScale(pig.z),bodyY=pt.y-pigLift(pig.type)*d;
        c.save();if(pig.type==='ghost'&&pig.phased)c.globalAlpha=.3;c.translate(pt.x,bodyY);c.scale(d,d);c.translate(-pt.x,-bodyY);
-       drawPig({c,p:P,style:'a',idx:0},{...pig,x:pt.x,y:bodyY,size:sizeOf(pig.type),phase:pig.id,vx:pig.vx||1},this.time);
+       drawPig({c,p:P,style:'a',idx:0},{...pig,x:pt.x,y:bodyY,size:sizeOf(pig.type),phase:pig.id,vx:pig.vx||1,motionScale:env?.id==='lowgrav'?1.45:1,reducedMotion:env?.id==='lowgrav'&&this.reduced},this.time);
        if(pig.stun>0)for(let i=0;i<3;i++){const a=this.time*5+i*TAU/3;star(c,pt.x+Math.cos(a)*20,bodyY-45+Math.sin(a)*7,5,P.gold,P.ink,300+i)}
        c.restore();
      }else if(o.trap)drawTrap(c,o.trap,this.reduced?0:this.time);
@@ -1027,6 +1111,7 @@ export class DoodleStage {
    c.restore();drawForeground(c,theme,this.reduced?0:this.time,this.cameraX);
    drawChapter2Foreground(c,state.stage,this.time,this.reduced);
    if(this.shockTime>0){this.shockTime-=dt;c.fillStyle=rgba(P.pale,this.shockTime*.3);c.fillRect(0,0,W,H)}
+   this.render();
    this.drawNavigation(c,state);
    c.restore();
    this.drawTutorial(c);
