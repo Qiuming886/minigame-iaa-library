@@ -23,7 +23,7 @@ export class GameAudio {
     synthBgm = true, tracks = null, now = () => Date.now()/1000 } = {}) {
     this.host=host;this.doc=doc;this.now=now;this.duck=null;this.duckTimer=null;this.every=every;this.cancel=cancel;
     this.synthBgm=synthBgm;this.tracks=tracks;this.bgmEl=null;this.bgmKey=null;
-    this.ctx=null;this.muted=false;this.mode='play';this.unlocked=false;
+    this.ctx=null;this.muted=false;this.bgmMuted=false;this.sfxMuted=false;this.mode='play';this.unlocked=false;
     this.background=!!doc?.hidden;this.pageHidden=false;this.blocked=false;
     this.timer=null;this.step=0;this.nextTime=0;this.voices=new Set();this.lastSound=new Map();
     this.onVisibility=()=>this.setBackground(this.pageHidden||!!doc?.hidden);
@@ -42,7 +42,7 @@ export class GameAudio {
     if(!Context&&typeof this.host?.createWebAudioContext!=='function')return false;
     const c=Context?new Context():this.host.createWebAudioContext();
     const master=c.createGain();master.gain.value=this.muted?0:.72;
-    const sfx=c.createGain();sfx.gain.value=.55;sfx.connect(master);
+    const sfx=c.createGain();sfx.gain.value=this.sfxMuted?0:.55;sfx.connect(master);
     let tail=master;
     try{
       if(typeof c.createBiquadFilter==='function'){
@@ -78,7 +78,7 @@ export class GameAudio {
     return this.resume();
   }
   tryAutoplay() {
-    if(this.unlocked||this.muted||this.background||this.blocked||!this.tracks)return;
+    if(this.unlocked||this.muted||this.bgmMuted||this.background||this.blocked||!this.tracks)return;
     const hasWebAudioEl=typeof this.host?.Audio==='function';
     const hasWxAudio=typeof this.host?.createInnerAudioContext==='function';
     if(!hasWebAudioEl&&!hasWxAudio)return;
@@ -126,6 +126,18 @@ export class GameAudio {
     if(this.master){this.master.gain.cancelScheduledValues(this.ctx.currentTime);this.master.gain.setValueAtTime(this.muted?0:.72,this.ctx.currentTime);}
     return this.muted?this.silence():this.unlock();
   }
+  setBgmMuted(value) {
+    this.bgmMuted=!!value;
+    if(this.bgmMuted){this.stopBGM();return Promise.resolve(false);}
+    if(this.muted){this.muted=false;if(this.master)this.master.gain.setValueAtTime(.72,this.ctx.currentTime);}
+    return this.unlocked?this.resume():this.unlock();
+  }
+  setSfxMuted(value) {
+    this.sfxMuted=!!value;
+    if(this.sfx&&this.ctx){this.sfx.gain.cancelScheduledValues?.(this.ctx.currentTime);this.sfx.gain.setValueAtTime(this.sfxMuted?0:.55,this.ctx.currentTime);}
+    if(!this.sfxMuted&&this.muted){this.muted=false;if(this.master)this.master.gain.setValueAtTime(.72,this.ctx.currentTime);}
+    return this.sfxMuted?Promise.resolve(false):(this.unlocked?this.resume():this.unlock());
+  }
   setMode(mode) {
     if(!Object.hasOwn(BGM_MODES,mode)||mode===this.mode)return;
     this.mode=mode;
@@ -144,7 +156,7 @@ export class GameAudio {
     if(!this.tracks||(!hasWebAudioEl&&!hasWxAudio))return false;
     const key=this.mode==='chill'&&this.tracks.chill?'chill':'play', src=this.tracks[key];
     if(!src)return false;
-    if(this.muted||this.background||this.blocked||!this.unlocked){try{this.bgmEl?.pause();}catch{}return true;}
+    if(this.muted||this.bgmMuted||this.background||this.blocked||!this.unlocked){try{this.bgmEl?.pause();}catch{}return true;}
     if(!this.bgmEl||this.bgmKey!==key){
       try{this.bgmEl?.pause();this.bgmEl?.destroy?.();}catch{}
       if(hasWebAudioEl){
@@ -188,7 +200,7 @@ export class GameAudio {
     this.duck=null;
   }
   startBGM() {
-    if(this.muted||this.background||this.blocked)return;
+    if(this.muted||this.bgmMuted||this.background||this.blocked)return;
     if(this.syncTrack())return;
     if(!this.synthBgm||this.timer!==null||this.ctx?.state!=='running')return;
     this.nextTime=this.ctx.currentTime+.018;this.makeMusicBus(this.nextTime);
@@ -294,7 +306,7 @@ export class GameAudio {
     }catch{}
   }
   play(kind,combo=0) {
-    if(!SFX_KINDS.includes(kind))return;
+    if(!SFX_KINDS.includes(kind)||this.muted||this.sfxMuted)return;
     if(this.unlocked&&!this.muted&&!this.background&&!this.blocked&&this.ctx&&this.ctx.state!=='running')this.resume();
     if(['coinLand','scratch','poke','oink'].includes(kind)){
       const now=this.ctx?.currentTime??0,min=kind==='coinLand'?.055:kind==='scratch'?.075:.12;

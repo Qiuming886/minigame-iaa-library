@@ -476,8 +476,17 @@ $('paw').addEventListener('click', () => activate('paw'));
 $('shock').addEventListener('click', () => activate('shock'));
 $('blast').addEventListener('click', () => activate('blast'));
 try{audio.muted=localStorage.getItem('piggy-muted')==='true';}catch{}
+try{audio.bgmMuted=localStorage.getItem('piggy-bgm-muted')==='true';audio.sfxMuted=localStorage.getItem('piggy-sfx-muted')==='true';}catch{}
 function toggleMusic(){audio.setMuted(!audio.muted);try{localStorage.setItem('piggy-muted',String(audio.muted));}catch{}syncMusic();}
-function syncMusic(){$('settings-music').textContent=audio.muted?'已关闭':'已开启';$('settings-music').setAttribute('aria-pressed',String(!audio.muted));$('mute').innerHTML=iconSVG(audio.muted?'muted':'music');$('mute').setAttribute('aria-label',audio.muted?'开启声音':'关闭声音');$('mute').setAttribute('aria-pressed',String(!audio.muted));title?.updateMusic();}
+function toggleBgm(){audio.setBgmMuted(!audio.bgmMuted);try{localStorage.setItem('piggy-bgm-muted',String(audio.bgmMuted));localStorage.setItem('piggy-muted',String(audio.muted));}catch{}syncMusic();}
+function toggleSfx(){audio.setSfxMuted(!audio.sfxMuted);try{localStorage.setItem('piggy-sfx-muted',String(audio.sfxMuted));localStorage.setItem('piggy-muted',String(audio.muted));}catch{}if(!audio.sfxMuted&&!audio.muted)audio.play('uiClick');syncMusic();}
+function syncMusic(){
+  $('settings-music').textContent=audio.muted?'已关闭':'已开启';$('settings-music').setAttribute('aria-pressed',String(!audio.muted));
+  const bgmOff=audio.muted||audio.bgmMuted,sfxOff=audio.muted||audio.sfxMuted;
+  if($('settings-bgm')){$('settings-bgm').textContent=bgmOff?'已关闭':'已开启';$('settings-bgm').setAttribute('aria-pressed',String(!bgmOff));}
+  if($('settings-sfx')){$('settings-sfx').textContent=sfxOff?'已关闭':'已开启';$('settings-sfx').setAttribute('aria-pressed',String(!sfxOff));}
+  $('mute').innerHTML=iconSVG(audio.muted?'muted':'music');$('mute').setAttribute('aria-label',audio.muted?'开启声音':'关闭声音');$('mute').setAttribute('aria-pressed',String(!audio.muted));title?.updateMusic();
+}
 $('mute').addEventListener('click',toggleMusic);syncMusic();
 function openSettings() {
   if(!homeUnlockModal.hidden||adBusy||vfx.transitioning||home.claiming||album.isOpen||rewards.blocking||home.isOpen||roadmap.isOpen||!els.staminaModal.hidden||eventView.blocking)return;
@@ -499,6 +508,8 @@ function backToTitle() {
 $('settings-open').addEventListener('click',openSettings);
 $('settings-close').addEventListener('click',closeSettings);
 $('settings-music').addEventListener('click',toggleMusic);
+$('settings-bgm')?.addEventListener('click',toggleBgm);
+$('settings-sfx')?.addEventListener('click',toggleSfx);
 settingsModal.addEventListener('click',event=>{if(event.target===settingsModal)closeSettings();});
 $('back-title').addEventListener('click',backToTitle);
 $('result-back-title').addEventListener('click',backToTitle);

@@ -18,6 +18,8 @@ export class WxGameApp {
     this.storage=storage||new WxStorage(host);this.model=model||new GameModel(this.storage.read(),rng,now());
     this.audio=audio||new GameAudio({host,tracks:BGM_TRACKS});this.iaa=iaa||new IAAAdapter();
     this.audio.muted=this.storage.read('piggy-wx-muted')===true; // Unlock only on a user gesture.
+    this.audio.bgmMuted=this.storage.read('piggy-wx-bgm-muted')===true;
+    this.audio.sfxMuted=this.storage.read('piggy-wx-sfx-muted')===true;
     this.sceneCanvas=host.createCanvas();this.fxCanvas=host.createCanvas();
     this.scene=new DoodleStage(this.sceneCanvas,{width,height,dpr});this.vfx=new VFX2D(this.fxCanvas,{width,height,dpr});
     this.vfx.reducedMotion=reducedMotion;this.scene.reduced=reducedMotion;this.scene.sync(this.model.state);this.ui=new WxUI(this);this.hits=[];this.screen='splash';this.modal=null;
@@ -71,6 +73,8 @@ export class WxGameApp {
     }
   }
   toggleMusic(){this.audio.setMuted(!this.audio.muted);this.storage.write(this.audio.muted,'piggy-wx-muted');}
+  toggleBgm(){this.audio.setBgmMuted(!this.audio.bgmMuted);this.storage.write(this.audio.bgmMuted,'piggy-wx-bgm-muted');this.storage.write(this.audio.muted,'piggy-wx-muted');}
+  toggleSfx(){this.audio.setSfxMuted(!this.audio.sfxMuted);this.storage.write(this.audio.sfxMuted,'piggy-wx-sfx-muted');this.storage.write(this.audio.muted,'piggy-wx-muted');if(!this.audio.sfxMuted&&!this.audio.muted)this.audio.play('uiClick');}
   pokeTitle(kind){if(this.screen!=='title')return;this.audio.unlock();if(kind==='pink')this.audio.play('hit');this.audio.play(kind==='hamster'?'poke':'oink',kind);this.titlePokes[kind]=this.elapsed;this.render();}
   walletArrival(index=0){this.walletBump=this.elapsed;this.audio.play('coinLand',index);}
   syncResidents(){

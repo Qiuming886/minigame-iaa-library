@@ -313,11 +313,15 @@ export class WxUI {
     this.text(`¥${money(s.earned)} / ¥${money(a.model.bill.target)} · ${s.combo}连砸`,w/2,y+116,12,UI.soft,'center',w-72);
   }
   settings(){
-    const a=this.a,r=this.overlay('游戏设置',310);this.closeButton(r);
-    this.text('背景音乐与音效',r.x+16,r.y+88,16);
-    this.button('settings-music',a.audio.muted?'已关闭':'已开启',r.x+16,r.y+112,r.w-32,48,()=>a.toggleMusic(),{fill:a.audio.muted?UI.tint:UI.mint});
-    this.text('账单、钱包与小屋将重新开始。',a.width/2,r.y+205,13,UI.soft,'center',r.w-32);
-    this.button('reset',a.resetPending?'再次点击确认清空':'重置进度',r.x+16,r.y+232,r.w-32,52,()=>a.resetProgress(),{fill:a.resetPending?UI.tint:UI.paper});
+    const a=this.a,r=this.overlay('游戏设置',368),bw=(r.w-40)/2;this.closeButton(r);
+    const allOff=a.audio.muted,bgmOff=allOff||a.audio.bgmMuted,sfxOff=allOff||a.audio.sfxMuted;
+    this.text('全部声音',r.x+16,r.y+82,15);
+    this.button('settings-music',allOff?'已静音':'已开启',r.x+16,r.y+100,r.w-32,46,()=>a.toggleMusic(),{fill:allOff?UI.tint:UI.mint});
+    this.text('单独开关',r.x+16,r.y+168,15);
+    this.button('settings-bgm',`音乐：${bgmOff?'关':'开'}`,r.x+16,r.y+186,bw,46,()=>a.toggleBgm(),{fill:bgmOff?UI.tint:UI.mint,size:14});
+    this.button('settings-sfx',`音效：${sfxOff?'关':'开'}`,r.x+24+bw,r.y+186,bw,46,()=>a.toggleSfx(),{fill:sfxOff?UI.tint:UI.mint,size:14});
+    this.text('账单、钱包与小屋将重新开始。',a.width/2,r.y+268,13,UI.soft,'center',r.w-32);
+    this.button('reset',a.resetPending?'再次点击确认清空':'重置进度',r.x+16,r.y+292,r.w-32,50,()=>a.resetProgress(),{fill:a.resetPending?UI.tint:UI.paper});
   }
   perks(){
     const a=this.a,r=this.overlay('本局开挂 · 三选一',402),x=r.x+16,w=r.w-32;
