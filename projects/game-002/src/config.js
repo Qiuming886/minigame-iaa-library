@@ -200,10 +200,10 @@ export const DIARY_TEMPLATES = Object.freeze([
 // Cosmetic unlocks never affect weapon damage or earned coins.
 export const WEAPON_SKINS = Object.freeze([
   { id: 'classic', name: '经典木锤', unlockType: 'free', unlockNeed: 0, note: '默认手绘武器' },
-  { id: 'slipper', name: '人字拖', unlockType: 'album', unlockNeed: 3, note: '图鉴收集 3 种解锁' },
-  { id: 'fish', name: '咸鱼拍', unlockType: 'album', unlockNeed: 6, note: '图鉴收集 6 种解锁' },
-  { id: 'pan', name: '平底锅', unlockType: 'stars', unlockNeed: 9, note: '累计 9 颗关卡星解锁' },
-  { id: 'goldbrick', name: '黄金板砖', unlockType: 'album', unlockNeed: 10, note: '图鉴全收集解锁' }
+  { id: 'slipper', name: '魔法仙女棒', unlockType: 'album', unlockNeed: 3, note: '图鉴收集 3 种解锁' },
+  { id: 'fish', name: '珍珠奶茶锤', unlockType: 'album', unlockNeed: 6, note: '图鉴收集 6 种解锁' },
+  { id: 'pan', name: '彩虹棒棒糖', unlockType: 'stars', unlockNeed: 9, note: '累计 9 颗关卡星解锁' },
+  { id: 'goldbrick', name: '暴富黄金砖', unlockType: 'album', unlockNeed: 10, note: '图鉴全收集解锁' }
 ].map(Object.freeze));
 export const ALBUM_MILESTONES = Object.freeze([
   { count: 3, coins: 300, skinId: 'slipper', title: '图鉴 3/10' },

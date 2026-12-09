@@ -183,7 +183,7 @@ export class WxUI {
       const claimed=s.albumClaimed.includes(reward.count),ready=s.album.length>=reward.count&&!claimed;
       this.button('album-claim-'+reward.count,`${reward.count}/10 ${claimed?'✓已领':`¥${reward.coins}`}`,r.x+14+i*(mw+8),r.y+86,mw,44,()=>a.claimAlbumMilestone(reward.count),{disabled:!ready,fill:claimed?UI.mint:ready?UI.gold:UI.tint,size:11});
     });
-    const sw=(r.w-52)/5,shortNames={classic:'木锤',slipper:'人字拖',fish:'咸鱼拍',pan:'平底锅',goldbrick:'黄金砖'};
+    const sw=(r.w-52)/5,shortNames={classic:'木锤',slipper:'仙女棒',fish:'奶茶锤',pan:'棒棒糖',goldbrick:'暴富砖'};
     WEAPON_SKINS.forEach((skin,i)=>{
       const unlocked=a.model.isSkinUnlocked(skin.id),equipped=s.weaponSkin===skin.id,sx=r.x+14+i*(sw+6),sy=r.y+136;
       this.button('album-skin-'+skin.id,'',sx,sy,sw,62,()=>a.equipWeaponSkin(skin.id),{disabled:!unlocked,fill:equipped?UI.mint:unlocked?UI.paper:UI.tint,size:10});

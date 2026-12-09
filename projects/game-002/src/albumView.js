@@ -47,7 +47,7 @@ export class AlbumView {
       button.addEventListener('click',()=>{const result=this.model.claimAlbumMilestone(reward.count);if(result){this.render(true);this.onChange(`图鉴奖励 +¥${result.coins}`);}});
       this.milestones.append(button);
     }
-    const shortNames={classic:'木锤',slipper:'人字拖',fish:'咸鱼拍',pan:'平底锅',goldbrick:'黄金砖'};
+    const shortNames={classic:'木锤',slipper:'仙女棒',fish:'奶茶锤',pan:'棒棒糖',goldbrick:'暴富砖'};
     for(const skin of WEAPON_SKINS){
       const unlocked=this.model.isSkinUnlocked(skin.id),equipped=s.weaponSkin===skin.id;
       const button=this.doc.createElement('button'),canvas=this.doc.createElement('canvas'),name=this.doc.createElement('strong'),hint=this.doc.createElement('small');

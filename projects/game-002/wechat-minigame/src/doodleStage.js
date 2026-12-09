@@ -79,28 +79,40 @@ export function drawWeaponPreview(c,skinId='classic',unlocked=true,x=0,y=0,scale
     c.translate(x,y);c.scale(scale,scale);
     if(!unlocked)c.globalAlpha=.38;
     if(skinId==='slipper'){
+      // Cute star magic wand (魔法仙女棒)
       c.rotate(-.24);
-      wobblyBlob(c,0,0,13,22,unlocked?P.mint:'#cfc3ac',P.ink,570,'pear',2.2);
-      wobblyBlob(c,0,-1,9.5,18,unlocked?'#ef907e':'#b9ad97',P.ink,571,'pear',1.2);
-      wobblyLine(c,-8,6,0,-10,unlocked?P.mint:'#cfc3ac',3.8,572);wobblyLine(c,0,-10,9,5,unlocked?P.mint:'#cfc3ac',3.8,573);
-      wobblyLine(c,-5,12,5,12,'#8c5448',1,574);
+      wobblyLine(c,0,2,0,26,P.ink,6,570);wobblyLine(c,0,2,0,26,unlocked?'#f7c5d3':'#cfc3ac',3.2,571);
+      wobblyBlob(c,-7,4,6,3.8,unlocked?P.pink:'#c4b8a4',P.ink,572,'oval',1.4);
+      wobblyBlob(c,7,4,6,3.8,unlocked?P.pink:'#c4b8a4',P.ink,573,'oval',1.4);
+      star(c,0,-10,16,unlocked?P.gold:'#d4cab6',P.ink,574);
+      if(unlocked){star(c,-17,-20,4,P.pink,P.ink,575);star(c,18,-18,3.5,P.pale,P.ink,576);}
     }else if(skinId==='fish'){
-      c.rotate(-.28);
-      tear(c,-10,11,20,10,unlocked?'#7f9fa8':'#b7b0a2',P.ink,580);
-      wobblyBlob(c,0,-4,12,20,unlocked?'#a9bdc3':'#ccc4b6',P.ink,581,'pear',2.2);
-      wobblyLine(c,-5,-16,0,-11,P.ink,1.8,582);wobblyLine(c,-5,-11,0,-16,P.ink,1.8,583);
-      for(let i=0;i<3;i++)wobblyLine(c,-5,-2+i*5,4,-4+i*5,'#66838e',1.2,585+i);
+      // Cute pearl milk tea hammer (珍珠奶茶锤)
+      c.rotate(-.16);
+      wobblyLine(c,2,-24,8,-11,P.ink,5.5,580);wobblyLine(c,2,-24,8,-11,unlocked?'#ef7d6e':'#bfb4a2',2.8,581);
+      tear(c,-13,-12,26,28,unlocked?'#f3d5a5':'#cec5b6',P.ink,582);
+      wobblyLine(c,-15,-12,15,-12,P.ink,3,583);
+      wobblyBlob(c,0,-12,15,4,unlocked?'#fff9ec':'#dad2c4',P.ink,584,'oval',1.5);
+      for(const [bx,by] of [[-7,11],[0,12],[7,11],[-4,6],[4,6]])wobblyBlob(c,bx,by,2.8,2.6,unlocked?'#543624':'#8f8576',null,585+bx,'oval',0);
+      if(unlocked){wobblyBlob(c,-6,-2,2.5,1.8,P.pink,null,588);wobblyBlob(c,6,-2,2.5,1.8,P.pink,null,589);}
     }else if(skinId==='pan'){
-      c.rotate(-.2);
-      wobblyLine(c,6,4,21,25,P.ink,6.5,590);wobblyLine(c,6,4,21,25,unlocked?'#777774':'#a69c8e',3.2,591);
-      wobblyBlob(c,-3,-4,16,16,unlocked?'#474b4a':'#9c9385',P.ink,592,'oval',2.2);
-      wobblyBlob(c,-3,-4,11,11,null,'#8b9491',593,'oval',1.2);
-      wobblyLine(c,-11,-10,-6,-14,'#d4dfd9',2.2,594);
+      // Cute swirl lollipop (彩虹棒棒糖)
+      c.rotate(-.22);
+      wobblyLine(c,0,5,0,26,P.ink,5.5,590);wobblyLine(c,0,5,0,26,'#fff8ec',3,591);
+      wobblyBlob(c,-6,9,5,3.2,unlocked?P.mint:'#c7beae',P.ink,592,'oval',1.2);
+      wobblyBlob(c,6,9,5,3.2,unlocked?P.mint:'#c7beae',P.ink,593,'oval',1.2);
+      wobblyBlob(c,0,-8,16,16,unlocked?'#f79cb2':'#cbc2b2',P.ink,594,'oval',2.2);
+      c.beginPath();c.strokeStyle=unlocked?'#fff7e6':'#e5ded1';c.lineWidth=2.6;c.lineCap='round';
+      for(let a=0;a<Math.PI*3.4;a+=.35){const r=1.8+a*1.15;const px=Math.cos(a)*r,py=-8+Math.sin(a)*r;if(a===0)c.moveTo(px,py);else c.lineTo(px,py);}
+      c.stroke();
     }else if(skinId==='goldbrick'){
+      // Cute gold bar with pink bow (暴富黄金砖)
       c.rotate(-.14);
-      tear(c,-21,-13,42,28,unlocked?'#c49139':'#b4a892',P.ink,600);
-      tear(c,-21,-13,38,22,unlocked?P.gold:'#cfc4af',P.ink,601);
-      txt(c,'发财',-2,-2,12,P.ink,-.04,602,'center');
+      tear(c,-21,-12,42,27,unlocked?'#c49139':'#b4a892',P.ink,600);
+      tear(c,-21,-12,38,21,unlocked?P.gold:'#cfc4af',P.ink,601);
+      txt(c,'发财',-2,-1,12,P.ink,-.04,602,'center');
+      wobblyBlob(c,-17,-14,5.5,3.5,unlocked?P.pink:'#c4b8a4',P.ink,604,'oval',1.3);
+      wobblyBlob(c,-8,-15,5.5,3.5,unlocked?P.pink:'#c4b8a4',P.ink,605,'oval',1.3);
       if(unlocked)star(c,18,-15,5,P.pale,P.ink,603);
     }else{
       c.rotate(-.32);
@@ -906,25 +918,33 @@ export class DoodleStage {
    c.translate(0,face);c.scale(1+squash,1-squash);c.translate(0,-face);c.scale(size,size);
    if(custom){
      if(h.skin==='slipper'){
-       wobblyBlob(c,0,-7,13,23,P.mint,P.ink,570,'pear',2.5);
-       wobblyBlob(c,0,-8,10,20,'#ef907e',P.ink,571,'pear',1.2);
-       wobblyLine(c,-9,1,0,-16,P.mint,4,572);wobblyLine(c,0,-16,10,-1,P.mint,4,573);
-       wobblyLine(c,-5,9,5,9,'#b9564c',1,574);
+       // Magic star wand (魔法仙女棒)
+       wobblyLine(c,5,8,34,58,P.ink,8,570);wobblyLine(c,5,8,34,58,'#f7c5d3',4.5,571);
+       wobblyBlob(c,-2,10,8,5,P.pink,P.ink,572,'oval',1.6);wobblyBlob(c,12,8,8,5,P.pink,P.ink,573,'oval',1.6);
+       star(c,0,-8,20,P.gold,P.ink,574);
+       star(c,-20,-18,5,P.pink,P.ink,575);star(c,21,-16,4.5,P.pale,P.ink,576);
      }else if(h.skin==='fish'){
-       tear(c,-10,5,20,11,'#7f9fa8',P.ink,580);
-       wobblyBlob(c,0,-10,13,21,'#a9bdc3',P.ink,581,'pear',2.5);
-       wobblyLine(c,-6,-22,0,-16,P.ink,1.8,582);wobblyLine(c,-6,-16,0,-22,P.ink,1.8,583);
-       wobblyLine(c,7,-16,11,-14,P.ink,1.4,584);
-       for(let i=0;i<3;i++)wobblyLine(c,-5,-6+i*5,4,-8+i*5,'#66838e',1.2,585+i);
+       // Pearl milk tea hammer (珍珠奶茶锤)
+       wobblyLine(c,5,10,32,56,P.ink,8,580);wobblyLine(c,5,10,32,56,'#b58e65',4.5,581);
+       wobblyLine(c,-2,-30,5,-14,P.ink,6,582);wobblyLine(c,-2,-30,5,-14,'#ef7d6e',3,583);
+       tear(c,-16,-16,32,32,'#f3d5a5',P.ink,584);
+       wobblyBlob(c,0,-16,18,5,'#fff9ec',P.ink,585,'oval',1.6);
+       for(const [bx,by] of [[-8,10],[0,11],[8,10],[-4,4],[4,4]])wobblyBlob(c,bx,by,3.2,3,'#543624',null,586+bx,'oval',0);
+       wobblyBlob(c,-7,-4,3,2,P.pink,null,588);wobblyBlob(c,7,-4,3,2,P.pink,null,589);
      }else if(h.skin==='pan'){
-       wobblyLine(c,9,7,29,40,P.ink,8,590);wobblyLine(c,9,7,29,40,'#777774',4,591);
-       wobblyBlob(c,0,-2,18,18,'#474b4a',P.ink,592,'oval',2.5);
-       wobblyBlob(c,0,-2,13,13,null,'#8b9491',593,'oval',1.3);
-       wobblyLine(c,-10,-9,-4,-14,'#d4dfd9',2.5,594);
+       // Swirl lollipop (彩虹棒棒糖)
+       wobblyLine(c,6,10,34,58,P.ink,8,590);wobblyLine(c,6,10,34,58,'#fff8ec',4.5,591);
+       wobblyBlob(c,-2,12,7,4.5,P.mint,P.ink,592,'oval',1.5);wobblyBlob(c,11,10,7,4.5,P.mint,P.ink,593,'oval',1.5);
+       wobblyBlob(c,0,-6,20,20,'#f79cb2',P.ink,594,'oval',2.6);
+       c.beginPath();c.strokeStyle='#fff7e6';c.lineWidth=3.2;c.lineCap='round';
+       for(let a=0;a<Math.PI*3.4;a+=.35){const r=2.2+a*1.45;const px=Math.cos(a)*r,py=-6+Math.sin(a)*r;if(a===0)c.moveTo(px,py);else c.lineTo(px,py);}
+       c.stroke();
      }else{
+       // Cute gold brick with pink bow (暴富黄金砖)
        tear(c,-19,-17,38,30,'#c49139',P.ink,600);
        tear(c,-19,-17,34,24,P.gold,P.ink,601);
        txt(c,'发财',-2,-5,12,P.ink,-.04,602,'center');
+       wobblyBlob(c,-15,-19,6,4,P.pink,P.ink,604,'oval',1.5);wobblyBlob(c,-6,-20,6,4,P.pink,P.ink,605,'oval',1.5);
        star(c,17,-20,5,P.pale,P.ink,603);
      }
    }
