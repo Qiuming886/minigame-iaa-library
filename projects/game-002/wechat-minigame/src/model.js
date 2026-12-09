@@ -827,6 +827,9 @@ export class GameModel {
       h.nest[0] = 1; h.pigNames[0] = ''; h.shiny[0] = false;
       h.highestLevel = Math.max(1, h.highestLevel);
       pigGranted = 1;
+      if (h.care.clean < 30 && h.care.hunger < 30) {
+        h.care.clean = 78; h.care.hunger = 72; h.care.poops = h.care.poops.slice(0, 1); h.care.lastCareAt = now;
+      }
     }
     return { ok: true, pigGranted };
   }
