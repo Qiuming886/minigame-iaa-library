@@ -5,7 +5,7 @@ import { DoodleStage, HIT_STOP } from './src/doodleStage.js';
 import { VFX2D } from './src/vfx2d.js';
 import { GameAudio } from './src/audio.js';
 import { IAAAdapter } from './src/iaa.js';
-import { FURNITURE_ITEMS, HOME_THEMES, MERGE_PIGS, SHINY_MESSAGE, BGM_TRACKS } from './src/config.js';
+import { resultWon, FURNITURE_ITEMS, HOME_THEMES, MERGE_PIGS, SHINY_MESSAGE, BGM_TRACKS } from './src/config.js';
 import { chapterFor } from './src/progression.js';
 import { WxStorage } from './wxStorage.js';
 import { WxUI } from './wxUI.js';
@@ -21,7 +21,7 @@ export class WxGameApp {
     this.sceneCanvas=host.createCanvas();this.fxCanvas=host.createCanvas();
     this.scene=new DoodleStage(this.sceneCanvas,{width,height,dpr});this.vfx=new VFX2D(this.fxCanvas,{width,height,dpr});
     this.vfx.reducedMotion=reducedMotion;this.scene.reduced=reducedMotion;this.scene.sync(this.model.state);this.ui=new WxUI(this);this.hits=[];this.screen='splash';this.modal=null;
-    this.welfareTab='checkin';this.lastVibration=-Infinity;this.roundStarted=this.model.state.phase==='playing';this.settlementTracked=this.model.state.phase==='settled';
+    this.welfareTab='checkin';this.roadmapTab='route';this.leaderboardPage=0;this.lastVibration=-Infinity;this.roundStarted=this.model.state.phase==='playing';this.settlementTracked=this.model.state.phase==='settled';
     this.splashElapsed=0;this.guideElapsed=0;this.elapsed=0;this.lastSave=now();this.hidden=false;this.adBusy=false;this.destroyed=false;
     this.residents=[];this.titlePokes={};this.celebrationRemaining=0;this.resultElapsed=0;this.drawer=null;this.themeIndex=0;this.selectedNest=null;this.bath=false;this.bubbles=[];this.sweeps=[];this.snack=null;
     this.renameSlot=null;this.roadmapChapter=chapterFor(this.model.state.stage);
@@ -87,7 +87,7 @@ export class WxGameApp {
   }
   render(dt=0){
     const s=this.model.state;
-    if(this.screen==='play'&&!this.modal&&!this.adBusy&&!this.vfx.transitioning&&!this.celebrationRemaining&&s.phase==='settled'&&s.result===true&&this.model.isHomeUnlocked&&!s.tutorial.homeUnlockSeen){
+    if(this.screen==='play'&&!this.modal&&!this.adBusy&&!this.vfx.transitioning&&!this.celebrationRemaining&&s.phase==='settled'&&resultWon(s.result)&&this.model.isHomeUnlocked&&!s.tutorial.homeUnlockSeen){
       this.touchCancel();this.modal='homeUnlock';this.audio.play('jackpot');
     }
     this.ui.render(dt);
@@ -138,7 +138,7 @@ export class WxGameApp {
   hide(){this.hidden=true;this.touchCancel();if(this.frameId!=null)this.cancelFrame(this.frameId);this.frameId=null;this.audio.setBackground(true);this.save();}
   show(){if(this.destroyed)return;this.hidden=false;this.previous=this.now();this.model.recoverStamina(this.now());this.model.accrueHome(this.now());this.audio.setBackground(false);this.schedule();this.render();}
   destroy(){this.hide();this.destroyed=true;this.running=false;this.unbind?.();this.scene.destroy();this.vfx.destroy();this.audio.destroy();}
-  open(name,fromTitle=false){if(name==='home'&&!this.model.isHomeUnlocked){this.notice('还清第 1 张账单即可解锁涂鸦小屋！');return;}if(this.adBusy||this.modal==='perks'||!fromTitle&&name!=='settings'&&this.model.state.events.active||this.screen==='splash')return;this.touchCancel();this.modal=name;this.resetPending=false;this.audio.setMode('chill');this.drawer=null;this.renameSlot=null;this.bath=false;this.selectedNest=null;if(name==='album')this.albumPage=0;if(name==='roadmap')this.roadmapChapter=chapterFor(this.model.state.stage);this.model.accrueHome(this.now());this.render();}
+  open(name,fromTitle=false){if(name==='home'&&!this.model.isHomeUnlocked){this.notice('还清第 1 张账单即可解锁涂鸦小屋！');return;}if(this.adBusy||this.modal==='perks'||!fromTitle&&name!=='settings'&&this.model.state.events.active||this.screen==='splash')return;this.touchCancel();this.modal=name;this.resetPending=false;this.audio.setMode('chill');this.drawer=null;this.renameSlot=null;this.bath=false;this.selectedNest=null;if(name==='album')this.albumPage=0;if(name==='roadmap')this.roadmapChapter=chapterFor(this.model.state.stage);this.model.accrueHome(this.now());if(name==='home'){this.model.checkHomeDiary(this.now());this.save();}this.render();}
   close(){if(this.adBusy||this.modal==='perks')return;this.touchCancel();this.modal=null;this.resetPending=false;this.drawer=null;this.renameSlot=null;this.bath=false;if(this.screen==='play')this.openPerks();this.save();this.render();}
   vibrate(type='light'){
     if(this.hidden||this.destroyed||this.adBusy||this.audio.muted||this.now()-this.lastVibration<40)return false;
@@ -155,6 +155,40 @@ export class WxGameApp {
     this.modal=null;
     if(!this.model.startRound(this.now()))this.modal='stamina';
     this.trackStart();this.scene.sync(this.model.state);this.save();this.render();return true;
+  }
+  claimAlbumMilestone(count){
+    if(this.adBusy||this.hidden||this.modal!=='album')return null;
+    const reward=this.model.claimAlbumMilestone(count);
+    if(reward){this.notice(`图鉴奖励 +¥${reward.coins}`);this.audio.play('jackpot');this.save();this.render();}return reward;
+  }
+  equipWeaponSkin(id){
+    if(this.adBusy||this.hidden||this.modal!=='album'||!this.model.equipWeaponSkin(id))return false;
+    this.scene.sync(this.model.state);this.audio.play('uiClick');this.save();this.render();return true;
+  }
+  claimStarChest(){
+    if(this.adBusy||this.hidden||this.modal!=='roadmap')return null;
+    const reward=this.model.claimStarChest();
+    if(reward){this.notice(`宝箱 +¥${reward.coins} · 体力 +2`);this.audio.play('jackpot');this.save();this.render();}return reward;
+  }
+  claimMeal(id){
+    if(this.adBusy||this.hidden||this.modal!=='checkin'||this.welfareTab!=='supply')return null;
+    const reward=this.model.claimMeal(id,this.now());
+    if(reward){this.notice(`体力 +${reward.stamina}${reward.coins?' · +¥'+reward.coins:''}`);this.audio.play('jackpot');this.save();this.render();}return reward;
+  }
+  hitBounty(){
+    if(this.adBusy||this.hidden||this.modal!=='checkin'||this.welfareTab!=='supply'||!this.model.startBounty(this.now()))return null;
+    const result=this.model.hitBounty(this.now());
+    if(result){
+      this.bountyHitAt=this.elapsed;this.bountyFeedback=result.defeated?`追债成功！赏金 +¥${result.reward}`:`砸掉 ${result.dmg} HP · 掉落 +¥${result.spill}`;
+      this.audio.play(result.defeated?'coinShower':'coinLand');this.vibrate(result.defeated?'medium':'light');
+      if(result.defeated)this.notice(this.bountyFeedback);
+      this.save();this.render();
+    }return result;
+  }
+  claimOvertake(id){
+    if(this.adBusy||this.hidden||this.modal!=='roadmap'||this.roadmapTab!=='leaderboard')return null;
+    const reward=this.model.claimOvertake(id);
+    if(reward){this.notice(`超车奖金 +¥${reward.bonus}`);this.audio.play('jackpot');this.save();this.render();}return reward;
   }
   claimDaily(id){
     if(this.adBusy||this.hidden)return {ok:false};
@@ -281,10 +315,10 @@ export class WxGameApp {
   async reward(kind){
     if(this.adBusy||this.hidden||!['checkin','rent','extend','stamina','paw','blast','perks','double'].includes(kind))return false;
     if(kind==='perks'&&(!this.model.needsPerk||this.modal!=='perks'))return false;
-    if(kind==='double'&&(this.model.state.phase!=='settled'||!this.model.state.result||this.model.state.adDoubled||this.model.state.earned<=0))return false;
+    if(kind==='double'&&(this.model.state.phase!=='settled'||!resultWon(this.model.state.result)||this.model.state.adDoubled||this.model.state.earned<=0))return false;
     if(kind==='checkin'&&!this.model.canCheckIn(this.now()))return false;
     if(kind==='rent'&&this.model.homeClaimable<1)return false;
-    if(kind==='extend'&&(this.model.state.phase!=='settled'||this.model.state.result||this.model.state.adExtended))return false;
+    if(kind==='extend'&&(this.model.state.phase!=='settled'||resultWon(this.model.state.result)||this.model.state.adExtended))return false;
     this.touchCancel();this.adBusy=true;this.audio.setPaused(true);this.save();this.render();
     try{
       if(!await this.iaa.showRewardedAd()){this.notice('视频未完成或暂不可用，奖励未领取');return false;}
@@ -303,6 +337,20 @@ export class WxGameApp {
   checkIn(multiplier=1){const result=this.model.claimCheckIn(multiplier,this.now());if(result.ok){this.notice(`第 ${result.day} 天已领：${result.reward.name}`);this.audio.play('jackpot');this.save();}return result;}
   share(){this.host.shareAppMessage?.({title:`月底救急：狂砸小猪罐 · 来「${this.model.state.home.name}」做客`,query:'from=stamina'});this.notice('分享面板已打开，返回可继续游戏');}
   claimRent(multiplier=1){const n=this.model.claimHome(multiplier,this.now());this.notice(n?`房租到账 +¥${n.toLocaleString('zh-CN')}`:'小猪正在攒房租');if(n)this.audio.play('coin');this.save();return n;}
+  openParcel(){
+    if(this.modal!=='home'||!this.model.state.tutorial.homeWelcomed||this.adBusy)return null;
+    this.audio.unlock();const reward=this.model.openParcel(this.now());if(!reward)return null;
+    this.audio.play('jackpot');this.notice(`拆开门口快递：${reward.title}，${reward.note}`);
+    this.homeReward={text:reward.note,at:this.elapsed};
+    this.save();this.render();return reward;
+  }
+  claimHomeDiary(){
+    if(this.modal!=='home'||!this.model.state.tutorial.homeWelcomed||this.adBusy)return null;
+    this.audio.unlock();const reward=this.model.claimHomeDiary();if(!reward)return null;
+    this.audio.play('coin');this.notice(`小猪的私房钱到账 +¥${reward.coins}`);
+    this.homeReward={text:`+¥${reward.coins}`,at:this.elapsed};
+    this.save();this.render();return reward;
+  }
   claimHomeWelcome(){
     const result=this.model.claimHomeWelcome(this.now());if(!result.ok)return result;
     this.audio.play('jackpot');this.audio.play('oink');this.notice('获得初始搭档：呆萌奶猪 + 布丁仓鼠！');

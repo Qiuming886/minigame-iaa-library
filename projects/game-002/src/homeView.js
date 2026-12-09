@@ -1,7 +1,7 @@
 import { HOME_CAP_SECONDS } from './model.js';
 import { FURNITURE, NEST_SLOTS, MERGE_PIGS, HOME_THEMES, SLOT_NAMES, PIG_NICKNAMES, HOME_NAMES, SHINY_MESSAGE } from './config.js';
 import { doodle, drawMergePig } from './doodleStage.js';
-import { drawFurniture, drawRoomShell, drawPoop, drawSnack, drawDirtMarks, drawBathBubble, drawBroomSweep, drawBathtubBack, drawBathtubFront, drawBathTowel } from './homeArt.js';
+import { drawParcelBox, drawFurniture, drawRoomShell, drawPoop, drawSnack, drawDirtMarks, drawBathBubble, drawBroomSweep, drawBathtubBack, drawBathtubFront, drawBathTowel } from './homeArt.js';
 export { drawFurniture } from './homeArt.js';
 const {P,wobblyLine:line,wobblyBlob:blob,star,heart,txt}=doodle;
 const number=n=>Number(n.toFixed(2)).toLocaleString('zh-CN');
@@ -15,6 +15,9 @@ export class HomeView {
   constructor(model,{onChange,onEvents,audio,iaa,onCoins}){
     Object.assign(this,{model,onChange,onEvents,audio,iaa,onCoins});
     const $=id=>document.getElementById(id);this.modal=$('home-modal');this.card=$('home-card');this.drawer=$('home-drawer');this.room=$('home-room');this.grid=$('nest-grid');this.shop=$('furniture-grid');this.adopt=$('home-adopt');this.status=$('home-status');
+    this.parcel=$('home-parcel');this.diary=$('home-diary');
+    this.parcel.addEventListener('click',()=>this.openParcel());
+    $('home-diary-claim').addEventListener('click',()=>this.claimHomeDiary());
     this.homeTitle=$('home-title');this.homeRename=$('home-rename');
     if(this.homeRename){this.homeRename.innerHTML=iconSVG('pen');this.homeRename.addEventListener('click',()=>this.openHomeRename());}
     if(this.homeTitle)this.homeTitle.addEventListener('click',()=>this.openHomeRename());
@@ -51,11 +54,12 @@ export class HomeView {
     this.room.addEventListener('pointerdown',e=>{
       if(e.button!==0||this.roomPointer!==null||this.residentDrag||this.drawerOpen)return;
       if(!this.bathMode){
-        const p=this.roomPoint(e);if(this.poopAt(p.x,p.y))return;
+        const p=this.roomPoint(e);if(this.parcelAt(p.x,p.y)||this.poopAt(p.x,p.y))return;
         this.syncResidents();const r=[...this.residents].reverse().find(r=>Math.hypot((r.drawX??r.x)-p.x,(r.drawY??r.y)-p.y)<30);
         if(!r)return;this.finishSnack();this.residentDrag=beginResidentDrag(r,p.x,p.y);this.residentDrag.id=e.pointerId;
         this.room.setPointerCapture(e.pointerId);this.audio.unlock();this.audio.play(r.kind==='pig'?'oink':'poke',r.kind);this.lastFrame=-1;return;
       }
+      const parcelPoint=this.roomPoint(e);if(this.parcelAt(parcelPoint.x,parcelPoint.y))return;
       this.roomPointer=e.pointerId;this.gestureScrubbed=false;this.room.setPointerCapture(e.pointerId);
       const p=this.roomPoint(e);if(!this.poopAt(p.x,p.y)&&this.scrubAt(p.x,p.y)){this.gestureScrubbed=true;this.suppressBathClickUntil=performance.now()+700;}
     });
@@ -152,7 +156,7 @@ export class HomeView {
     }
     this.shinyFeedback(events);
   }
-  open(){if(!this.model.isHomeUnlocked)return;this.drawerOpen=false;this.residentClock=null;this.returnFocus=document.activeElement;this.model.accrueHome();this.modal.hidden=false;this.render();this.lastFrame=-1;this.update(performance.now());document.getElementById(this.welcomeOpen?'home-welcome-claim':'home-close').focus();this.onChange();}
+  open(){if(!this.model.isHomeUnlocked)return;this.drawerOpen=false;this.residentClock=null;this.returnFocus=document.activeElement;this.model.accrueHome();this.model.checkHomeDiary();this.modal.hidden=false;this.render();this.lastFrame=-1;this.update(performance.now());document.getElementById(this.welcomeOpen?'home-welcome-claim':'home-close').focus();this.onChange();}
   close(){if(this.claiming)return;this.closeRename();this.clearCareInteraction();this.modal.hidden=true;this.selected=null;this.returnFocus?.focus();this.onChange();}
   toggleDrawer(tab){
     if(!this.model.state.tutorial.homeWelcomed)return;
@@ -189,6 +193,7 @@ export class HomeView {
   }
   tapRoom(e){
     this.syncResidents();const {x,y}=this.roomPoint(e);
+    if(this.parcelAt(x,y)&&performance.now()>=this.suppressBathClickUntil){this.openParcel();return;}
     const poop=this.poopAt(x,y);
     if(poop){this.scoopCare(poop.id);return;}
     if(performance.now()<this.suppressBathClickUntil){this.suppressBathClickUntil=0;return;}
@@ -196,6 +201,31 @@ export class HomeView {
     const resident=[...this.residents].sort((a,b)=>b.y-a.y).find(r=>Math.hypot((r.drawX??r.x)-x,(r.drawY??r.y)-y)<25);
     if(resident)this.pokeResident(resident);
     this.collapseDrawer(false);
+  }
+  parcelAt(x,y){return this.model.state.home.parcel.ready&&Math.abs(x-68)<=34&&Math.abs(y-350)<=36;}
+  openParcel(){
+    if(!this.model.state.tutorial.homeWelcomed)return null;
+    this.audio.unlock();const reward=this.model.openParcel();if(!reward)return null;
+    this.audio.play('jackpot');this.floatCare(reward.note,90,320);
+    this.sayCare(`拆开门口快递：${reward.title}，${reward.note}`);
+    if(['coins','rent'].includes(reward.kind))this.onCoins?.(reward.amount,this.parcel);
+    this.changed();if(document.activeElement===this.parcel)document.getElementById('home-close').focus();return reward;
+  }
+  claimHomeDiary(){
+    if(!this.model.state.tutorial.homeWelcomed)return null;
+    this.audio.unlock();const reward=this.model.claimHomeDiary();if(!reward)return null;
+    this.audio.play('coin');this.floatCare(`私房钱 +¥${reward.coins}`,180,180);
+    this.sayCare(`小猪的私房钱到账 +¥${reward.coins}`);this.onCoins?.(reward.coins,document.getElementById('home-diary-claim'));
+    this.changed();if(document.activeElement===document.getElementById('home-diary-claim'))document.getElementById('home-close').focus();return reward;
+  }
+  renderSurprises(){
+    const s=this.model.state,pending=s.home.diary.pending;
+    this.parcel.hidden=!s.tutorial.homeWelcomed||!s.home.parcel.ready;
+    this.diary.hidden=!s.tutorial.homeWelcomed||!pending;
+    if(pending){
+      document.getElementById('home-diary-text').textContent=pending.text;
+      document.getElementById('home-diary-claim').textContent=`收下私房钱 +¥${pending.coins.toLocaleString('zh-CN')}`;
+    }
   }
   roomPoint(e){const r=this.room.getBoundingClientRect();return {x:(e.clientX-r.left)*360/r.width,y:(e.clientY-r.top)*450/r.height};}
   poopAt(x,y){return this.model.state.home.care.poops.find(p=>Math.hypot(p.x-x,p.y-y)<=28);}
@@ -315,7 +345,7 @@ export class HomeView {
     this.claim.disabled=this.claiming||!amount;this.double.disabled=this.claiming||!amount;
     this.double.textContent=this.claiming?'领取中…':'视频 ×2';
     this.double.setAttribute('aria-label','看激励视频，双倍领取房租储蓄罐金币');
-    this.renderCare();
+    this.renderCare();this.renderSurprises();
   }
   render(){
     const $=id=>document.getElementById(id),s=this.model.state,h=s.home;
@@ -378,6 +408,7 @@ export class HomeView {
       for(let i=0;i<7;i++)star(c,40+(i*47)%285,45+(i*53+t*5)%260,3.5,P.gold,'#a8874c',1200+i);
     }
     doodle.frame(boilFrame);
+    if(this.model.state.home.parcel.ready)drawParcelBox(c,68,356,t,2500);
     for(const p of this.model.state.home.care.poops)drawPoop(c,p.x,p.y,t,1500+p.id*17);
     if(this.activeSnack){const s=this.activeSnack;drawSnack(c,s.kind,s.x,s.y,Math.max(0,(s.age-.65)/1.75),1550);}
     if(this.bathMode){

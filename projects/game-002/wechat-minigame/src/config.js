@@ -177,3 +177,67 @@ export const SCRATCH_REWARDS = [
   { id: 'stamina', name: '续命体力 +1', amount: 1 },
   { id: 'baby', name: '领回一只奶猪', amount: 1 }
 ];
+
+// Small Home surprises share one reward table across H5 and WeChat.
+export const PARCEL_COOLDOWN_MS = 7_200_000;
+export const PARCEL_STAGES_STEP = 2;
+export const PARCEL_REWARDS = Object.freeze([
+  { kind: 'coins', title: '摸鱼红包' },
+  { kind: 'stamina', title: '元气补给' },
+  { kind: 'baby', title: '奶猪来串门' },
+  { kind: 'rent', title: '房租加餐' }
+].map(Object.freeze));
+export const DIARY_MIN_OFFLINE_MS = 600_000;
+export const DIARY_TEMPLATES = Object.freeze([
+  '{home}值班记录：{pig}把午睡算成加班，偷偷攒了¥{coins}。',
+  '{pig}在{home}翻沙发，找到了¥{coins}，以及昨天的摸鱼计划。',
+  '{home}今日会议：{pig}全票通过再睡五分钟，结余¥{coins}。',
+  '{pig}给{home}的空气收了房租，居然收到了¥{coins}。',
+  '{home}营业报告：{pig}负责可爱，私房钱负责长到¥{coins}。',
+  '{pig}在{home}练习数羊，数着数着变成了¥{coins}。'
+]);
+
+// Cosmetic unlocks never affect weapon damage or earned coins.
+export const WEAPON_SKINS = Object.freeze([
+  { id: 'classic', name: '经典木锤', unlockType: 'free', unlockNeed: 0, note: '默认手绘武器' },
+  { id: 'slipper', name: '人字拖', unlockType: 'album', unlockNeed: 3, note: '图鉴收集 3 种解锁' },
+  { id: 'fish', name: '咸鱼拍', unlockType: 'album', unlockNeed: 6, note: '图鉴收集 6 种解锁' },
+  { id: 'pan', name: '平底锅', unlockType: 'stars', unlockNeed: 9, note: '累计 9 颗关卡星解锁' },
+  { id: 'goldbrick', name: '黄金板砖', unlockType: 'album', unlockNeed: 10, note: '图鉴全收集解锁' }
+].map(Object.freeze));
+export const ALBUM_MILESTONES = Object.freeze([
+  { count: 3, coins: 300, skinId: 'slipper', title: '图鉴 3/10' },
+  { count: 6, coins: 1200, skinId: 'fish', title: '图鉴 6/10' },
+  { count: 10, coins: 5000, skinId: 'goldbrick', title: '图鉴全满' }
+].map(Object.freeze));
+// Older saves and integrations can still supply the original boolean result.
+export const resultWon = result => result === true || result?.won === true;
+// Local-calendar rewards: no network clock or external assets required.
+export const MEAL_SUBSIDIES = [
+  { id: 'lunch', name: '午休补贴', startHour: 11, endHour: 14, stamina: 2, coins: 0, note: '11:00–14:00 领 +2 体力' },
+  { id: 'offwork', name: '下班补贴', startHour: 17, endHour: 20, stamina: 2, coins: 0, note: '17:00–20:00 领 +2 体力' },
+  { id: 'supper', name: '宵夜补贴', startHour: 20, endHour: 24, stamina: 2, coins: 188, note: '20:00–24:00 领 +2 体力 + ¥188' }
+];
+export const WANTED_BOUNTIES = [
+  { id: 'boss', name: '卷款潜逃老板猪', tagline: '发薪日溜走，速来追债！', hp: 18, rewardMult: 2.2 },
+  { id: 'v50', name: '周四V我50猪', tagline: '疯狂星期四，先砸为敬！', hp: 16, rewardMult: 2.0 },
+  { id: 'landlord', name: '催租包租公猪', tagline: '拿着大串钥匙来收租啦！', hp: 20, rewardMult: 2.4 },
+  { id: 'milktea', name: '深夜奶茶刺客猪', tagline: '一杯 ¥38，砸扁退差价！', hp: 16, rewardMult: 2.0 },
+  { id: 'coupon', name: '满减凑单猪', tagline: '差 1 块满 300，气死个人！', hp: 18, rewardMult: 2.2 },
+  { id: 'pie', name: '加班画饼猪', tagline: '明年给你涨薪？先吃我一锤！', hp: 20, rewardMult: 2.5 },
+  { id: 'cart', name: '清空购物车猪', tagline: '月底零点冲动消费元凶！', hp: 18, rewardMult: 2.3 }
+];
+export const LEADERBOARD_RIVALS = [
+  { id: 'wang', name: '攒钱买奶茶的小王', worth: 500, overtakeBonus: 88 },
+  { id: 'li', name: '拒绝加班的老李', worth: 2000, overtakeBonus: 188 },
+  { id: 'couponhero', name: '精打细算拼单侠', worth: 6000, overtakeBonus: 288 },
+  { id: 'zhao', name: '全款买烤肠的赵哥', worth: 15000, overtakeBonus: 588 },
+  { id: 'zhang', name: '已还清花呗的张总', worth: 50000, overtakeBonus: 1288 },
+  { id: 'lin', name: '实现车厘子自由的林姐', worth: 150000, overtakeBonus: 2888 },
+  { id: 'zhou', name: '买下楼下煎饼摊的周叔', worth: 500000, overtakeBonus: 5888 },
+  { id: 'sun', name: '养了八只金猪的孙总', worth: 1500000, overtakeBonus: 12888 },
+  { id: 'chen', name: '不看价格点外卖的陈董', worth: 5000000, overtakeBonus: 28888 },
+  { id: 'liu', name: '包场洗浴中心的刘爷', worth: 10000000, overtakeBonus: 58888 },
+  { id: 'wu', name: '买下整条涂鸦街的吴老板', worth: 25000000, overtakeBonus: 128888 },
+  { id: 'ma', name: '月球买房的马总', worth: 50000000, overtakeBonus: 288888 }
+];

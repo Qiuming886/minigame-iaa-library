@@ -20,11 +20,11 @@ test('bill settlement records paid or unpaid without deducting wallet', () => {
   const cash = game.state.wallet; game.state.time = .01;
   game.tick(.1);
   assert.equal(game.state.phase, 'settled');
-  assert.equal(game.state.result, false);
+  assert.equal(game.state.result.won, false);
   assert.equal(game.state.wallet, cash);
   const next = game.nextStage(); assert.equal(next, true); assert.equal(game.state.stage, 1);
   assert.equal(game.state.stamina, 3);
-  game.state.earned = billFor(1).target; game.settle(); assert.equal(game.state.result, true);
+  game.state.earned = billFor(1).target; game.settle(); assert.equal(game.state.result.won, true);
 });
 
 test('paid bill refunds one stamina once and never exceeds cap', () => {
@@ -320,7 +320,7 @@ test('unpaid retry never unlocks a bill and preserves earnings wallet, upgrades 
   assert.equal(game.upgrade('weapon'),true);
   const wallet=game.state.wallet,skills={...game.state.skills},covers=structuredClone(game.state.covers);
   game.state.earned=game.bill.target-1;game.settle(1000);
-  assert.equal(game.state.result,false);
+  assert.equal(game.state.result.won,false);
   assert.equal(game.nextStage(1000),true);
   assert.equal(game.state.stage,1);assert.equal(game.theme.id,'jungle');
   assert.equal(game.state.stamina,3);assert.equal(game.state.earned,0);
@@ -334,7 +334,7 @@ test('unpaid retry never unlocks a bill and preserves earnings wallet, upgrades 
 test('exact target unlocks stage two and office only after a paid settlement', () => {
   const game=new GameModel(null,()=>.5,1000);
   game.startRound(1000);game.state.earned=game.bill.target;game.settle(1000);
-  assert.equal(game.state.result,true);assert.equal(game.nextStage(1000),true);
+  assert.equal(game.state.result.won,true);assert.equal(game.nextStage(1000),true);
   assert.equal(game.state.stage,2);assert.equal(game.theme.id,'office');
   assert.deepEqual(game.state.covers.map(c=>c.kind),THEMES[1].props);
   assert.equal(game.state.earned,0);assert.equal(game.state.stamina,4);

@@ -104,7 +104,7 @@ test('normal pan hit deducts exactly 2 seconds, clears combo and is idempotent',
 for(const remaining of [.5,2])test(`pan penalty at ${remaining} seconds settles immediately once`,()=>{
   const m=round(),s=m.state,t=pan(m);s.time=remaining;
   assert.deepEqual(m.hitTrap(t.id).map(e=>e.kind),['trapHit','settle']);
-  assert.equal(s.time,0);assert.equal(s.phase,'settled');assert.equal(s.result,false);
+  assert.equal(s.time,0);assert.equal(s.phase,'settled');assert.equal(s.result.won,false);
   assert.deepEqual(m.hitTrap(t.id),[]);
 });
 

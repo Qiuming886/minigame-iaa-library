@@ -67,7 +67,7 @@ test('V18 H5 check-in renders 3+3+1 cards, claims once and live-syncs wallet and
   assert.deepEqual(cards.map(c=>c.attributes['data-day']),['1','2','3','4','5','6','7']);
   f.el('checkin-claim').dispatch('click');await flush();f.el('checkin-claim').dispatch('click');await flush();
   assert.equal(f.state.checkin.days,1);assert.equal(f.state.wallet,188);cards=f.el('checkin-days').children;assert.match(cards[0].innerHTML,/checkin-stamp.*已领/);assert.ok(!cards.some(c=>c.className.includes('today')));
-  f.el('welfare-close').dispatch('click');f.frame(performance.now()+50);assert.equal(f.el('title-wallet').textContent,'¥188');assert.equal(f.el('title-welfare-dot').hidden,true);
+  f.el('welfare-close').dispatch('click');f.frame(performance.now()+50);assert.equal(f.el('title-wallet').textContent,'¥188');assert.equal(f.el('title-welfare-dot').hidden,false); // The lunchtime subsidy is still unclaimed.
   play(f);Object.assign(f.state,{wallet:6900,earned:4242,phase:'settled',result:true});f.frame(performance.now()+100);
   assert.equal(f.el('wallet').textContent,'¥6,900');assert.match(f.el('result-earned').innerHTML,/data-icon="coin".*\+¥4,242.*钱包 ¥6,900/);
 });

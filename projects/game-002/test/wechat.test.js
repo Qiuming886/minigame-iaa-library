@@ -116,7 +116,7 @@ test('Hand waits for interaction beyond 3 seconds and modal hides it',t=>{
 test('Native touch kills pig, settles a bill, upgrades skills and advances without double stamina charge',t=>{
   const f=setup(t),a=f.app,s=a.model.state;a.skipSplash();a.playFromTitle();a.update(.55);s.covers=[];s.pigs=[];const pig=a.model.spawn('crystal');Object.assign(pig,{x:0,z:0,status:'running'});a.scene.sync(s);
   const p=a.scene.project(0,1.6,0);f.tap(p.x,p.y+a.stageTop);assert.ok(!s.pigs.some(p=>p.id===pig.id));assert.ok(s.wallet>0);assert.equal(s.phase,'playing');assert.ok(a.vfx.coins.length);
-  s.earned=a.model.bill.target;s.wallet=1000;s.time=.01;a.handle(a.model.tick(.02));a.render();assert.equal(s.phase,'settled');assert.equal(s.result,true);
+  s.earned=a.model.bill.target;s.wallet=1000;s.time=.01;a.handle(a.model.tick(.02));a.render();assert.equal(s.phase,'settled');assert.equal(s.result.won,true);
   f.advance(1.4);f.click('home-unlock-later');f.click('upgrade-weapon');assert.equal(s.skills.weapon,1);const stamina=s.stamina;f.click('next');f.app.update(.55);assert.equal(s.stage,2);assert.equal(s.stamina,stamina-1);a.model.startRound(day(3));assert.equal(s.stamina,stamina-1);
 });
 
@@ -243,7 +243,7 @@ test('Canvas popup freezes round time, ad background return stays muted until ad
 test('All three native skills, failed settlement retry and successful full-screen blast reach model actions',t=>{
   const f=setup(t),a=f.app;a.skipSplash();a.playFromTitle();a.update(.55);f.click('shock');assert.equal(a.model.state.shockCooldown,12);assert.ok(a.model.state.pigs.every(p=>p.status==='stunned'));
   a.model.state.charge=100;f.click('paw');assert.equal(a.model.state.fury,10);a.model.state.charge=100;a.model.state.events.rareChecked=true;f.click('blast');assert.equal(a.model.state.charge,0);assert.equal(a.model.state.pigs.length,0);
-  a.model.state.earned=0;a.handle([a.model.settle(day(3))]);assert.equal(a.model.state.result,false);const stage=a.model.state.stage;f.click('next');f.app.update(.55);assert.equal(a.model.state.stage,stage);assert.equal(a.model.state.phase,'ready');
+  a.model.state.earned=0;a.handle([a.model.settle(day(3))]);assert.equal(a.model.state.result.won,false);const stage=a.model.state.stage;f.click('next');f.app.update(.55);assert.equal(a.model.state.stage,stage);assert.equal(a.model.state.phase,'ready');
 });
 
 test('Check-in day 4 reserves opening fury for next round, day 7 doubles only its coins',()=>{

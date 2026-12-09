@@ -12,7 +12,7 @@
     <section id="title-screen" class="title-screen" aria-labelledby="title-heading">
       <div class="title-inner">
         <div class="title-meta">
-          <div class="title-nav"><button id="title-roadmap" aria-label="路线图"><span data-doodle="map" aria-hidden="true"></span><small>路线</small></button></div>
+          <div class="title-nav"><button id="title-roadmap" aria-label="路线图"><span data-doodle="map" aria-hidden="true"></span><small>路线</small><i id="title-roadmap-dot" class="reward-dot" hidden></i></button></div>
           <span class="title-wallet-pill"><span data-doodle="coin" aria-hidden="true"></span><b id="title-wallet">¥0</b></span>
           <button id="title-stamina" aria-label="体力补给站"><span data-doodle="bolt" aria-hidden="true"></span><b id="title-stamina-count">5/5</b></button>
           <div class="title-tools"><button id="title-music" type="button" aria-label="关闭声音" aria-pressed="true"><span data-doodle="music"></span></button><button id="title-settings" aria-label="游戏设置" aria-haspopup="dialog" aria-controls="settings-modal"><span data-doodle="gear" aria-hidden="true"></span><small>设置</small></button></div>
@@ -26,7 +26,7 @@
         <button id="title-play" class="title-play" type="button" aria-describedby="title-ticket"><span data-doodle="mallet" aria-hidden="true"></span> 开砸！</button></div>
         <nav class="title-shortcuts" aria-label="快捷入口">
           <button id="title-home" type="button"><span data-doodle="home"></span><span>涂鸦小屋</span><i id="title-home-dot" hidden></i><span id="title-home-lock" class="home-lock-tag" hidden>2关解锁</span><span id="title-home-callout" class="home-unlock-pill" hidden>新解锁! 领房租</span></button>
-          <button id="title-album" type="button" aria-haspopup="dialog" aria-controls="album-modal"><span data-doodle="book"></span><span>小猪图鉴</span></button>
+          <button id="title-album" type="button" aria-haspopup="dialog" aria-controls="album-modal"><span data-doodle="book"></span><span>小猪图鉴</span><i id="title-album-dot" class="reward-dot" hidden></i></button>
           <button id="title-welfare" type="button"><span data-doodle="gift"></span><span>福利签到</span><i id="title-welfare-dot" hidden></i></button>
         </nav>
         </div>
@@ -99,13 +99,24 @@
       <div class="rewards-card"><header><h2 id="welfare-heading"><span data-doodle="gift" aria-hidden="true"></span> 福利 / 任务</h2><button id="welfare-close" aria-label="关闭福利弹窗">关闭</button></header>
         <div class="welfare-tabs" role="tablist" aria-label="福利内容">
           <button id="welfare-checkin" role="tab" aria-selected="true" aria-controls="welfare-checkin-panel">7 日签到</button>
-          <button id="welfare-daily" role="tab" aria-selected="false" aria-controls="welfare-daily-panel">今日 3 条任务</button>
+          <button id="welfare-daily" role="tab" aria-selected="false" aria-controls="welfare-daily-panel">今日任务</button>
+          <button id="welfare-supply" role="tab" aria-selected="false" aria-controls="welfare-supply-panel">补给/通缉</button>
         </div>
         <div id="welfare-checkin-panel" role="tabpanel" aria-labelledby="welfare-checkin"><div id="checkin-days" class="checkin-grid"></div>
           <div class="welfare-actions"><button id="checkin-claim">领取今日奖励</button><button id="checkin-double" class="reward-video"><span data-doodle="video" aria-hidden="true"></span> 金币 ×2</button></div>
           <small>累计签到 · 小猪/体力不翻倍 · 满窝折现金币</small>
         </div>
         <div id="welfare-daily-panel" role="tabpanel" aria-labelledby="welfare-daily" hidden><p>今日摸鱼小目标</p><div id="daily-quests"></div><small>每天零点刷新 · 达标即可免费领</small></div>
+        <div id="welfare-supply-panel" role="tabpanel" aria-labelledby="welfare-supply" hidden>
+          <h3 class="supply-heading">摸鱼饭点补给</h3><div id="meal-cards" class="meal-cards"></div>
+          <section class="wanted-poster" aria-label="每日通缉猪">
+            <small class="wanted-caption">每日通缉猪 · 零体力追债</small>
+            <h3 id="bounty-name"></h3><p id="bounty-tagline"></p>
+            <button id="bounty-hit" class="bounty-hit" type="button" aria-describedby="bounty-feedback"><canvas id="bounty-art" width="560" height="232" aria-hidden="true"></canvas><span id="bounty-action"></span></button>
+            <progress id="bounty-hp" max="1" value="1" aria-label="通缉猪剩余体力"></progress>
+            <strong id="bounty-reward"></strong><small id="bounty-feedback" role="status" aria-live="polite">点通缉猪开砸，每天一份赏金</small>
+          </section>
+        </div>
       </div>
     </section>
     <div class="result" id="result" hidden>
@@ -114,6 +125,7 @@
         <div class="paid-stamp" id="paid-stamp">已还清<br>PAID!</div>
         <canvas id="result-hero" class="result-hero" width="260" height="96" aria-hidden="true"></canvas>
         <h1 id="result-title">账单还清！</h1>
+        <div id="result-stars" class="result-stars" hidden></div>
         <div class="result-earned" id="result-earned"></div>
         <button id="result-roadmap" class="result-route" aria-label="查看下一站与完整路线">下一站 · 看路线 ▸</button>
         <p id="result-desc"></p>
@@ -139,17 +151,32 @@
       <div class="album-book">
         <header><h2 id="album-heading">小猪图鉴</h2><button id="album-close" type="button" aria-label="关闭小猪图鉴">关闭</button></header>
         <p id="album-summary" role="status">已点亮 0 / 10 · 砸猪金币 +0%</p>
+        <section class="album-rewards" aria-label="图鉴里程碑与搞笑武器皮肤">
+          <h3>图鉴里程碑 &amp; 搞笑武器皮肤</h3>
+          <div id="album-milestones" class="album-milestones"></div>
+          <div id="album-skins" class="album-skins"></div>
+        </section>
         <div id="album-grid" class="album-grid" tabindex="0" aria-label="十种小猪，向下滚动查看更多"></div>
       </div>
     </section>
     <div class="roadmap-modal" id="roadmap-modal" hidden role="dialog" aria-modal="true" aria-labelledby="roadmap-title" aria-describedby="roadmap-summary">
       <article id="roadmap-card" class="roadmap-card">
         <header class="roadmap-heading"><h2 id="roadmap-title">打工人逆袭路线图</h2><button id="roadmap-close" class="paper-button" aria-label="关闭路线图">×</button></header>
-        <p id="roadmap-summary"></p>
+        <nav class="welfare-tabs roadmap-tabs" role="tablist" aria-label="逆袭记录">
+          <button id="roadmap-route-tab" class="paper-button" role="tab" aria-selected="true" aria-controls="roadmap-route-panel">逆袭路线</button>
+          <button id="roadmap-leaderboard-tab" class="paper-button" role="tab" aria-selected="false" aria-controls="roadmap-leaderboard-panel">身价榜</button>
+        </nav>
+        <div id="roadmap-route-panel" role="tabpanel" aria-labelledby="roadmap-route-tab">
+        <p id="roadmap-summary"></p><div class="roadmap-rewards"><strong id="roadmap-stars">★ 0 / 72</strong><button id="roadmap-star-chest" class="paper-button" disabled>星级大宝箱（每 6★ 领一次）</button></div>
         <div id="roadmap-progress" class="roadmap-progress" role="progressbar" aria-label="主线账单还清进度" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0"><span id="roadmap-fill"></span></div>
         <nav class="roadmap-chapters" aria-label="路线图篇章"><button id="roadmap-chapter-0" class="paper-button" aria-pressed="true">第 1–12 关（逆袭篇）</button><button id="roadmap-chapter-1" class="paper-button" aria-pressed="false">第 13–24 关（暴富篇）</button></nav>
         <canvas id="roadmap-canvas" class="roadmap-canvas" width="340" height="460" aria-label="24关双篇章手绘冒险路线图"></canvas>
         <ol id="roadmap-nodes" class="roadmap-nodes"></ol><p id="roadmap-endless" hidden></p>
+        </div>
+        <div id="roadmap-leaderboard-panel" role="tabpanel" aria-labelledby="roadmap-leaderboard-tab" hidden>
+          <p id="leaderboard-summary" class="leaderboard-summary" role="status"></p><small>累计金币 + 钱包余额 · 超过对手领超车奖</small>
+          <ol id="leaderboard-rows" class="leaderboard-rows"></ol>
+        </div>
       </article>
     </div>
     <div class="stamina-modal" id="stamina-modal" hidden role="dialog" aria-modal="true" aria-labelledby="stamina-title">
@@ -160,6 +187,7 @@
         <p id="stamina-description">当前体力 5/5</p>
         <p class="stamina-next" id="stamina-next" hidden>下次免费恢复：<strong id="stamina-modal-timer">03:00</strong></p>
         <button class="stamina-ad" id="stamina-ad" type="button"><span data-doodle="video"></span>看视频回满体力 + 暴走</button>
+        <button class="stamina-tree" id="stamina-welfare" type="button">摸鱼补给 / 免费通缉</button>
         <button class="stamina-tree" id="stamina-tree" type="button"><span data-doodle="mallet" aria-hidden="true"></span> 升级技能</button>
         <div class="album-badges" id="album-stamina"></div>
         <div class="skills stamina-skills" id="stamina-skills" hidden></div>
@@ -170,7 +198,12 @@
         <header class="home-heading"><div class="home-title-group"><h2 id="home-title">我的涂鸦小屋</h2><button id="home-rename" type="button" class="home-rename-btn" aria-label="给小屋改名"></button></div><small id="home-wallet">钱包 ¥0</small><button id="home-close" class="paper-button" aria-label="关闭小屋">×</button></header>
         <div class="home-stage">
           <div id="home-guide" class="home-guide" hidden><span id="home-guide-text" role="status" aria-live="polite"></span><button id="home-guide-next" type="button">下一步</button></div>
+          <aside id="home-diary" class="home-diary" aria-label="小猪摸鱼日记" hidden>
+            <div><strong>小猪摸鱼日记</strong><p id="home-diary-text"></p></div>
+            <button id="home-diary-claim" type="button">收下私房钱</button>
+          </aside>
           <div class="home-room-stage">
+          <button id="home-parcel" class="home-parcel" type="button" aria-label="拆开门口快递盲盒" hidden>拆快递</button>
           <canvas id="home-room" class="home-room" width="360" height="450" role="button" tabindex="0" aria-label="手绘房间：点便便铲除，戳住户互动；洗澡模式点按或滑动搓洗，按回车轮流照料住户，B放床、S放沙发、D看摆件"></canvas>
           <div id="home-care-bars" class="home-care-bars" role="group" aria-label="住户照料状态"><span id="home-clean"><span data-doodle="tub" aria-hidden="true"></span> 78%</span><span id="home-hunger"><span data-doodle="apple" aria-hidden="true"></span> 72%</span><span id="home-happy" class="home-happy" hidden><span data-doodle="sparkle" aria-hidden="true"></span> ×1.3</span></div>
           <div id="home-care-dock" class="home-care-dock" role="group" aria-label="照料住户">

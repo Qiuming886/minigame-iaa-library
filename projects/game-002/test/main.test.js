@@ -334,7 +334,7 @@ for(const paid of [true,false])test(`settlement emits ${paid?'win':'lose'} once 
  const sounds=[],modes=[];t.mock.method(GameAudio.prototype,'play',k=>sounds.push(k));t.mock.method(GameAudio.prototype,'setMode',m=>modes.push(m));
  const {state,frame}=await fixture();Object.assign(state,{phase:'playing',time:.001,earned:paid?150:0});
  const start=performance.now();for(let i=1;i<=32;i++)frame(start+i*50);
- assert.equal(state.result,paid);assert.equal(sounds.filter(k=>k===(paid?'win':'lose')).length,1);assert.ok(sounds.includes('stamp'));assert.equal(modes.at(-1),'chill');
+ assert.equal(state.result.won,paid);assert.equal(sounds.filter(k=>k===(paid?'win':'lose')).length,1);assert.ok(sounds.includes('stamp'));assert.equal(modes.at(-1),'chill');
 });
 
 test('home blocks stamina, capture, skill and next actions without timer penetration',async t=>{

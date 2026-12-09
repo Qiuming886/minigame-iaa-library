@@ -24,7 +24,7 @@ for(const [platform,{GameModel,HOME_UNLOCK_STAGE}] of [['H5',h5],['WeChat',wx]])
     m.state.wallet=1e6;m.state.home.bank=100;assert.equal(m.homeAttention,false);
     m.state.phase='settled';m.state.result=false;assert.equal(m.isHomeUnlocked,false);
     m.state.result=true;assert.equal(m.isHomeUnlocked,true);assert.equal(m.homeAttention,true);
-    for(const field of ['stage','maxStage']){const n=model(GameModel);n.state[field]=2;assert.equal(n.isHomeUnlocked,true);n.state.home.care.poops=[];assert.equal(n.homeAttention,true);n.markHomeVisited();assert.equal(n.homeAttention,false);}
+    for(const field of ['stage','maxStage']){const n=model(GameModel);n.state[field]=2;assert.equal(n.isHomeUnlocked,true);n.state.home.care.poops=[];n.state.home.parcel.ready=false;assert.equal(n.homeAttention,true);n.markHomeVisited();assert.equal(n.homeAttention,false);}
     const n=model(GameModel);n.startRound(NOW);n.state.earned=n.bill.target;n.settle();assert.equal(n.isHomeUnlocked,true);
     assert.equal(new GameModel(n.save(),()=>.99,NOW).isHomeUnlocked,true);
   });

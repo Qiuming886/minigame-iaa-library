@@ -1,6 +1,26 @@
 import { doodle, drawMergePig, drawHamster } from './doodleStage.js';
 const {P,tear,txt,wobblyLine:line,wobblyBlob:blob,star,coin,heart}=doodle;
 
+// Logical room coordinates; callers freeze t at zero for reduced motion.
+export function drawParcelBox(c, x, y, t = 0, seed = 2500) {
+  const bounce = Math.sin(t * 3) * 2.5;
+  c.save();c.translate(x,y);
+  blob(c,0,19,25,5,'#bda98755',null,seed,'oval',0);
+  c.translate(0,bounce);c.rotate(Math.sin(t*2)*.025);
+  blob(c,0,0,25,21,'#dcb780',P.ink,seed+1,'squircle',2);
+  line(c,-23,-9,23,-9,'#a67c4b',1.4,seed+2);
+  // Dashed paper tape and a red ribbon, all drawn as charcoal paths.
+  for(let i=-18;i<21;i+=7)line(c,i,9,i+3,9,'#8d6a44',1,seed+20+i);
+  line(c,0,-20,0,20,P.red,5,seed+3);
+  line(c,-24,-6,24,-6,P.red,3,seed+4);
+  blob(c,-8,-24,9,5,null,P.red,seed+5,'oval',2);
+  blob(c,8,-24,9,5,null,P.red,seed+6,'oval',2);
+  line(c,0,-22,-9,-14,P.red,2,seed+7);line(c,0,-22,10,-14,P.red,2,seed+8);
+  blob(c,0,-23,3,3,P.red,P.ink,seed+9,'oval',1);
+  for(const side of [-1,1])star(c,side*34,-15+side*7,3.5+Math.sin(t*4+side)*.8,P.gold,P.ink,seed+10+side);
+  c.restore();
+}
+
 // Logical 260 × 96 postcard; callers own clearing and device-pixel scaling.
 export function drawResultHero(c, paid, t = 0, reducedMotion = false, width = 260, height = 96) {
   if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)return;

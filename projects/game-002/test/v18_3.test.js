@@ -63,7 +63,7 @@ for(const action of ['go','later','escape'])test(`V18.3 H5: Stage 1 win -> ${act
   }else{assert.equal(f.el('result').hidden,false);assert.equal(f.el('home-modal').hidden,true);assert.equal(document.activeElement,f.el('next'));}
   const jackpots=f.sounds.filter(s=>s==='jackpot').length;
   f.el('next').dispatch('click');f.finishTransition();f.el('perk-choices').children[0].dispatch('click');
-  f.win(new h5.GameModel(f.storage.get(h5.SAVE_KEY)).bill.target);assert.equal(f.state.stage,2);assert.equal(f.state.result,true);assert.equal(f.el('result').hidden,false);assert.equal(modal.hidden,true);assert.equal(f.sounds.filter(s=>s==='jackpot').length,jackpots);
+  f.win(new h5.GameModel(f.storage.get(h5.SAVE_KEY)).bill.target);assert.equal(f.state.stage,2);assert.equal(f.state.result.won,true);assert.equal(f.el('result').hidden,false);assert.equal(modal.hidden,true);assert.equal(f.sounds.filter(s=>s==='jackpot').length,jackpots);
 });
 
 test('V18.3 H5: failed settlement never opens unlock',async t=>{
@@ -101,7 +101,7 @@ for(const [w,h,reduced] of [[320,568,false],[375,812,false],[430,932,true],[812,
   assert.equal(s.phase,'settled');assert.equal(a.modal,null);assert.equal(sounds.filter(k=>k==='jackpot').length,jackpots);
 });
 test('V18.3 WeChat: failed settlement never shows unlock',t=>{
-  const {a}=native(t,375,812,false);a.model.state.time=0;a.update(.01);assert.equal(a.model.state.result,false);assert.equal(a.modal,null);
+  const {a}=native(t,375,812,false);a.model.state.time=0;a.update(.01);assert.equal(a.model.state.result.won,false);assert.equal(a.modal,null);
 });
 test('V18.3 H5 dialog semantics and shared illustration source stay synchronized',()=>{
   const html=readFileSync('index.html','utf8');assert.match(html,/id="home-unlock-modal" class="rewards-modal" role="dialog" aria-modal="true" aria-labelledby="home-unlock-heading" hidden/);

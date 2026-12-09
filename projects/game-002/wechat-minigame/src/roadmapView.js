@@ -138,6 +138,7 @@ function drawStop(c,node,index) {
   const labelWidth=node.mapName.length*16+4;
   tear(c,x-labelWidth/2,y+21,labelWidth,20,labelGround,null,390+index);
   txt(c,node.mapName,x,y+31,16,sky?P.pale:P.ink,.015,400+index,'center');
+  if(node.stars)for(let i=0;i<3;i++)star(c,x-12+i*12,y+45,5,i<node.stars?P.gold:labelGround,sky?P.pale:P.ink,410+index*3+i);
   if(node.gift)drawGift(c,x+25,y+12,node.giftUnlocked);
 }
 
@@ -167,7 +168,8 @@ export function drawRoadmapMap(canvas, progress) {
 }
 
 export class RoadmapView {
-  constructor(model) {
+  constructor(model, {onChange=()=>{}}={}) {
+    this.onChange=onChange;this.tab='route';
     this.doc=globalThis.document;
     if(!this.doc)throw new Error('Use drawRoadmapMap in a native Canvas host');
     this.model = model;
@@ -179,6 +181,9 @@ export class RoadmapView {
     const ratio = Math.min(2, globalThis.devicePixelRatio || 1);
     this.canvas.width = MAP_WIDTH * ratio;this.canvas.height = MAP_HEIGHT * ratio;
     this.modal.hidden = true;
+    this.chest=this.doc.getElementById('roadmap-star-chest');
+    this.chest.addEventListener('click',()=>{const reward=this.model.claimStarChest();if(reward){this.render();this.onChange(`宝箱 +¥${reward.coins} · 体力 +2`);}});
+    for(const tab of ['route','leaderboard'])this.doc.getElementById('roadmap-'+tab+'-tab').addEventListener('click',()=>{this.tab=tab;this.render();});
     this.closeButton.addEventListener('click', () => this.close());
     this.modal.addEventListener('click', event => { if (event.target === this.modal) this.close(); });
     for (let i=0;i<2;i++) this.doc.getElementById('roadmap-chapter-'+i).addEventListener('click', () => { this.chapter=i;this.render(); });
@@ -194,7 +199,16 @@ export class RoadmapView {
     this.closeButton.focus();
   }
   render() {
+    for(const tab of ['route','leaderboard']){
+      this.doc.getElementById('roadmap-'+tab+'-tab').setAttribute('aria-selected',String(this.tab===tab));
+      this.doc.getElementById('roadmap-'+tab+'-panel').hidden=this.tab!==tab;
+    }
+    if(this.tab==='leaderboard'){this.renderLeaderboard();return;}
     const progress = roadmapFor(this.model.state, this.chapter);
+    this.doc.getElementById('roadmap-stars').textContent=`★ ${this.model.totalStars} / 72`;
+    this.chest.disabled=!this.model.starChestReady;
+    this.chest.className=`paper-button${this.model.starChestReady?' reward-ready':''}`;
+    this.chest.textContent=this.model.starChestReady?'星级大宝箱 · 领取金币 +2体力':'星级大宝箱 · 每 6★ 领一次（'+this.model.totalStars%6+'/6）';
     for (let i=0;i<2;i++) this.doc.getElementById('roadmap-chapter-'+i).setAttribute('aria-pressed', String(i===this.chapter));
     this.doc.getElementById('roadmap-summary').textContent = progress.summary;
     const meter = this.doc.getElementById('roadmap-progress');
@@ -209,13 +223,30 @@ export class RoadmapView {
       item.className = `roadmap-node ${node.status}`;
       if (node.status === 'current') item.setAttribute('aria-current', 'step');
       const amount=node.target.toLocaleString('zh-CN');
-      item.setAttribute('aria-label', `第${node.stage}关，${node.mapName}，${node.name}，¥${amount}，${node.statusText}。${node.milestone}${node.giftUnlocked?'，家具已解锁':''}${node.milestoneUnlocked?'，已达成':''}`);
-      item.innerHTML = `<span class="roadmap-number">${node.stage}</span> · <span class="roadmap-scene">${iconSVG(node.icon)} ${node.mapName}</span> · <span class="roadmap-amount">¥${amount}</span> · <strong class="roadmap-state">${node.statusText}</strong>`;
+      item.setAttribute('aria-label', `第${node.stage}关，${node.mapName}，${node.name}，¥${amount}，${node.statusText}${node.stars?`，${node.stars}星`:""}。${node.milestone}${node.giftUnlocked?'，家具已解锁':''}${node.milestoneUnlocked?'，已达成':''}`);
+      item.innerHTML = `<span class="roadmap-number">${node.stage}</span> · <span class="roadmap-scene">${iconSVG(node.icon)} ${node.mapName}</span> · <span class="roadmap-amount">¥${amount}</span> · <strong class="roadmap-state">${node.statusText}</strong>${node.stars?` <span class="roadmap-earned-stars" aria-label="${node.stars}星">${'★'.repeat(node.stars)}${'☆'.repeat(3-node.stars)}</span>`:''}`;
       list.append(item);
     }
     const endless=this.doc.getElementById('roadmap-endless');
     endless.hidden=this.chapter!==1;
     endless.textContent=` 第25关起 · ${progress.endless.statusText} · ${progress.endless.name}`;
+  }
+  renderLeaderboard() {
+    const rows=this.model.leaderboardRows(),player=rows.find(row=>row.isPlayer),list=this.doc.getElementById('leaderboard-rows');
+    this.doc.getElementById('leaderboard-summary').textContent=`第 ${player.rank} 名 · ${player.name} · 身价 ¥${player.worth.toLocaleString('zh-CN')}`;
+    list.replaceChildren();
+    for(const row of rows){
+      const item=this.doc.createElement('li'),label=this.doc.createElement('span'),name=this.doc.createElement('strong'),worth=this.doc.createElement('small');
+      item.className='leaderboard-row'+(row.isPlayer?' is-player':'');name.textContent=`${row.rank}. ${row.name}`;
+      worth.textContent=`¥${row.worth.toLocaleString('zh-CN')}${row.isPlayer?' · '+row.rankTitle:row.passed?' · 已超越':''}`;
+      label.append(name,worth);item.append(label);
+      if(!row.isPlayer){
+        const button=this.doc.createElement('button');button.className='paper-button';button.disabled=!row.claimable;
+        button.textContent=row.claimable?`领超车奖 +¥${row.overtakeBonus.toLocaleString('zh-CN')}`:row.passed?'已领超车奖':'待超越';
+        button.addEventListener('click',()=>{if(!this.isOpen||this.tab!=='leaderboard')return;const reward=this.model.claimOvertake(row.id);if(reward){this.render();this.onChange(`超车奖金 +¥${reward.bonus}`);}});item.append(button);
+      }
+      list.append(item);
+    }
   }
   close() {
     this.modal.hidden = true;

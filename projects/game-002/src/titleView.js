@@ -1,10 +1,10 @@
-import { rankFor, THEMES } from './config.js';
+import { resultWon, rankFor, THEMES } from './config.js';
 import { drawTitleArt, TITLE_ART, TITLE_RUNNERS, titleRunnerPose } from './doodleStage.js';
 import { iconSVG } from './icons.js';
 import { titleLogoSVG } from './titleLogo.js';
 
 export function titleCopy(state){
-  const stage=state.stage+(state.phase==='settled'&&state.result===true?1:0);
+  const stage=state.stage+(state.phase==='settled'&&resultWon(state.result)?1:0);
   const returning=state.stage>1||state.maxStage>1||state.phase!=='ready'||state.roundPaid||state.total>0;
   return {badge:`${rankFor(state.stage)} · 第 ${state.stage} 关`,play:returning?'马上开砸！':'开砸！',subtitle:`第 ${stage} 关 · ${THEMES[(stage-1)%THEMES.length].name}`};
 }
@@ -60,6 +60,8 @@ export class TitleView {
     $('title-home-lock').hidden=!locked;$('title-home-callout').hidden=!guide;
     $('title-home-dot').hidden=!this.model.homeAttention;
     $('title-welfare-dot').hidden=!this.model.dailyAttention;
+    $('title-album-dot').hidden=!this.model.albumAttention;
+    $('title-roadmap-dot').hidden=!(this.model.starChestReady||this.model.leaderboardAttention);
     this.updateMusic();
     const active=Object.values(this.pokes).some(t=>now/1000-t<1.1);
     const frame=this.motion?.matches&&!active?0:Math.floor(now/33);

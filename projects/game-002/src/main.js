@@ -1,7 +1,7 @@
 import { iconSVG, hydrateIcons } from './icons.js';
 import { journeySVG, WIN_CELEBRATION_SECONDS } from './journey.js';
 import { GameModel, SAVE_KEY } from './model.js';
-import { PIGS, SKILLS, BGM_TRACKS, THEMES, rankFor, SHINY_MESSAGE } from './config.js';
+import { resultWon, PIGS, SKILLS, BGM_TRACKS, THEMES, rankFor, SHINY_MESSAGE } from './config.js';
 import { IAAAdapter } from './iaa.js';
 import { GameAudio } from './audio.js';
 import { VFX2D } from './vfx2d.js';
@@ -32,8 +32,8 @@ const els = { game: $('game'), stage: $('stage'), wallet: $('wallet'), combo: $(
 let saved = null;
 try { saved = localStorage.getItem(SAVE_KEY); } catch {}
 const model = new GameModel(saved);
-const roadmap = new RoadmapView(model);
-const album = new AlbumView(model);
+const roadmap = new RoadmapView(model,{onChange:retentionChanged});
+const album = new AlbumView(model,{onChange:retentionChanged});
 let title;
 const settingsModal=$('settings-modal');settingsModal.hidden=true;
 const homeUnlockModal=$('home-unlock-modal');homeUnlockModal.hidden=true;
@@ -211,6 +211,8 @@ function renderAlbum() {
   const markup = `<strong>${iconSVG('book')} 小猪图鉴 ${unlocked.length}/${Object.keys(PIGS).length}</strong><span>${Object.entries(PIGS).map(([type,spec])=>`<i class="${unlocked.includes(type)?'found':'unknown'}" title="${unlocked.includes(type)?spec.name:'未发现'}">${unlocked.includes(type)?spec.name:'???'}</i>`).join('')}</span>`;
   els.albumResult.innerHTML = `${iconSVG('book')} 图鉴 ${unlocked.length}/${Object.keys(PIGS).length}`; els.albumStamina.innerHTML = markup;
 }
+function retentionChanged(message){save();scene.sync(model.state);updateHUD();title?.update(performance.now());showNotice(message);}
+
 function showNotice(message, duration = 2200) {
   els.albumToast.textContent=message;els.albumToast.hidden=false;clearTimeout(albumToastTimer);
   albumToastTimer=setTimeout(()=>{els.albumToast.hidden=true;},duration);
@@ -235,7 +237,7 @@ function drawResultFrame(now) {
   const elapsed = Math.max(0, (now-resultOpenAt)/1000);
   const c=resultHero.getContext('2d');
   c.clearRect(0,0,resultHero.width,resultHero.height);
-  drawResultHero(c,model.state.result,elapsed,reducedMotion,resultHero.width,resultHero.height);
+  drawResultHero(c,resultWon(model.state.result),elapsed,reducedMotion,resultHero.width,resultHero.height);
   if(!resultCountDone){
     // A frozen test/host clock must never leave the earnings stuck at zero.
     const snap=reducedMotion||performance.now()<=resultClockAt;
@@ -250,6 +252,7 @@ function drawResultFrame(now) {
 }
 
 function beginResult(paid){
+  paid=resultWon(paid);
   if(!els.result.hidden||celebrationRemaining>0)return;
   pointer=null;scene.endPan();
   if(!paid){audio.play('lose');showResult(false);return;}
@@ -266,6 +269,14 @@ function finishEarlyWin(){
   }
 }
 function renderResultSummary(paid) {
+  paid=resultWon(paid);
+  const stars=paid?(model.state.result?.stars||model.state.stageStars[model.state.stage]||1):0;
+  const starRow=$('result-stars');starRow.hidden=!paid;
+  const starKey=String(stars);
+  if(starRow.getAttribute?.('data-stars')!==starKey){
+    starRow.setAttribute('data-stars',starKey);starRow.setAttribute('aria-label',`${stars} / 3 星`);
+    starRow.innerHTML=Array.from({length:3},(_,i)=>`<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="${i<stars?'#f5cc5d':'none'}" stroke="#5c3d28" stroke-width="1.8" stroke-linejoin="round" d="M16 3 20 11 29 12 23 19 24 28 16 24 7 28 9 18 2 12 12 10Z"/></svg>`).join('')+`<small>${stars===3?'完美还清！':stars===2?'超额 135% · 再冲 3 星':'超额 135% 得 2 星 · 175% 或 15 连击得 3 星'}</small>`;
+  }
   $('home-unlock-banner').hidden=!(paid && model.state.stage===1 && !model.state.tutorial.homeVisited);
   $('double-earnings').hidden=!paid;
   $('double-earnings').disabled=adBusy||model.state.adDoubled||model.state.earned<=0;
@@ -287,6 +298,7 @@ function renderResultSummary(paid) {
 }
 
 function showResult(paid) {
+  paid=resultWon(paid);
   els.result.hidden = false;
   resultOpenAt=previous;resultClockAt=performance.now();resultCountDone=resultMotion?.matches===true;
   resultDisplayedEarned=resultCountDone?null:0;resultEarnedKey='';
@@ -532,12 +544,16 @@ function rewardCoins(amount){
 }
 rewards=new RewardsView(model,{
   canOpen:()=>homeUnlockModal.hidden&&settingsModal.hidden&&!album.isOpen&&!adBusy&&!home.isOpen&&!roadmap.isOpen&&(titleShortcutActive||!eventView.blocking&&!model.state.events.active)&&els.staminaModal.hidden,
-  reward:rewardVideo,changed(){scene.sync(model.state);updateHUD();save();},notice:showNotice,coins:rewardCoins,
+  reward:rewardVideo,changed(){scene.sync(model.state);updateHUD();save();},notice:showNotice,coins:rewardCoins,hit(){audio.play('hit');},
   start(){if(!model.startRound())openStamina();}
+});
+$('stamina-welfare').addEventListener('click',()=>{
+  if(adBusy||els.staminaModal.hidden)return;
+  els.staminaModal.hidden=true;rewards.tab='supply';rewards.open(els.stamina);
 });
 $('double-earnings').addEventListener('click',async()=>{
   const s=model.state;
-  if(!homeUnlockModal.hidden||adBusy||home.isOpen||roadmap.isOpen||rewards.blocking||s.phase!=='settled'||!s.result||s.adDoubled||s.earned<=0)return;
+  if(!homeUnlockModal.hidden||adBusy||home.isOpen||roadmap.isOpen||rewards.blocking||s.phase!=='settled'||!resultWon(s.result)||s.adDoubled||s.earned<=0)return;
   $('double-earnings').disabled=true;
   try{if(await rewardVideo()){const bonus=model.doubleRoundEarnings();if(bonus){rewardCoins(bonus);showNotice(`本局翻倍 +¥${bonus.toLocaleString('zh-CN')}`);renderSkills();updateHUD();save();}}}
   finally{renderResultSummary(s.result);}

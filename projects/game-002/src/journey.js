@@ -1,10 +1,10 @@
-import { THEMES } from './config.js';
+import { resultWon, THEMES } from './config.js';
 import { iconSVG, drawIcon } from './icons.js';
 export const WIN_CELEBRATION_SECONDS = 1.4;
 export function journeyFor(state){
-  const from=state.stage,to=from+(state.result===true?1:0);
+  const from=state.stage,to=from+(resultWon(state.result)?1:0);
   const stop=n=>({stage:n,name:THEMES[(n-1)%THEMES.length].name,icon:THEMES[(n-1)%THEMES.length].icon});
-  return {from:stop(from),to:stop(to),paid:state.result===true};
+  return {from:stop(from),to:stop(to),paid:resultWon(state.result)};
 }
 export function journeySVG(state){
   const j=journeyFor(state);

@@ -722,9 +722,9 @@ export function weaponPose(h, age) {
     lift = (solid ? 14 : mode === 'cover' ? 10 : 3) * Math.sin(u * Math.PI / 2);
     squash = u === 0 ? (solid ? .2 : mode === 'cover' ? .04 : .08) : (solid ? -.1 : 0) * Math.sin(u * Math.PI);
   }
-  const tier = h.tier || 1, paw = h.paw || tier >= 3;
-  const size = WEAPON_SCALE * (h.bigHammer ? 1.22 : 1) * (paw ? tier === 5 ? 1.52 : tier >= 4 ? 1.3 : 1.12 : 1);
-  const face = (paw ? 34 : 16) * size, d = depthScale(h.z);
+  const tier = h.tier || 1, paw = h.paw || tier >= 3 && !['slipper','fish','pan','goldbrick'].includes(h.skin);
+  const size = WEAPON_SCALE * (h.bigHammer ? 1.22 : 1) * (paw ? tier === 5 ? 1.18 : tier >= 4 ? 1.1 : 1.04 : 1);
+  const face = (paw ? 23 : 16) * size, d = depthScale(h.z);
   const headX = 80 * amplitude * Math.sin(arc);
   const headY = -face - 100 * amplitude * (1 - Math.cos(arc)) - lift;
   return { side, angle:angle||0, size, face, squash, d,
@@ -833,7 +833,7 @@ export class DoodleStage {
  focusHint(side){const target=this.getHints()[side];if(target)this.panTo(target.x-W/2)}
  swingAt(x,z,mode='hit'){
    const point=spot(x,z);
-   this.hitMark={...point,z,mode,side:point.x-this.cameraX<W*.3?-1:1,time:this.weaponTime??this.time,tier:weaponTierFor(this.state?.skills.weapon||0),paw:this.state?.fury>0,bigHammer:this.state?.stage>=2&&this.state?.phase!=='settled'&&this.state?.activePerks?.includes('bigHammer')};
+   this.hitMark={...point,z,mode,skin:this.state?.weaponSkin||'classic',side:point.x-this.cameraX<W*.3?-1:1,time:this.weaponTime??this.time,tier:weaponTierFor(this.state?.skills.weapon||0),paw:this.state?.fury>0,bigHammer:this.state?.stage>=2&&this.state?.phase!=='settled'&&this.state?.activePerks?.includes('bigHammer')};
  }
  // Feedback is synchronous with input. Kept for older callers without a queue.
  deferImpact(callback,pigs=[]){for(const pig of pigs)this.markImpact(pig);callback();}
@@ -862,14 +862,38 @@ export class DoodleStage {
  }
  drawWeapon(c,state){
    const h=this.hitMark, pose=weaponPose(h,(this.weaponTime??this.time)-(h?.time||0));if(!pose)return;
-   const {side,angle,d,size,face,squash}=pose,paw=h.paw||h.tier>=3;
+   const {side,angle,d,size,face,squash}=pose,custom=!h.paw&&['slipper','fish','pan','goldbrick'].includes(h.skin),paw=h.paw||h.tier>=3&&!custom;
    c.save();c.globalAlpha=pose.alpha;c.translate(pose.x,pose.y);c.scale(side*d,d);c.rotate(angle);
    // Squash around the sole, rather than pulling the striking face off its target.
    c.translate(0,face);c.scale(1+squash,1-squash);c.translate(0,-face);c.scale(size,size);
-   if(paw){wobblyBlob(c,0,0,35,29,h.tier===5?P.gold:'#f4a9bd',P.ink,502,'pear',3.5);for(const [px,py] of [[-28,-27],[-11,-38],[10,-39],[29,-26]])wobblyBlob(c,px,py,8,11,h.tier===5?P.gold:'#f4a9bd',P.ink,503+px,'oval',2);wobblyBlob(c,0,5,18,13,'#e87995',P.ink,510,'oval',1.5);for(const px of [-22,0,22])wobblyBlob(c,px,-23,4,5,'#e87995',null,511+px)}
+   if(custom){
+     if(h.skin==='slipper'){
+       wobblyBlob(c,0,-7,13,23,P.mint,P.ink,570,'pear',2.5);
+       wobblyBlob(c,0,-8,10,20,'#ef907e',P.ink,571,'pear',1.2);
+       wobblyLine(c,-9,1,0,-16,P.mint,4,572);wobblyLine(c,0,-16,10,-1,P.mint,4,573);
+       wobblyLine(c,-5,9,5,9,'#b9564c',1,574);
+     }else if(h.skin==='fish'){
+       tear(c,-10,5,20,11,'#7f9fa8',P.ink,580);
+       wobblyBlob(c,0,-10,13,21,'#a9bdc3',P.ink,581,'pear',2.5);
+       wobblyLine(c,-6,-22,0,-16,P.ink,1.8,582);wobblyLine(c,-6,-16,0,-22,P.ink,1.8,583);
+       wobblyLine(c,7,-16,11,-14,P.ink,1.4,584);
+       for(let i=0;i<3;i++)wobblyLine(c,-5,-6+i*5,4,-8+i*5,'#66838e',1.2,585+i);
+     }else if(h.skin==='pan'){
+       wobblyLine(c,9,7,29,40,P.ink,8,590);wobblyLine(c,9,7,29,40,'#777774',4,591);
+       wobblyBlob(c,0,-2,18,18,'#474b4a',P.ink,592,'oval',2.5);
+       wobblyBlob(c,0,-2,13,13,null,'#8b9491',593,'oval',1.3);
+       wobblyLine(c,-10,-9,-4,-14,'#d4dfd9',2.5,594);
+     }else{
+       tear(c,-19,-17,38,30,'#c49139',P.ink,600);
+       tear(c,-19,-17,34,24,P.gold,P.ink,601);
+       txt(c,'发财',-2,-5,12,P.ink,-.04,602,'center');
+       star(c,17,-20,5,P.pale,P.ink,603);
+     }
+   }
+   else if(paw){wobblyBlob(c,0,0,23,19,h.tier===5?P.gold:'#f4a9bd',P.ink,502,'pear',3.5);for(const [px,py] of [[-18,-18],[-7,-25],[7,-26],[19,-17]])wobblyBlob(c,px,py,5.5,7.5,h.tier===5?P.gold:'#f4a9bd',P.ink,503+px,'oval',2);wobblyBlob(c,0,3,12,8.5,'#e87995',P.ink,510,'oval',1.5);for(const px of [-14,0,14])wobblyBlob(c,px,-15,3,3.5,'#e87995',null,511+px)}
    else{wobblyLine(c,5,10,43,70,P.ink,10,503);wobblyLine(c,5,10,43,70,'#b58e65',6,504);wobblyBlob(c,0,0,h.tier===2?40:31,16,h.tier===2?P.gold:P.red,P.ink,502,'squircle',3.2);if(h.tier===2)star(c,-12,-4,5,P.pale,P.ink,508)}
-   if(paw&&h.tier>=4){for(let i=0;i<3;i++)wobblyBlob(c,-43+i*7,-9-i*9,9,19,null,[P.mint,P.pink,P.gold][i],530+i,'oval',2);for(const side of [-1,1])lightning(c,side*46,-25,13,P,540+side);}
-   if(paw&&h.tier===5){drawCrown(c,0,-58,24,P,550);txt(c,'财',0,4,21,P.red,0,551,'center');for(const side of [-1,1])star(c,side*53,14,9,P.gold,P.ink,552+side);}
+   if(paw&&h.tier>=4){for(let i=0;i<3;i++)wobblyBlob(c,-29+i*5,-6-i*6,6,13,null,[P.mint,P.pink,P.gold][i],530+i,'oval',2);for(const side of [-1,1])lightning(c,side*31,-17,9,P,540+side);}
+   if(paw&&h.tier===5){drawCrown(c,0,-39,15,P,550);txt(c,'财',0,3,14,P.red,0,551,'center');for(const side of [-1,1])star(c,side*35,9,6,P.gold,P.ink,552+side);}
    c.restore();
  }
  advanceDebris(dt){
@@ -1001,3 +1025,39 @@ export function drawMergePig(c,level,x,y,size,t=0,seed=1,pose={}){
 }
 export const doodle = { P, wobblyLine, wobblyBlob, tear, txt, coin, star, lightning, heart,
   paperGrain, drawHamster, drawMergePig, frame(value){boil=value;} };
+
+// Shared wanted-poster illustration. It never touches the live stage or its FX.
+export function drawBountyPig(c, { time=0, hitAge=Infinity, reduced=false, defeated=false, skin='classic', tier=1, specId='boss' }={}) {
+  c.save();
+  const impact=hitAge>=0&&hitAge<.3, bounce=reduced?0:impact?Math.sin(hitAge*65)*5*(1-hitAge/.3):Math.sin(time*3)*2;
+  c.translate(140+bounce,66);
+  c.rotate(reduced?0:Math.sin(time*4)*.025);
+  c.scale(1,defeated ? .7 : 1);
+  drawPigPreview(c,'boss',true,0,0,1.05);
+  // Small ink props give each daily debtor a different silhouette.
+  if(specId==='landlord'){
+    wobblyBlob(c,49,-8,8,8,null,P.ink,881,'oval',2);
+    for(let i=0;i<3;i++){wobblyLine(c,46+i*5,-1,46+i*5,18,P.gold,3,882+i);wobblyLine(c,46+i*5,15,51+i*5,15,P.ink,2,885+i);}
+  }else if(specId==='milktea'){
+    tear(c,40,0,20,25,P.pale,P.ink,888);wobblyLine(c,50,0,55,-16,P.red,3,889);
+  }else if(specId==='pie'){
+    wobblyBlob(c,51,8,15,8,P.gold,P.ink,890,'oval',2);wobblyLine(c,43,5,55,10,P.ink,1,891);
+  }else if(specId==='cart'){
+    tear(c,35,0,29,18,P.mint,P.ink,892);for(const x of [41,59])wobblyBlob(c,x,23,4,4,P.ink,null,893+x);
+  }else if(specId==='v50'||specId==='coupon'){
+    tear(c,37,-8,29,30,P.pale,P.ink,895);txt(c,specId==='v50'?'50':'满减',51,7,12,P.red,0,896,'center');
+  }
+  c.restore();
+  if(hitAge>=0&&hitAge<.65){
+    c.save();
+    const t=reduced ? .3 : hitAge/.65;
+    c.globalAlpha=1-t;
+    for(let i=0;i<(defeated?16:7);i++){
+      const angle=i*2.399,x=140+Math.cos(angle)*(24+t*90),y=57+Math.sin(angle)*(20+t*48)+t*t*18;
+      if(i%3===0)star(c,x,y,5,P.gold,P.ink,900+i);
+      else {wobblyBlob(c,x,y,5,6,P.gold,P.ink,900+i,'oval',1);wobblyLine(c,x,y-3,x,y+3,P.ink,1,920+i);}
+    }
+    c.restore();
+    if(!reduced)DoodleStage.prototype.drawWeapon.call({time:hitAge,hitMark:{skin,tier,paw:false,x:140,y:62,z:0,time:0}},c,{});
+  }
+}

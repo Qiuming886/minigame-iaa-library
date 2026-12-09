@@ -110,7 +110,7 @@ test('settlement leaves life traces and adds a poop every 3-4 rounds, capped at 
 });
 
 test('care needs drive home attention even without affordable items, merges or bank balance',()=>{
-  const g=model(),c=g.state.home.care;c.poops=[];assert.equal(g.homeAttention,false);
+  const g=model(),c=g.state.home.care;c.poops=[];g.state.home.parcel.ready=false;assert.equal(g.homeAttention,false);
   c.clean=49;assert.equal(g.homeAttention,true);c.clean=50;assert.equal(g.homeAttention,false);
   c.hunger=49;assert.equal(g.homeAttention,true);c.hunger=50;assert.equal(g.homeAttention,false);
 });

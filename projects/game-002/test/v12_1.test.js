@@ -130,7 +130,8 @@ for(const [host,Model] of [['H5',GameModel],['WeChat',WxModel]]){
     const merged=make(Model);merged.state.home.nest[0]=merged.state.home.nest[1]=1;assert.equal(merged.mergePigs(0,0,day(3)).length,0);merged.mergePigs(0,1,day(3));assert.equal(merged.state.daily.progress.grow,1);
   });
   test(`V12.1 ${host}: local midnight resets progress/claims; attention includes check-in and stamina caps at seven`,t=>{
-    t.mock.method(Date,'now',()=>day(3));const m=make(Model);assert.equal(m.dailyAttention,true);m.state.checkin.days=7;assert.equal(m.dailyAttention,false);
+    // Isolate quest attention from the new lunch subsidy, which has its own coverage.
+    t.mock.method(Date,'now',()=>day(3));const m=make(Model);m.state.meals={dayKey:localDayKey(day(3)),claimed:['lunch']};assert.equal(m.dailyAttention,true);m.state.checkin.days=7;assert.equal(m.dailyAttention,false);
     m.feedResidents('apple',day(3));assert.equal(m.dailyAttention,true);assert.deepEqual(m.claimDailyQuest('care',day(3)),{ok:true,id:'care',coins:0,stamina:2});assert.equal(m.state.stamina,STAMINA_MAX+2);assert.equal(m.dailyAttention,false);
     const copy=new Model(m.save(),()=>.99,day(3));assert.equal(copy.state.stamina,7);assert.equal(copy.claimDailyQuest('care',day(3)).ok,false);
     assert.equal(m.claimDailyQuest('care',day(4)).ok,false);assert.equal(m.state.daily.dayKey,'2026-12-04');assert.deepEqual(m.state.daily.claimed,[]);assert.equal(m.state.daily.progress.care,0);

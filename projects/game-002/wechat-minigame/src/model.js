@@ -1,4 +1,4 @@
-import { billFor, rankFor, THEMES, weaponTierFor, PIGS, SKILLS, BABY, NEST_SLOTS, MERGE_PIGS, FURNITURE, HOME_THEMES, HOME_SLOTS, LEGACY_FURNITURE, SCRATCH_REWARDS, CHECKIN_REWARDS, PERKS, DAILY_QUESTS, DEFAULT_HOME_NAME } from './config.js';
+import { MEAL_SUBSIDIES, WANTED_BOUNTIES, LEADERBOARD_RIVALS, WEAPON_SKINS, ALBUM_MILESTONES, resultWon, billFor, rankFor, THEMES, weaponTierFor, PIGS, SKILLS, BABY, NEST_SLOTS, MERGE_PIGS, FURNITURE, HOME_THEMES, HOME_SLOTS, LEGACY_FURNITURE, SCRATCH_REWARDS, CHECKIN_REWARDS, PERKS, DAILY_QUESTS, DEFAULT_HOME_NAME, PARCEL_COOLDOWN_MS, PARCEL_STAGES_STEP, PARCEL_REWARDS, DIARY_MIN_OFFLINE_MS, DIARY_TEMPLATES } from './config.js';
 import { spot, depthScale, coverBounds } from './panorama.js';
 
 export const SAVE_KEY = 'piggy-smash-route-a-v1';
@@ -42,12 +42,18 @@ export class GameModel {
   blank(now = Date.now()) {
     return { stage: 1, maxStage: 1, phase: 'ready', time: 25, earned: 0, wallet: 0, total: 0,
       stamina: STAMINA_MAX, staminaUpdatedAt: now, roundPaid: false, pendingFury: false,
+      weaponSkin: 'classic', albumClaimed: [], stageStars: {}, starChestsClaimed: 0, roundMaxCombo: 0,
       combo: 0, lastHit: -999, charge: 0, fury: 0, shockCooldown: 0,
       adExtended: false, adDoubled: false, events: roundEvents(),
       activePerks: [], perkChoices: [], perkPicked: false, fever: 0, feverCooldown: 0,
+      meals: { dayKey: '', claimed: [] },
+      bounty: { dayKey: '', cleared: false, active: false, hp: 0, maxHp: 0, reward: 0, specId: '' },
+      overtakeClaimed: [],
       daily: { dayKey: '', progress: { smash: 0, care: 0, grow: 0 }, claimed: [] },
       checkin: { days: 0, lastDayKey: '' }, tutorial: { grassTapped: false, pigSmashed: false, homeUnlockSeen: false, homeWelcomed: false, homeVisited: false, homeGuideStep: 0 }, tutorialPigId: null, seenPigIntros: [], rankPromotion: null,
       home: { name: DEFAULT_HOME_NAME, nest: Array(NEST_SLOTS).fill(0), pigNames: Array(NEST_SLOTS).fill(''), shiny: Array(NEST_SLOTS).fill(false), adopted: 0, ownedItems: [], equipped: Object.fromEntries(HOME_SLOTS.map(slot => [slot, null])), bank: 0, bankSeconds: 0, lastAccrualAt: now, highestLevel: 0,
+        parcel: { ready: true, nextAt: now, opened: 0, stagesSince: 0 },
+        diary: { lastAt: now, pending: null },
         care: { clean: 78, hunger: 72, poops: [{ id: 1, x: 148, y: 356 }], nextPoopId: 2, lastCareAt: now, poopClock: 0, fedCount: 0, bathCount: 0, scoopCount: 0 } }, skills: Object.fromEntries(SKILL_IDS.map(k => [k, 0])),
       album: [], pigs: [], traps: [], trapClock: 0, trapInterval: 0, covers: this.makeCovers(1), nextId: 1, spawnClock: 0,
       hamsterClock: 0, hamsterChaseId: null, hamsterChaseClock: 0, result: null };
@@ -68,6 +74,33 @@ export class GameModel {
   get weaponTier() { return weaponTierFor(this.state.skills.weapon); }
   get weaponDamage() { return 1 + this.state.skills.weapon * .5; }
   get stageCoinScale() { return Math.pow(1.42, Math.max(0, this.state.stage - 1)); }
+  get totalStars() { return Object.values(this.state.stageStars).reduce((sum, stars) => sum + stars, 0); }
+  get starChestStep() { return 6; }
+  get starChestReady() { return Math.floor(this.totalStars / this.starChestStep) > this.state.starChestsClaimed; }
+  isSkinUnlocked(id) {
+    const skin = WEAPON_SKINS.find(skin => skin.id === id);
+    return !!skin && (skin.unlockType === 'free' || (skin.unlockType === 'album'
+      ? this.state.album.length >= skin.unlockNeed : this.totalStars >= skin.unlockNeed));
+  }
+  equipWeaponSkin(id) {
+    if (!this.isSkinUnlocked(id)) return false;
+    this.state.weaponSkin = id; return true;
+  }
+  claimAlbumMilestone(count) {
+    const reward = ALBUM_MILESTONES.find(reward => reward.count === count), s = this.state;
+    if (!reward || s.album.length < count || s.albumClaimed.includes(count)) return null;
+    s.albumClaimed.push(count); s.wallet += reward.coins; s.total += reward.coins;
+    return { count, coins: reward.coins, skinId: reward.skinId };
+  }
+  get albumAttention() {
+    return ALBUM_MILESTONES.some(({count}) => this.state.album.length >= count && !this.state.albumClaimed.includes(count));
+  }
+  claimStarChest() {
+    if (!this.starChestReady) return null;
+    const s = this.state, coins = Math.max(250, Math.round(280 * this.stageCoinScale));
+    s.starChestsClaimed += 1; s.wallet += coins; s.total += coins; s.stamina += 2;
+    return { coins, stamina: 2, claimed: s.starChestsClaimed };
+  }
   get stageHpScale() { return 1 + Math.max(0, this.state.stage - 1) * .38; }
   get furyActive() { return this.state.fury > 0; }
 
@@ -95,6 +128,7 @@ export class GameModel {
   addCombo(now, events) {
     const s = this.state, flow = this.hasPerk('comboFlow'), step = flow ? 2 : 1;
     s.combo = now - s.lastHit <= (flow ? 3500 : 2200) ? s.combo + step : step;
+    s.roundMaxCombo = Math.max(s.roundMaxCombo, s.combo);
     s.lastHit = now;
     this.triggerFever(events);
   }
@@ -119,18 +153,76 @@ export class GameModel {
     const result = { ok: false, id, coins: 0, stamina: 0 };
     if (!q || daily.claimed.includes(id) || daily.progress[id] < q.target) return result;
     daily.claimed.push(id); this.recoverStamina(now);
-    const coins = q.coins || 0, stamina = Math.min(q.stamina || 0, STAMINA_MAX + 2 - this.state.stamina);
+    const coins = q.coins || 0, stamina = Math.max(0, Math.min(q.stamina || 0, STAMINA_MAX + 2 - this.state.stamina));
     this.state.wallet += coins; this.state.total += coins; this.state.stamina += stamina;
     if (stamina) this.state.staminaUpdatedAt = now;
     return { ok: true, id, coins, stamina };
   }
   get dailyAttention() {
     const daily = this.refreshDaily();
-    return this.canCheckIn() || DAILY_QUESTS.some(q => daily.progress[q.id] >= q.target && !daily.claimed.includes(q.id));
+    return this.canCheckIn() || this.mealStatus().some(meal => meal.active && !meal.claimed) || DAILY_QUESTS.some(q => daily.progress[q.id] >= q.target && !daily.claimed.includes(q.id));
   }
+  mealStatus(now = Date.now()) {
+    const dayKey = localDayKey(now), hour = new Date(now).getHours();
+    if (dayKey && this.state.meals.dayKey !== dayKey) this.state.meals = { dayKey, claimed: [] };
+    return MEAL_SUBSIDIES.map(spec => ({ ...spec, active: hour >= spec.startHour && hour < spec.endHour, claimed: this.state.meals.claimed.includes(spec.id) }));
+  }
+  claimMeal(id, now = Date.now()) {
+    const meal = this.mealStatus(now).find(spec => spec.id === id);
+    if (!meal?.active || meal.claimed) return null;
+    this.recoverStamina(now);
+    const { name, stamina, coins } = meal, s = this.state;
+    s.meals.claimed.push(id); s.stamina += stamina; s.wallet += coins; s.total += coins;
+    s.staminaUpdatedAt = now;
+    return { id, name, stamina, coins };
+  }
+  dailyBounty(now = Date.now()) {
+    const date = new Date(now), dayKey = localDayKey(now);
+    if (!dayKey) return null;
+    // UTC arithmetic on LOCAL calendar components stays stable across DST.
+    const dayNumber = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+    const spec = WANTED_BOUNTIES[((dayNumber % 7) + 7) % 7];
+    if (this.state.bounty.dayKey !== dayKey) this.state.bounty = { ...this.blankBounty(), dayKey };
+    return { ...spec, dayKey, cleared: this.state.bounty.cleared, reward: Math.max(260, Math.round(280 * this.stageCoinScale * spec.rewardMult)) };
+  }
+  blankBounty() { return { dayKey: '', cleared: false, active: false, hp: 0, maxHp: 0, reward: 0, specId: '' }; }
+  startBounty(now = Date.now()) {
+    const spec = this.dailyBounty(now), b = this.state.bounty;
+    if (!spec || b.cleared) return null;
+    // Resume existing HP after closing/reloading: repeated starts cannot farm spills.
+    if (b.specId !== spec.id || b.maxHp <= 0) Object.assign(b, { maxHp: Math.max(12, spec.hp), hp: Math.max(12, spec.hp), reward: spec.reward, specId: spec.id });
+    b.active = true;
+    return { ...b, spec };
+  }
+  hitBounty(now = Date.now()) {
+    if (!this.dailyBounty(now)) return null;
+    const s = this.state, b = s.bounty;
+    if (!b.active || b.cleared) return null;
+    const dmg = Math.max(1, Math.round(this.weaponDamage)), spill = Math.max(5, Math.round(b.reward * .03));
+    b.hp = Math.max(0, b.hp - dmg); s.wallet += spill; s.total += spill;
+    if (b.hp === 0) {
+      b.active = false; b.cleared = true; s.wallet += b.reward; s.total += b.reward;
+      return { defeated: true, dmg, reward: b.reward, hp: 0, maxHp: b.maxHp };
+    }
+    return { defeated: false, dmg, spill, hp: b.hp, maxHp: b.maxHp };
+  }
+  get netWorth() { return Math.floor(this.state.total + this.state.wallet); }
+  leaderboardRows() {
+    const worth = this.netWorth;
+    return [...LEADERBOARD_RIVALS, { id: 'player', name: this.state.home.name, rankTitle: rankFor(this.state.maxStage), worth, isPlayer: true }]
+      .sort((a, b) => b.worth - a.worth || Number(!!b.isPlayer) - Number(!!a.isPlayer))
+      .map((row, i) => ({ ...row, rank: i + 1, passed: !row.isPlayer && worth >= row.worth, claimable: !row.isPlayer && worth >= row.worth && !this.state.overtakeClaimed.includes(row.id) }));
+  }
+  claimOvertake(rivalId) {
+    const rival = LEADERBOARD_RIVALS.find(row => row.id === rivalId), s = this.state;
+    if (!rival || this.netWorth < rival.worth || s.overtakeClaimed.includes(rivalId)) return null;
+    s.overtakeClaimed.push(rivalId); s.wallet += rival.overtakeBonus; s.total += rival.overtakeBonus;
+    return { id: rivalId, name: rival.name, bonus: rival.overtakeBonus };
+  }
+  get leaderboardAttention() { return this.leaderboardRows().some(row => row.claimable); }
   doubleRoundEarnings() {
     const s = this.state;
-    if (s.phase !== 'settled' || s.result !== true || s.adDoubled || !Number.isFinite(s.earned) || s.earned <= 0) return 0;
+    if (s.phase !== 'settled' || !resultWon(s.result) || s.adDoubled || !Number.isFinite(s.earned) || s.earned <= 0) return 0;
     const bonus = Math.floor(s.earned);
     s.wallet += bonus; s.total += bonus; s.adDoubled = true;
     return bonus;
@@ -205,7 +297,7 @@ export class GameModel {
     if (s.phase !== 'ready') return s.phase === 'playing';
     if (!s.roundPaid && !this.spendStamina(now)) return false;
     s.maxStage = Math.max(s.maxStage, s.stage);
-    s.roundPaid = true; s.phase = 'playing'; s.time = this.duration;
+    s.roundPaid = true; s.phase = 'playing'; s.time = this.duration; s.roundMaxCombo = 0;
     this.fillTable();
     if (s.pendingFury) { s.fury = 10; s.charge = Math.max(55, s.charge); s.pendingFury = false; }
     return true;
@@ -649,7 +741,7 @@ export class GameModel {
 
   settle(now = Date.now()) {
     const s = this.state;
-    if (s.phase === 'settled') return { kind: 'settle', paid: s.result };
+    if (s.phase === 'settled') return { kind: 'settle', paid: resultWon(s.result), stars: s.result?.stars || 0 };
     this.accrueHome(now);
     const care = s.home.care;
     care.clean = clamp(care.clean - 6, 0, 100);
@@ -658,19 +750,27 @@ export class GameModel {
     if (care.poopClock >= POOP_INTERVAL) { care.poopClock -= POOP_INTERVAL; this.addHomePoop(); }
     s.phase = 'settled'; s.time = 0; s.events.active = null; s.traps = []; s.trapClock = 0; s.trapInterval = 0;
     s.activePerks = []; s.perkChoices = []; s.perkPicked = false; s.fever = 0; s.feverCooldown = 0;
-    s.result = s.earned >= this.bill.target;
+    const won = s.earned >= this.bill.target;
+    const stars = won ? (s.earned >= this.bill.target * 1.75 || s.roundMaxCombo >= 15 ? 3 : s.earned >= this.bill.target * 1.35 ? 2 : 1) : 0;
+    if (won) s.stageStars[s.stage] = Math.max(s.stageStars[s.stage] || 0, stars);
+    s.result = { won, stars };
     s.maxStage = Math.max(s.maxStage, s.stage);
-    if (s.result && s.roundPaid && s.stage <= 3) {
+    if (resultWon(s.result)) {
+      const parcel = s.home.parcel;
+      parcel.stagesSince += 1;
+      if (parcel.stagesSince >= PARCEL_STAGES_STEP) { parcel.ready = true; parcel.stagesSince = 0; }
+    }
+    if (resultWon(s.result) && s.roundPaid && s.stage <= 3) {
       this.recoverStamina(now);
       s.stamina = Math.max(s.stamina, Math.min(STAMINA_MAX, s.stamina + 1));
       if (s.stamina === STAMINA_MAX) s.staminaUpdatedAt = now;
     }
-    return { kind: 'settle', paid: s.result };
+    return { kind: 'settle', paid: resultWon(s.result), stars: s.result?.stars || 0 };
   }
 
   extendReward() {
     const s = this.state;
-    if (s.phase !== 'settled' || s.result || s.adExtended) return false;
+    if (s.phase !== 'settled' || resultWon(s.result) || s.adExtended) return false;
     s.adExtended = true; s.phase = 'playing'; s.time = 8; s.fury = 10;
     return true;
   }
@@ -679,11 +779,11 @@ export class GameModel {
     const s = this.state;
     if (s.phase !== 'settled' || !this.spendStamina(now)) return false;
     const oldRank = rankFor(s.maxStage);
-    if (s.result === true) s.stage++;
+    if (resultWon(s.result)) s.stage++;
     s.maxStage = Math.max(s.maxStage, s.stage);
     s.rankPromotion = oldRank !== rankFor(s.maxStage) ? rankFor(s.maxStage) : null;
     s.phase = 'ready'; s.time = this.duration;
-    s.earned = 0; s.combo = 0; s.lastHit = -999; s.charge = 0;
+    s.earned = 0; s.combo = 0; s.roundMaxCombo = 0; s.lastHit = -999; s.charge = 0;
     s.fury = 0; s.shockCooldown = 0; s.adExtended = false; s.events = roundEvents();
     s.activePerks = []; s.perkChoices = []; s.perkPicked = false; s.fever = 0; s.feverCooldown = 0; s.adDoubled = false;
     s.pigs = []; s.traps = []; s.trapClock = 0; s.trapInterval = 0; s.covers = this.makeCovers(s.stage); s.spawnClock = 0; s.hamsterClock = 0;
@@ -714,7 +814,7 @@ export class GameModel {
   get homeClaimable() { return Math.floor(Number(this.state.home.bank.toFixed(8))); }
   get homeBonus() { return Math.min(.35, this.state.home.highestLevel * .025 + this.nestRatePerMinute * .0005) + this.homeSetBonus; }
   get adoptionCost() { return Math.round(80 * Math.pow(1.28, Math.min(40, this.state.home.adopted))); }
-  get isHomeUnlocked() { const s = this.state; return Math.max(s.stage, s.maxStage) >= HOME_UNLOCK_STAGE || (s.phase === 'settled' && s.result === true && s.stage >= 1); }
+  get isHomeUnlocked() { const s = this.state; return Math.max(s.stage, s.maxStage) >= HOME_UNLOCK_STAGE || (s.phase === 'settled' && resultWon(s.result) && s.stage >= 1); }
   markHomeVisited() { this.state.tutorial.homeVisited = true; }
   markHomeUnlockSeen() { this.state.tutorial.homeUnlockSeen = true; }
   claimHomeWelcome(now = Date.now()) {
@@ -735,13 +835,14 @@ export class GameModel {
     if (!this.isHomeUnlocked) return false;
     if (!this.state.tutorial.homeVisited) return true;
     const h = this.state.home;
-    return h.care.poops.length > 0 || h.care.clean < 50 || h.care.hunger < 50 || h.bank >= 1 || FURNITURE.some(f => !h.ownedItems.includes(f.id) && this.isThemeUnlocked(f.themeId) && this.state.wallet >= f.price)
+    return h.parcel.ready || h.care.poops.length > 0 || h.care.clean < 50 || h.care.hunger < 50 || h.bank >= 1 || FURNITURE.some(f => !h.ownedItems.includes(f.id) && this.isThemeUnlocked(f.themeId) && this.state.wallet >= f.price)
       || h.nest.some((level,i) => level > 0 && level < MERGE_PIGS.length && h.nest.indexOf(level) !== i);
   }
 
   accrueHome(now = Date.now()) {
     const h = this.state.home;
     if (!Number.isFinite(now) || now < h.lastAccrualAt) return h.bank;
+    if (!h.parcel.ready && now >= h.parcel.nextAt) h.parcel.ready = true;
     const elapsed = Math.min(HOME_CAP_SECONDS-h.bankSeconds, (now-h.lastAccrualAt)/1000);
     if (this.homeRatePerMinute > 0) { h.bank += elapsed/60*this.homeRatePerMinute; h.bankSeconds += elapsed; }
     h.lastAccrualAt = now;
@@ -756,6 +857,55 @@ export class GameModel {
       care.lastCareAt = now;
     }
     return h.bank;
+  }
+
+  openParcel(now = Date.now()) {
+    const s = this.state, h = s.home;
+    if (!this.isHomeUnlocked || !h.parcel.ready || !Number.isFinite(now)) return null;
+    // Credit rent at the old rate before a parcel introduces a new resident.
+    this.accrueHome(now);
+    h.parcel.ready = false; h.parcel.nextAt = now + PARCEL_COOLDOWN_MS;
+    h.parcel.opened += 1; h.parcel.stagesSince = 0;
+    const reward = PARCEL_REWARDS[Math.floor(this.rng() * PARCEL_REWARDS.length)];
+    let { kind, title } = reward, amount, note;
+    if (kind === 'stamina') {
+      this.recoverStamina(now); amount = 2; s.stamina += amount; note = '体力 +2';
+    } else if (kind === 'baby' && h.nest.includes(0)) {
+      const slot = h.nest.indexOf(0);
+      h.nest[slot] = 1; h.pigNames[slot] = ''; h.shiny[slot] = false;
+      h.highestLevel = Math.max(1, h.highestLevel);
+      amount = 1; note = `Lv.1 ${MERGE_PIGS[0].name}入住啦`;
+    } else {
+      amount = kind === 'rent' ? Math.max(80, Math.round(this.homeRatePerMinute * 30))
+        : Math.round((kind === 'baby' ? 220 : 160) * this.stageCoinScale);
+      const fullNest = kind === 'baby';
+      if (fullNest) kind = 'coins';
+      s.wallet += amount; s.total += amount;
+      note = `${fullNest ? '猪窝满啦，换成红包 ' : kind === 'rent' ? '30分钟房租 ' : ''}+¥${amount.toLocaleString('zh-CN')}`;
+    }
+    return { kind, title, note, amount };
+  }
+
+  checkHomeDiary(now = Date.now()) {
+    const h = this.state.home;
+    if (h.diary.pending) return h.diary.pending;
+    if (!this.isHomeUnlocked || !Number.isFinite(now) || now - h.diary.lastAt < DIARY_MIN_OFFLINE_MS) return null;
+    const coins = Math.max(38, Math.round(68 * this.stageCoinScale));
+    const slot = h.nest.findIndex(level => level > 0);
+    const pig = slot < 0 ? MERGE_PIGS[0].name : h.pigNames[slot] || MERGE_PIGS[h.nest[slot]-1].name;
+    const template = DIARY_TEMPLATES[Math.floor(this.rng() * DIARY_TEMPLATES.length)];
+    const words = { home: h.name, pig, coins: coins.toLocaleString('zh-CN') };
+    const text = template.replace(/\{(home|pig|coins)\}/g, (_, key) => words[key]);
+    h.diary.pending = { text, coins, at: now }; h.diary.lastAt = now;
+    return h.diary.pending;
+  }
+
+  claimHomeDiary() {
+    const h = this.state.home, pending = h.diary.pending;
+    if (!pending) return null;
+    this.state.wallet += pending.coins; this.state.total += pending.coins;
+    h.diary.pending = null;
+    return { text: pending.text, coins: pending.coins };
   }
 
   addHomePoop() {
@@ -940,6 +1090,21 @@ export class GameModel {
     h.shiny = h.nest.map((level,i) => !!level && raw.shiny?.[i] === true);
     h.adopted = clamp(Math.floor(Number(raw.adopted)||0),0,100000);
     const finite = (v,fallback=0) => Number.isFinite(Number(v)) ? Math.max(0,Number(v)) : fallback;
+    const bounded = (value, fallback, max = Number.MAX_SAFE_INTEGER) => Number.isFinite(value) ? clamp(Math.floor(value), 0, max) : fallback;
+    if (raw.parcel && typeof raw.parcel === 'object' && !Array.isArray(raw.parcel)) {
+      const p = raw.parcel;
+      h.parcel = { ready: typeof p.ready === 'boolean' ? p.ready : true,
+        nextAt: bounded(p.nextAt, now, now + PARCEL_COOLDOWN_MS),
+        opened: bounded(p.opened, 0), stagesSince: bounded(p.stagesSince, 0, PARCEL_STAGES_STEP - 1) };
+    }
+    if (raw.diary && typeof raw.diary === 'object' && !Array.isArray(raw.diary)) {
+      h.diary.lastAt = bounded(raw.diary.lastAt, now, now);
+      const p = raw.diary.pending;
+      if (p && typeof p === 'object' && !Array.isArray(p) && typeof p.text === 'string' && p.text.trim()
+        && Number.isSafeInteger(p.coins) && p.coins > 0 && Number.isFinite(p.at)) {
+        h.diary.pending = { text: cleanName(p.text, 240), coins: p.coins, at: bounded(p.at, now, now) };
+      }
+    }
     const legacy = !Array.isArray(raw.ownedItems);
     const oldIds = [...new Set(Array.isArray(raw.furniture) ? raw.furniture.filter(id => Object.hasOwn(LEGACY_FURNITURE,id)) : [])];
     const ids = legacy ? oldIds.map(id => LEGACY_FURNITURE[id].id) : raw.ownedItems;
@@ -1011,7 +1176,31 @@ export class GameModel {
         skills: Object.fromEntries(SKILL_IDS.map(k => [k, clamp(Math.floor(Number(incoming.skills?.[k])) || 0, 0, SKILLS.find(x => x.id === k).max)])),
         pigs: Array.isArray(incoming.pigs) ? incoming.pigs.filter(p => species(p.type) && Number.isFinite(p.id)).slice(0, PIG_LIMIT).map(p => ({ ...p, shield: stage >= 3 && ['pink','disguise','gold'].includes(p.type) && p.shield === 1 ? 1 : 0, status: p.status || 'running', coverId: p.coverId ?? null })) : [],
         covers: data.version >= 6 && Array.isArray(incoming.covers) && incoming.covers.length === 9 && incoming.covers.every(c => SIZE_TIERS.includes(c.sizeTier) && Number.isFinite(c.x) && Number.isFinite(c.z)) ? incoming.covers.map((c,i) => ({ ...c, kind: theme.props[i] })) : this.makeCovers(stage),
-        album: Array.isArray(incoming.album) ? [...new Set(incoming.album.filter(type => PIGS[type]))] : [] };
+        album: Array.isArray(incoming.album) ? [...new Set(incoming.album.filter(type => Object.hasOwn(PIGS, type)))] : [] };
+      this.state.stageStars = Object.fromEntries(Object.entries(incoming.stageStars && typeof incoming.stageStars === 'object' && !Array.isArray(incoming.stageStars) ? incoming.stageStars : {})
+        .filter(([key, stars]) => /^[1-9]\d*$/.test(key) && Number.isSafeInteger(Number(key)) && Number(key) <= maxStage && Number.isInteger(stars) && stars >= 1 && stars <= 3));
+      this.state.starChestsClaimed = Number.isSafeInteger(incoming.starChestsClaimed)
+        ? clamp(incoming.starChestsClaimed, 0, Math.floor(this.totalStars / this.starChestStep)) : 0;
+      this.state.albumClaimed = [...new Set((Array.isArray(incoming.albumClaimed) ? incoming.albumClaimed : [])
+        .filter(count => ALBUM_MILESTONES.some(m => m.count === count) && count <= this.state.album.length))];
+      const cleanIds = (value, specs) => [...new Set((Array.isArray(value) ? value : []).filter(id => specs.some(spec => spec.id === id)))];
+      this.state.meals = { dayKey: incoming.meals?.dayKey === '' ? '' : localDayKey(now), claimed: incoming.meals?.dayKey === localDayKey(now) ? cleanIds(incoming.meals.claimed, MEAL_SUBSIDIES) : [] };
+      this.state.overtakeClaimed = cleanIds(incoming.overtakeClaimed, LEADERBOARD_RIVALS);
+      this.state.bounty = this.blankBounty();
+      const wanted = this.dailyBounty(now), savedBounty = incoming.bounty;
+      if (wanted && savedBounty?.dayKey === wanted.dayKey) {
+        this.state.bounty.cleared = savedBounty.cleared === true;
+        if (savedBounty.specId === wanted.id && savedBounty.maxHp === Math.max(12, wanted.hp) && Number.isInteger(savedBounty.hp) && (savedBounty.hp > 0 || this.state.bounty.cleared && savedBounty.hp === 0) && savedBounty.hp <= savedBounty.maxHp && Number.isSafeInteger(savedBounty.reward) && savedBounty.reward >= 260 && savedBounty.reward <= wanted.reward) {
+          Object.assign(this.state.bounty, { hp: savedBounty.hp, maxHp: savedBounty.maxHp, reward: savedBounty.reward, specId: wanted.id });
+        }
+      }
+      if (savedBounty?.dayKey === '') this.state.bounty = this.blankBounty();
+      this.state.weaponSkin = this.isSkinUnlocked(incoming.weaponSkin) ? incoming.weaponSkin : 'classic';
+      this.state.roundMaxCombo = this.state.phase !== 'ready' && Number.isSafeInteger(incoming.roundMaxCombo) ? Math.max(0, incoming.roundMaxCombo) : 0;
+      if (incoming.result && typeof incoming.result === 'object') {
+        const won = incoming.result.won === true;
+        this.state.result = { won, stars: won ? clamp(Number.isInteger(incoming.result.stars) ? incoming.result.stars : 1, 1, 3) : 0 };
+      } else this.state.result = typeof incoming.result === 'boolean' ? incoming.result : null;
       let bossSeen = false;
       this.state.pigs = this.state.pigs.filter(p => {
         if (species(p.type).unlockStage > stage || p.type === 'boss' && bossSeen) return false;
@@ -1039,7 +1228,10 @@ export class GameModel {
       }
       this.state.wallet = Math.max(0, Number(this.state.wallet) || 0);
       this.state.time = Math.max(0, Number(this.state.time) || 0);
-      this.state.stamina = data.version === 1 ? STAMINA_MAX : clamp(Math.floor(Number(incoming.stamina) || 0), 0, STAMINA_MAX + 2);
+      // Daily quests allow +2; parcels and claimed star chests each allow another +2.
+      const opened = incoming.home?.parcel?.opened;
+      const parcelStamina = Number.isSafeInteger(opened) ? clamp(opened, 0, 1e9) * 2 : 0;
+      this.state.stamina = data.version === 1 ? STAMINA_MAX : clamp(Math.floor(Number(incoming.stamina) || 0), 0, STAMINA_MAX + 2 + parcelStamina + this.state.starChestsClaimed * 2 + this.state.meals.claimed.length * 2);
       this.state.staminaUpdatedAt = data.version === 1 || !Number.isFinite(Number(incoming.staminaUpdatedAt)) ? now : Math.min(now, Number(incoming.staminaUpdatedAt));
       this.state.roundPaid = data.version === 1 ? incoming.phase !== 'ready' : incoming.roundPaid === true;
       this.state.pendingFury = incoming.pendingFury === true;
