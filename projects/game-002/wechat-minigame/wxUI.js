@@ -561,8 +561,22 @@ export class WxUI {
     drawIcon(this.c,'pen',16+titleW+8,top+17,18);
     a.hits.push({id:'home-rename',x:12,y:top+4,w:Math.min(w-92,titleW+40),h:44,action:()=>{a.audio.play('uiClick');a.openHomeRename();}});
     this.button('close','关闭',w-72,top+4,56,44,()=>a.close(),{size:14});
-    drawIcon(this.c,'coin',16,top+53,20);
-    this.text(`¥${money(s.wallet)} · 清洁 ${Math.round(s.home.care.clean)}% · 饱腹 ${Math.round(s.home.care.hunger)}% · ¥${a.model.homeRatePerMinute.toLocaleString('zh-CN',{maximumFractionDigits:1})}/分`,40,top+63,13,UI.ink,'left',w-52);
+    // Visual status pills: [coin wallet + rate] [tub clean bar] [apple hunger bar]
+    const barY=top+49,pillH=24,cleanPct=Math.max(0,Math.min(1,s.home.care.clean/100)),hungerPct=Math.max(0,Math.min(1,s.home.care.hunger/100));
+    const statW=68,gapStat=6,hungerX=w-14-statW,cleanX=hungerX-gapStat-statW,walletPillW=Math.max(108,cleanX-14-gapStat);
+    this.rounded(14,barY,walletPillW,pillH,12,'#fffdf6',UI.border,1.4);
+    drawIcon(this.c,'coin',19,barY+3,18);
+    this.text(`¥${money(s.wallet)}`,40,barY+12,13,UI.ink,'left',walletPillW-68);
+    this.text(`+${a.model.homeRatePerMinute.toLocaleString('zh-CN',{maximumFractionDigits:0})}/分`,14+walletPillW-6,barY+12,10,UI.soft,'right',46);
+    const drawStatPill=(px,iconName,pct,fill)=>{
+      this.rounded(px,barY,statW,pillH,12,'#fffdf6',UI.border,1.4);
+      drawIcon(this.c,iconName,px+5,barY+4,16);
+      const bx=px+24,bw=statW-30,by=barY+8,bh=8;
+      this.rounded(bx,by,bw,bh,4,'#efe4ce');
+      if(pct>.02)this.rounded(bx,by,Math.max(6,bw*pct),bh,4,pct<.35?UI.primary:fill);
+    };
+    drawStatPill(cleanX,'tub',cleanPct,'#7cc4d9');
+    drawStatPill(hungerX,'apple',hungerPct,'#f2b949');
     if(showGuide){
       const manage=s.tutorial.homeGuideStep===1;
       this.paper(12,top+78,w-24,54,UI.tint);
