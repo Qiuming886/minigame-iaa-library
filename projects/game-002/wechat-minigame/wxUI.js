@@ -504,7 +504,7 @@ export class WxUI {
   }
   home(){
     const a=this.a,s=a.model.state,w=a.width,top=a.safeTop;
-    const showGuide=s.tutorial.homeWelcomed&&!s.tutorial.homeVisited,controls=a.bottom-102;
+    const showGuide=s.tutorial.homeWelcomed&&!s.tutorial.homeVisited,controls=a.bottom-62;
     const diary=s.tutorial.homeWelcomed?s.home.diary.pending:null;
     // Diary floats as a pig speech bubble inside the room, so it never squeezes the room height.
     const bannerBottom=showGuide?top+134:top+76;
@@ -627,12 +627,52 @@ export class WxUI {
       this.c.restore();
       a.hits.push({id,x:careX,y:cy,w:careSize,h:careSize,action:()=>{a.audio.play('uiClick');fn();}});
     });
-    // Clean 2-row floating bottom dock right over the full-bleed wooden floor.
-    const rentLabel=a.model.homeClaimable>=1?`收房租 ¥${money(a.model.homeClaimable)}`:'攒房租中';
-    this.button('rent',rentLabel,16,controls,(w-40)/2,44,()=>a.claimRent(),{fill:UI.gold,disabled:a.model.homeClaimable<1,size:14});
-    this.button('rent-double','房租 ×2',24+(w-40)/2,controls,(w-40)/2,44,()=>a.reward('rent'),{disabled:a.model.homeClaimable<1,size:14});
-    this.button('nest','合成猪窝 ▴',16,controls+52,(w-40)/2,44,()=>a.openHomeDrawer('nest'),{fill:UI.tint,size:14});
-    this.button('shop','装修商店 ▴',24+(w-40)/2,controls+52,(w-40)/2,44,()=>a.openHomeDrawer('shop'),{fill:UI.tint,size:14});
+    // Single-row icon-first bottom dock: [pig nest] [coin rent] [video x2] [home shop]
+    const navSize=52,navY=controls+2,dblW=64,gap=8;
+    const nestX=12,shopX=w-12-navSize;
+    const centerLeft=nestX+navSize+gap,centerRight=shopX-gap;
+    const rentW=Math.max(84,centerRight-centerLeft-dblW-6),rentX=centerLeft,dblX=rentX+rentW+6;
+    const drawCircleNav=(id,iconName,label,cx,fn)=>{
+      const pressed=a.pointer?.hit?.id===id&&!a.pointer.cancelled,dy=pressed?2:0;
+      this.c.save();
+      this.rounded(cx,navY+3,navSize,navSize,navSize/2,'rgba(92,61,40,.20)');
+      this.rounded(cx,navY+dy,navSize,navSize,navSize/2,'#fffdf6',UI.ink,2);
+      drawIcon(this.c,iconName,cx+(navSize-22)/2,navY+dy+6,22);
+      this.text(label,cx+navSize/2,navY+dy+39,10,UI.ink,'center',navSize-6);
+      this.c.restore();
+      a.hits.push({id,x:cx,y:navY,w:navSize,h:navSize,action:()=>{a.audio.play('uiClick');fn();}});
+    };
+    drawCircleNav('nest','pig','猪窝',nestX,()=>a.openHomeDrawer('nest'));
+    drawCircleNav('shop','home','装修',shopX,()=>a.openHomeDrawer('shop'));
+    const canRent=a.model.homeClaimable>=1;
+    // Hero jelly pill for rent collection (coin icon + amount, zero wordy clutter).
+    {
+      const pressed=canRent&&a.pointer?.hit?.id==='rent'&&!a.pointer.cancelled,dy=pressed?3:0,ry=controls+3,rh=50;
+      this.c.save();if(!canRent)this.c.globalAlpha=.55;
+      this.rounded(rentX,ry+4,rentW,rh,25,UI.primaryShadow);
+      this.rounded(rentX,ry+dy,rentW,rh,25,UI.primary,UI.ink,2.2);
+      this.c.save();this.c.globalAlpha=.22;this.rounded(rentX+14,ry+dy+5,rentW-28,10,5,'#ffffff');this.c.restore();
+      const rentText=canRent?`¥${money(a.model.homeClaimable)}`:'攒房租';
+      this.c.save();this.c.font='900 16px Kaiti, STKaiti, sans-serif';
+      const tw=Math.min(rentW-36,this.c.measureText?this.c.measureText(rentText).width:rentText.length*14);
+      this.c.restore();
+      const gw=22+6+tw,gx=rentX+(rentW-gw)/2;
+      drawIcon(this.c,'coin',gx,ry+dy+(rh-22)/2,22);
+      this.text(rentText,gx+22+6+tw/2,ry+dy+rh/2,16,UI.paper,'center',rentW-34,900);
+      this.c.restore();
+      if(canRent)a.hits.push({id:'rent',x:rentX,y:ry,w:rentW,h:rh,action:()=>{a.audio.play('uiClick');a.claimRent();}});
+    }
+    // Compact golden x2 video pill right next to the rent hero pill.
+    {
+      const pressed=canRent&&a.pointer?.hit?.id==='rent-double'&&!a.pointer.cancelled,dy=pressed?3:0,ry=controls+3,rh=50;
+      this.c.save();if(!canRent)this.c.globalAlpha=.55;
+      this.rounded(dblX,ry+4,dblW,rh,25,UI.goldShadow);
+      this.rounded(dblX,ry+dy,dblW,rh,25,UI.gold,UI.ink,2.2);
+      drawIcon(this.c,'video',dblX+10,ry+dy+(rh-18)/2,18);
+      this.text('×2',dblX+43,ry+dy+rh/2,15,UI.ink,'center',28,900);
+      this.c.restore();
+      if(canRent)a.hits.push({id:'rent-double',x:dblX,y:ry,w:dblW,h:rh,action:()=>{a.audio.play('uiClick');a.reward('rent');}});
+    }
     if(showGuide){
       if(s.tutorial.homeGuideStep===0)this.guidePulse(careX-2,careStartY-2,careSize+4,careSize*3+careGap*2+4);
       else for(const id of ['nest','shop']){const hit=a.hits.find(h=>h.id===id);this.guidePulse(hit.x,hit.y,hit.w,hit.h);}

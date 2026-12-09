@@ -3,21 +3,56 @@ const {P,tear,txt,wobblyLine:line,wobblyBlob:blob,star,coin,heart}=doodle;
 
 // Logical room coordinates; callers freeze t at zero for reduced motion.
 export function drawParcelBox(c, x, y, t = 0, seed = 2500) {
-  const bounce = Math.sin(t * 3) * 2.5;
-  c.save();c.translate(x,y);
-  blob(c,0,19,25,5,'#bda98755',null,seed,'oval',0);
-  c.translate(0,bounce);c.rotate(Math.sin(t*2)*.025);
-  blob(c,0,0,25,21,'#dcb780',P.ink,seed+1,'squircle',2);
-  line(c,-23,-9,23,-9,'#a67c4b',1.4,seed+2);
-  // Dashed paper tape and a red ribbon, all drawn as charcoal paths.
-  for(let i=-18;i<21;i+=7)line(c,i,9,i+3,9,'#8d6a44',1,seed+20+i);
-  line(c,0,-20,0,20,P.red,5,seed+3);
-  line(c,-24,-6,24,-6,P.red,3,seed+4);
-  blob(c,-8,-24,9,5,null,P.red,seed+5,'oval',2);
-  blob(c,8,-24,9,5,null,P.red,seed+6,'oval',2);
-  line(c,0,-22,-9,-14,P.red,2,seed+7);line(c,0,-22,10,-14,P.red,2,seed+8);
-  blob(c,0,-23,3,3,P.red,P.ink,seed+9,'oval',1);
-  for(const side of [-1,1])star(c,side*34,-15+side*7,3.5+Math.sin(t*4+side)*.8,P.gold,P.ink,seed+10+side);
+  const bounce = Math.sin(t * 3.2) * 2.6, tilt = Math.sin(t * 2.1) * .04;
+  const rr = (rx, ry, rw, rh, rad) => {
+    c.beginPath(); c.moveTo(rx + rad, ry); c.lineTo(rx + rw - rad, ry);
+    c.quadraticCurveTo(rx + rw, ry, rx + rw, ry + rad); c.lineTo(rx + rw, ry + rh - rad);
+    c.quadraticCurveTo(rx + rw, ry + rh, rx + rw - rad, ry + rh); c.lineTo(rx + rad, ry + rh);
+    c.quadraticCurveTo(rx, ry + rh, rx, ry + rh - rad); c.lineTo(rx, ry + rad);
+    c.quadraticCurveTo(rx, ry, rx + rad, ry); c.closePath();
+  };
+  c.save(); c.translate(x, y);
+  // Soft warm floor shadow
+  c.fillStyle = 'rgba(92,61,40,.16)';
+  c.beginPath(); c.ellipse(0, 21, 24 - bounce * .4, 5.5, 0, 0, Math.PI * 2); c.fill();
+  c.translate(0, bounce); c.rotate(tilt);
+  // Cream gift box body
+  rr(-21, -7, 42, 26, 7); c.fillStyle = '#fff4e0'; c.fill();
+  // Soft pastel blush stripes on box body
+  c.save(); c.clip();
+  c.fillStyle = '#fde2dc';
+  c.fillRect(-15, -7, 6, 26); c.fillRect(9, -7, 6, 26);
+  c.restore();
+  rr(-21, -7, 42, 26, 7); c.strokeStyle = '#5c3d28'; c.lineWidth = 2; c.stroke();
+  // Vertical butter-gold satin ribbon on body
+  c.fillStyle = '#f8cf5c'; c.fillRect(-5, -7, 10, 26);
+  c.strokeStyle = '#c48b28'; c.lineWidth = 1.1; c.strokeRect(-5, -7, 10, 26);
+  // Plump strawberry-pink gift lid overhanging body slightly
+  rr(-24, -17, 48, 12, 6); c.fillStyle = '#f5958c'; c.fill();
+  c.fillStyle = 'rgba(255,255,255,.32)'; rr(-20, -15, 22, 3.5, 2); c.fill();
+  c.fillStyle = '#f8cf5c'; c.fillRect(-5, -17, 10, 12);
+  rr(-24, -17, 48, 12, 6); c.strokeStyle = '#5c3d28'; c.lineWidth = 2; c.stroke();
+  // Puffy butter-gold bow on top
+  c.fillStyle = '#f8cf5c'; c.strokeStyle = '#5c3d28'; c.lineWidth = 1.8;
+  for (const s of [-1, 1]) {
+    c.beginPath(); c.moveTo(0, -17);
+    c.bezierCurveTo(s * 6, -29, s * 18, -28, s * 14, -18);
+    c.bezierCurveTo(s * 12, -14, s * 4, -15, 0, -17);
+    c.fill(); c.stroke();
+  }
+  c.beginPath(); c.arc(0, -18, 4.2, 0, Math.PI * 2); c.fillStyle = '#ffe285'; c.fill(); c.stroke();
+  // Soft twinkling golden 4-point sparkles (no harsh black outlines)
+  for (const [sx, sy, ph] of [[-28, -16, 0], [29, -8, 1.8], [22, -24, 3.2]]) {
+    const r = 3.2 + Math.sin(t * 4.5 + ph) * 1.4;
+    c.save(); c.translate(sx, sy); c.fillStyle = '#f8cf5c';
+    c.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4, rad = i % 2 ? r * .32 : r;
+      if (i === 0) c.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      else c.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    c.closePath(); c.fill(); c.restore();
+  }
   c.restore();
 }
 
