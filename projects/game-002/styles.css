@@ -462,12 +462,12 @@ button:focus-visible,#title-art:focus-visible,#home-room:focus-visible{outline:3
 .hud{height:calc(140px + env(safe-area-inset-top,0px));min-height:140px}.hud>.rank-title{display:none}.hud .bill-row{margin-top:12px}.stage{top:calc(140px + env(safe-area-inset-top,0px))}
 .title-meta{padding:8px 10px 0;gap:6px;flex:none;align-items:center}
 .title-nav,.title-balances{display:flex;align-items:center;gap:6px;min-width:0}
-.title-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;height:48px;padding:0;border:0;background:transparent;box-shadow:none}
-.title-nav small{font-size:10px}.title-balances{flex:1;justify-content:center;flex-wrap:wrap;gap:2px}
+.title-nav button,.title-tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;height:48px;padding:0;border:0;background:transparent;box-shadow:none}
+.title-nav small,.title-tools small{font-size:10px}.title-balances{flex:1;justify-content:center;flex-wrap:wrap;gap:2px}
 .title-wallet-pill,#title-stamina{display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;border:1px solid #b59b78;border-radius:24px;background:#fff8e7;padding:4px 7px;font-size:13px}
 .title-wallet-pill{min-width:80px;max-width:100%}.title-wallet-pill b{overflow:hidden;text-overflow:ellipsis}.title-balances .doodle-icon{width:19px;height:19px;flex-shrink:0}
 #title-stamina{min-height:44px;border:0;background:transparent;padding:0 5px}
-#title-music{display:none}.title-tools{flex-shrink:0}.title-age{padding:5px}
+#title-music{display:none}.title-tools{flex-shrink:0;display:flex;align-items:center}.title-age{padding:2px 5px;font-size:10px}
 #title-rank{align-self:center;margin:3px 0 0;padding:2px 8px;border:0;background:transparent;color:#674d38;font-size:11px}
 #title-art{margin:8px 0 16px;min-height:0;max-height:100%;object-fit:contain}
 .title-ground{padding-top:8px;background:#f1e1bc}.title-inner{overflow:hidden}

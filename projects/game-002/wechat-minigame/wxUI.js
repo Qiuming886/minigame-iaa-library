@@ -124,13 +124,13 @@ export class WxUI {
     paper?.addColorStop(0,'#fffaf0');paper?.addColorStop(.58,'#faf0d7');paper?.addColorStop(1,'#f1e1bc');
     c.fillStyle=paper||'#faf0d7';c.fillRect(0,0,w,a.height);
     c.fillStyle='rgba(156,130,102,0.08)';for(let row=27;row<a.height;row+=28)c.fillRect(0,row,w,1);
-    this.button('title-settings','',10,y,44,48,()=>a.titleShortcut('settings'),{plain:true});this.text('设置',32,y+40,10,P.soft,'center');
-    this.button('title-roadmap','',62,y,44,48,()=>a.titleShortcut('roadmap'),{plain:true});this.text('路线图',84,y+40,10,P.soft,'center');
-    const walletWidth=Math.max(78,w-242);
-    this.rounded(114,y+4,walletWidth,40,20,P.pale,'#b59b78');drawIcon(c,'coin',119,y+14,20);
-    this.text(`¥${money(a.model.state.wallet)}`,143,y+24,14,P.ink,'left',walletWidth-32);
-    this.button('title-stamina',a.model.state.stamina+'/5',w-120,y,70,48,()=>a.titleShortcut('stamina'),{size:13});
-    this.text('8+',w-26,y+24,13,P.ink,'center');
+    this.button('title-roadmap','',10,y,44,48,()=>a.titleShortcut('roadmap'),{plain:true});this.text('路线图',32,y+40,10,P.soft,'center');
+    this.text('8+',68,y+24,11,P.soft,'center');
+    const walletWidth=Math.max(78,w-218);
+    this.rounded(86,y+4,walletWidth,40,20,P.pale,'#b59b78');drawIcon(c,'coin',91,y+14,20);
+    this.text(`¥${money(a.model.state.wallet)}`,115,y+24,14,P.ink,'left',walletWidth-32);
+    this.button('title-stamina',a.model.state.stamina+'/5',w-128,y,68,48,()=>a.titleShortcut('stamina'),{size:13});
+    this.button('title-settings','',w-54,y,44,48,()=>a.titleShortcut('settings'),{plain:true});this.text('设置',w-32,y+40,10,P.soft,'center');
     this.text(copy.badge,w/2,y+62,12,'#674d38','center',w-110);
     // The compact music control is in Settings; retain its native action ID there.
     const logoWidth=Math.min(w-20,h<580?230:350),logoY=y+74;
