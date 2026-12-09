@@ -1,7 +1,7 @@
 import { drawIcon } from './src/icons.js';
 import { drawTitleLogo } from './src/titleLogo.js';
 import { TITLE_CAST } from './src/titleView.js';
-import { doodle, drawBountyPig, drawHamster, drawMergePig, drawPigPreview, drawWeaponPreview, drawTitleArt, TITLE_ART, titleRunnerPose } from './src/doodleStage.js';
+import { doodle, drawBountyPig, drawHamster, drawMergePig, drawPigPreview, drawWeaponPreview, drawTitleArt, TITLE_ART, titleRunnerPose, titleRoomLayout } from './src/doodleStage.js';
 import { drawParcelBox, drawResultHero, drawHomeUnlockPreview, drawRoomShell, drawDirtMarks, drawPoop, drawSnack, drawBathBubble, drawBroomSweep, drawFurniture, drawBathtubBack, drawBathtubFront, drawBathTowel } from './src/homeArt.js';
 import { drawRoadmapMap } from './src/roadmapView.js';
 import { roadmapFor } from './src/progression.js';
@@ -45,7 +45,9 @@ export class WxUI {
     else if(card&&fill===UI.tint&&!id.startsWith('furniture-'))fill=UI.card;
     const dy=pressed?3:0,radius=close?22:primary||video||id.startsWith('perk-')?14:12;
     c.save();if(disabled)c.globalAlpha*=.52;
-    if(title){
+    if(id==='stamina'){
+      this.rounded(x,y+5,w,34,17,pressed?UI.tint:UI.paper,UI.border,1.5);
+    }else if(title){
       // Preserve hub hit rectangles while keeping the stamina pill airy.
       if(id==='title-stamina')this.rounded(x,y+5,w,34,17,pressed?UI.tint:UI.paper,UI.border,1.5);
       else if(!plain)tear(c,x,y,w,h,pressed?P.gold:P.pale,P.ink,Math.floor(x+y)+123);
@@ -60,7 +62,8 @@ export class WxUI {
     }
     icon ||= ({'back-title':'back','settings-open':'gear','title-settings':'gear','title-roadmap':'map','title-stamina':'bolt','settings-music':a.audio.muted?'muted':'music',home:'home','title-home':'home','title-album':'book','title-checkin':'gift',roadmap:'map','result-back-title':'home','result-home':'home','result-album':'book',checkin:'gift',stamina:'bolt',mute:a.audio.muted?'muted':'music','title-music':a.audio.muted?'muted':'music','perk-all':'video','double-earnings':'video',extend:'video','stamina-ad':'video','checkin-double':'video','rent-double':'video',scoop:'broom',bath:'tub',feed:'apple','rename-custom':'pen',paw:'paw',shock:'grass',blast:'bolt'})[id];
     const perk=id.startsWith('perk-')&&!video,iconSize=perk?28:20;
-    if(icon)drawIcon(c,icon,x+(label?(perk?16:7):(w-iconSize)/2),y+dy+(h-iconSize)/2-(plain?6:0),iconSize);
+    if(id==='stamina'||id==='title-stamina')this.badgeIcon('bolt',x+5,y+(h-24)/2);
+    else if(icon)drawIcon(c,icon,x+(label?(perk?16:7):(w-iconSize)/2),y+dy+(h-iconSize)/2-(plain?6:0),iconSize);
     const parts=label.split('\n');parts.forEach((part,i)=>{
       const color=title?P.ink:primary?UI.paper:danger?UI.danger:disabled?UI.soft:i&&id.startsWith('upgrade-')?'#c9493b':i?UI.soft:UI.ink;
       this.text(part,perk?x+56:x+w/2+(icon?11:0),y+dy+h/2+(i-(parts.length-1)/2)*18,i?12:size,color,perk?'left':'center',w-(perk?72:icon?35:10),title?700:i?700:primary||video||perk?900:800);
@@ -120,35 +123,24 @@ export class WxUI {
   }
   title(){
     const a=this.a,w=a.width,h=a.bottom-a.safeTop,y=a.safeTop,copy=titleCopy(a.model.state),c=this.c;
-    const sky=c.createLinearGradient(0,0,0,a.height);
-    sky.addColorStop(0,'#d7effb');sky.addColorStop(.3,'#eaf6fc');sky.addColorStop(.62,'#fff3e4');sky.addColorStop(1,'#dff0cf');
-    c.fillStyle=sky;c.fillRect(0,0,w,a.height);
+    const logoWidth=Math.min(w-32,h<580?210:270),logoY=y+68;
+    const playY=a.bottom-170,layout=titleRoomLayout(w,a.height,playY-8),scale=layout.scale;
+    layout.windowTop=(logoY+logoWidth*138/340+8)/scale;
+    drawTitleArt(c,a.elapsed,a.reducedMotion,a.titlePokes,w,a.model,drawRoomShell,layout);
+    const shade=c.createLinearGradient(0,playY-30,0,a.height);
+    shade.addColorStop(0,'rgba(92,53,34,0)');shade.addColorStop(1,'rgba(92,53,34,0.12)');
+    c.fillStyle=shade;c.fillRect(0,playY-30,w,a.height-playY+30);
     this.button('title-roadmap','',10,y,52,44,()=>a.titleShortcut('roadmap'),{plain:true});this.text('路线',36,y+38,10,UI.soft,'center');
     if(a.model.starChestReady||a.model.leaderboardAttention)blob(c,54,y+7,4.5,4.5,P.red,null,2810);
     const walletX=68,walletW=Math.max(82,w-202);
-    this.rounded(walletX,y+5,walletW,34,17,UI.paper,UI.border,1.5);drawIcon(c,'coin',walletX+8,y+12,20);
+    this.rounded(walletX,y+5,walletW,34,17,UI.paper,UI.border,1.5);this.badgeIcon('coin',walletX+6,y+10);
     this.text(`¥${money(a.model.state.wallet)}`,walletX+32,y+22,15,UI.ink,'left',walletW-40);
     this.button('title-stamina',a.model.state.stamina+'/5',w-128,y,66,44,()=>a.titleShortcut('stamina'),{size:13});
     this.button('title-settings','',w-58,y,48,44,()=>a.titleShortcut('settings'),{plain:true});this.text('设置',w-34,y+38,10,UI.soft,'center');
     this.text(`${copy.badge} · 8+`,w/2,y+58,11,UI.soft,'center',w-40);
     // The compact music control is in Settings; retain its native action ID there.
-    const logoWidth=Math.min(w-20,h<580?230:350),logoY=y+74;
     drawTitleLogo(c,(w-logoWidth)/2,logoY,logoWidth,a.elapsed,a.reducedMotion);
-    const playY=a.bottom-162,artY=logoY+logoWidth*132/340+8;
-    const scale=Math.min(w/TITLE_ART.width,Math.max(0,playY-48-artY)/360),artX=(w-TITLE_ART.width*scale)/2;
-    c.save();c.translate(artX,artY);c.scale(scale,scale);drawTitleArt(c,a.elapsed,a.reducedMotion,a.titlePokes,TITLE_ART.width);c.restore();
-    const meadow=c.createLinearGradient(0,playY-68,0,a.height);
-    meadow.addColorStop(0,'rgba(215,235,197,0)');meadow.addColorStop(.2,'#d8ecc6');meadow.addColorStop(1,'#cbe4b6');
-    c.fillStyle=meadow;c.fillRect(0,playY-68,w,a.height-playY+68);
-    c.beginPath();c.moveTo(-12,playY+2);c.bezierCurveTo(w*.22,playY-42,w*.78,playY-42,w+12,playY+2);
-    c.lineTo(w+12,a.height);c.lineTo(-12,a.height);c.closePath();c.fillStyle='#d3e8c0';c.fill();
-    c.beginPath();c.moveTo(-12,playY+2);c.bezierCurveTo(w*.22,playY-42,w*.78,playY-42,w+12,playY+2);c.strokeStyle='#8c6a4a';c.lineWidth=1.6;c.stroke();
-    for(const [dx,dy] of [[24,20],[w-27,34],[45,85],[w-43,99]]){
-      const fy=playY+dy;line(c,dx,fy,dx-1,fy+10,'#91b27b',1.2,805,.3);
-      for(let i=0;i<5;i++){const angle=i*Math.PI*2/5;blob(c,dx+Math.cos(angle)*3,fy+Math.sin(angle)*3,2,2.5,'#fffaf0',null,806+i);}
-      blob(c,dx,fy,1.8,1.8,'#ffd666',null,812);
-    }
-    for(const runner of TITLE_CAST){const p=titleRunnerPose(runner,a.elapsed,a.reducedMotion,a.titlePokes),size=Math.max(44,p.r*1.6*scale);a.hits.push({id:'title-poke-'+p.kind,x:artX+p.x*scale-size/2,y:artY+p.y*scale-size/2,w:size,h:size,action:()=>a.pokeTitle(p.kind)});}
+    for(const runner of TITLE_CAST){const p=titleRunnerPose(runner,a.elapsed,a.reducedMotion,a.titlePokes),size=Math.max(44,p.r*1.6*scale);a.hits.push({id:'title-poke-'+p.kind,x:p.x*scale-size/2,y:(layout.castY+p.y)*scale-size/2,w:size,h:size,action:()=>a.pokeTitle(p.kind)});}
     const pressed=a.pointer?.hit?.id==='title-play'&&!a.pointer.cancelled,pulse=a.reducedMotion||pressed?1:1+Math.sin(a.elapsed*2.8)*.03;
     const cx=w/2,cy=playY+34,pw=242,ph=66;
     c.save();c.translate(cx,cy+(pressed?5:0));c.scale(pulse,2-pulse);
@@ -172,9 +164,12 @@ export class WxUI {
     a.hits.push({id:'title-play',x:cx-pw/2,y:cy-ph/2,w:pw,h:ph,action:()=>a.playFromTitle()});
     [['home','涂鸦小屋','home'],['album','小猪图鉴','book'],['checkin','福利签到','gift']].forEach(([id,label,icon],i)=>{
       const sx=cx+(i-1)*82,sy=a.bottom-40;
-      c.beginPath();c.arc(sx,sy+3,24,0,Math.PI*2);c.fillStyle='#c5b18b';c.fill();
-      c.beginPath();c.arc(sx,sy,24,0,Math.PI*2);c.fillStyle=[P.pale,'#fff3d1','#fce6e2'][i];c.fill();c.strokeStyle='#8c6a4a';c.lineWidth=1.8;c.stroke();
-      drawIcon(c,icon,sx-12,sy-12,24);this.text(label,sx,sy+34,11.5,'#6e4b32','center',74);
+      c.save();c.shadowColor='rgba(92,53,34,0.16)';c.shadowBlur=12;c.shadowOffsetY=6;
+      c.beginPath();c.arc(sx,sy+4,26,0,Math.PI*2);c.fillStyle='#9c7b58';c.fill();c.restore();
+      c.beginPath();c.arc(sx,sy,24,0,Math.PI*2);c.fillStyle=[P.pale,'#fff3d1','#fce6e2'][i];c.fill();c.strokeStyle='#fffaf0';c.lineWidth=4;c.stroke();
+      drawIcon(c,icon,sx-12,sy-12,24);
+      for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]])this.text(label,sx+dx,sy+34+dy,11.5,'#fffaf0','center',74);
+      this.text(label,sx,sy+34,11.5,'#6e4b32','center',74);
       if(id==='home'&&a.model.homeAttention||id==='checkin'&&a.model.dailyAttention||id==='album'&&a.model.albumAttention){c.beginPath();c.arc(sx+19,sy-18,4.5,0,Math.PI*2);c.fillStyle=P.red;c.fill();}
       if(id==='home'){
         if(!a.model.isHomeUnlocked){this.rounded(sx-29,sy+10,58,19,6,P.pale,'#8c6a4a');this.text('2关解锁',sx,sy+20,11,P.soft,'center');}
@@ -186,6 +181,10 @@ export class WxUI {
       }
       a.hits.push({id:'title-'+id,x:sx-24,y:sy-24,w:48,h:62,action:()=>{a.audio.play('uiClick');a.titleShortcut(id);}});
     });
+  }
+  badgeIcon(kind,x,y){
+    const c=this.c;c.save();c.shadowColor='rgba(156,123,88,.3)';c.shadowBlur=4;c.shadowOffsetY=2;
+    drawIcon(c,kind,x,y,24);c.restore();
   }
   rounded(x,y,w,h,r,fill,stroke=null,lineWidth=1.5){
     const c=this.c,[tl,tr,br,bl]=(Array.isArray(r)?r:[r,r,r,r]).map(v=>Math.min(v,w/2,h/2));
@@ -233,7 +232,7 @@ export class WxUI {
     this.button('back-title','',10,y,52,44,()=>a.backToTitle(),{plain:true});this.text('首页',36,y+38,10,UI.soft,'center');
     const walletX=68,walletW=Math.max(82,w-202),bump=a.reducedMotion?1:1+.22*Math.max(0,1-(a.elapsed-(a.walletBump??-10))/.28);
     this.rounded(walletX,y+5,walletW,34,17,UI.paper,UI.border,1.5);
-    this.c.save();this.c.translate(walletX+18,y+22);this.c.scale(bump,bump);drawIcon(this.c,'coin',-10,-10,20);this.c.restore();
+    this.c.save();this.c.translate(walletX+18,y+22);this.c.scale(bump,bump);this.badgeIcon('coin',-12,-12);this.c.restore();
     this.text(`¥${money(s.wallet)}`,walletX+32,y+22,15,UI.ink,'left',walletW-40);
     this.button('stamina',s.stamina+'/5',w-128,y,66,44,()=>a.open('stamina'),{size:13});
     this.button('settings-open','',w-58,y,48,44,()=>a.open('settings'),{plain:true});this.text('设置',w-34,y+38,10,UI.soft,'center');

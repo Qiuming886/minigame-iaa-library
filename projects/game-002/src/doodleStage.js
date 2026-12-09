@@ -148,11 +148,12 @@ export function drawPigPreview(c,type,unlocked,x=0,y=0,scale=1){
   }finally{c.restore();boil=previousBoil;}
 }
 
-// Drawing and hit testing share the same curved horizon on both hosts.
+// The same floor poses drive drawing, pointer mapping and native hit targets.
 export const TITLE_ART = Object.freeze({width:360,height:400});
+// Kept for older art consumers; the title no longer draws a wheel.
 export const TITLE_EARTH = Object.freeze({x:180,y:252,r:162});
 export const TITLE_RUNNERS = Object.freeze([
-  {kind:'pink',x:156,y:68,r:34}, {kind:'gold',x:224,y:74,r:36}, {kind:'hamster',x:96,y:96,r:28}
+  {kind:'pink',x:173,y:274,r:34}, {kind:'gold',x:272,y:260,r:36}, {kind:'hamster',x:81,y:284,r:28}
 ]);
 export function titleRunnerPose(runner,time=0,reducedMotion=false,pokes={}){
   const age=time-(pokes[runner.kind]??-Infinity),active=age>=0&&age<1.1;
@@ -160,139 +161,62 @@ export function titleRunnerPose(runner,time=0,reducedMotion=false,pokes={}){
   const bob=reducedMotion?0:Math.abs(Math.sin(time*9+runner.x))*3.5;
   return {...runner,y:runner.y-bob-hop,age:active?age:null};
 }
-const TITLE_BILLS = Object.freeze(['奶茶 ¥28','房租 ¥2,500','宵夜 ¥68','外卖 ¥45','咖啡 ¥32','花呗 ¥888','猫粮 ¥120','水电 ¥160']);
-function titleSky(c,t){
-  // Quiet, open silhouettes sit at the edges so the running trio stays prominent.
-  for(const [i,x,y,scale] of [[0,39,29,.85],[1,292,20,1],[2,28,102,.7],[3,320,93,.8]]){
-    c.save();c.translate(x+Math.sin(t*.13+i*1.8)*9,y);c.scale(scale,scale);
-    c.beginPath();c.moveTo(-25,6);c.bezierCurveTo(-38,0,-29,-13,-18,-10);
-    c.bezierCurveTo(-20,-29,5,-30,10,-16);c.bezierCurveTo(25,-24,37,-9,29,-1);
-    c.bezierCurveTo(43,13,13,15,3,12);c.bezierCurveTo(-9,16,-24,16,-25,6);c.closePath();
-    c.fillStyle='#fffdf8';c.fill();c.strokeStyle='#c7b6a4';c.lineWidth=1.2;c.stroke();
-    wobblyBlob(c,-12,8,9,2,'#fbe3e5',null,502+i);wobblyBlob(c,15,7,7,2,'#fbe3e5',null,506+i);c.restore();
-  }
-  // A buttery sun, with a cream highlight and faint hand-drawn rays.
-  wobblyBlob(c,273,50,14,14,'#f7dc83','#d6bfa1',510,'oval',1.1);
-  wobblyBlob(c,269,46,4,3,'#fffdf6',null,511);
-  for(let i=0;i<7;i++){const a=i*TAU/7;wobblyLine(c,273+Math.cos(a)*19,50+Math.sin(a)*19,273+Math.cos(a)*23,50+Math.sin(a)*23,'#e7c77d',1,512+i,.3);}
-  c.beginPath();c.moveTo(0,169);c.bezierCurveTo(53,118,101,129,184,188);c.bezierCurveTo(255,133,307,135,360,170);c.lineTo(360,400);c.lineTo(0,400);c.closePath();titleHillFill(c,'#d7ebc5');
-  c.beginPath();c.moveTo(0,199);c.bezierCurveTo(75,154,126,195,199,201);c.bezierCurveTo(263,157,314,149,360,182);c.lineTo(360,400);c.lineTo(0,400);c.closePath();titleHillFill(c,'#c7e2b3');
-  titleCottage(c,28,143,false);titleCottage(c,332,148,true);
-  for(let i=0;i<8;i++){
-    const x=20+i*45+Math.sin(t*.18+i)*8,y=22+(i*43)%137+Math.sin(t*.23+i*2)*7;
-    c.save();c.translate(x,y);c.rotate(Math.sin(t*.2+i)*.7);
-    c.beginPath();c.moveTo(0,-4);c.bezierCurveTo(8,-6,7,4,0,6);c.bezierCurveTo(-5,1,-5,-2,0,-4);c.fillStyle='#ffb7c9';c.globalAlpha=.72;c.fill();c.restore();
-  }
-  for(const [i,x,y] of [[0,18,73],[1,263,18],[2,344,126],[3,113,14]]){
-    c.save();c.globalAlpha=.5+Math.sin(t*.8+i)*.15;star(c,x,y+Math.sin(t*.3+i)*3,3+i%2,'#f4cd58','#d6b37b',520+i);c.restore();
-  }
+// Room architecture grows vertically; residents and furniture retain their aspect ratio.
+export function titleRoomLayout(width,height,dockTop=height){
+  const scale=width/TITLE_ART.width;
+  const floorY=Math.min(height*.49,dockTop-110*scale)/scale;
+  return {scale,height:height/scale,floorY,castY:floorY-209};
 }
-function titleHillFill(c,color){
-  // Feather the responsive canvas edges into the sky using portable Canvas
-  // primitives, including on hosts without gradient support.
-  c.save();c.clip();c.fillStyle=color;c.fillRect(60,0,240,TITLE_ART.height);
-  for(let i=0;i<15;i++){
-    c.globalAlpha=(i+.5)/15;c.fillRect(i*4,0,4,TITLE_ART.height);c.fillRect(356-i*4,0,4,TITLE_ART.height);
+const titleWindowScale=({floorY=209,windowTop=0})=>Math.max(.3,Math.min(.75,(floorY-windowTop-12)/111));
+export function drawCozyRoom(c,{height=400,floorY=209,windowTop=0,wallPaint=null,floorPaint=null}={}){
+  c.save();
+  c.fillStyle='#fff1d6';c.fillRect(0,0,360,height);
+  if(wallPaint)wallPaint();
+  c.fillStyle='#ddc6a2';c.fillRect(0,floorY,360,height-floorY);
+  if(floorPaint)floorPaint();
+  else for(let y=floorY+24,row=0;y<height;y+=32,row++){
+    wobblyLine(c,0,y,360,y,'#b69d7a',.8,800+row);
+    for(let x=30+(row%2)*54;x<360;x+=108)wobblyLine(c,x,y-32,x,y,'#b69d7a',.7,820+row+x);
   }
+  // Cocoa skirting and a sunlit casement below the title's quiet wall area.
+  wobblyLine(c,0,floorY,360,floorY,'#a9815c',5,850);
+  wobblyLine(c,0,floorY-4,360,floorY-4,'#fffaf0',2,851);
+  const windowScale=titleWindowScale({floorY,windowTop});
+  c.save();c.translate(180,floorY-12-111*windowScale);c.scale(windowScale/.75,windowScale);c.translate(-180,0);
+  const wy=0;
+  tear(c,124,wy,112,108,'#fffaf0','#9c7b58',852);
+  tear(c,132,wy+7,96,92,'#d6e6d8','#9c7b58',853);
+  wobblyBlob(c,209,wy+25,11,11,'#f4cd58',null,854);
+  wobblyBlob(c,159,wy+31,18,5,'#fffdf6',null,855);
+  wobblyBlob(c,174,wy+80,42,17,'#a2bea2',null,856);
+  wobblyLine(c,180,wy+5,180,wy+101,'#9c7b58',2,857);
+  wobblyLine(c,129,wy+53,232,wy+53,'#9c7b58',2,858);
+  tear(c,119,wy+103,123,8,'#cba477','#9c7b58',859);
+  c.restore();
+  wobblyBlob(c,185,floorY+81,112,35,'#c4d9be','#9c7b58',860,'oval',1.4);
+  wobblyBlob(c,185,floorY+81,103,28,null,'#fffaf0',861,'oval',2);
+  for(let i=0;i<9;i++)wobblyLine(c,106+i*19,floorY+105,104+i*19,floorY+112,'#fffaf0',2,862+i);
+  // A starter plant is part of the house, even before the shop unlocks.
+  tear(c,303,floorY-10,29,27,'#d59c7d','#9c7b58',880);
+  wobblyLine(c,318,floorY-9,318,floorY-62,'#6d8057',2,881);
+  for(let i=0;i<4;i++)wobblyBlob(c,318+(i%2?9:-9),floorY-25-i*11,12,6,'#a2bea2','#6d8057',882+i,'oval',1);
   c.restore();
 }
-function titleCottage(c,x,y,shop){
-  c.save();c.translate(x,y);c.lineJoin='round';
-  // Small windows, pig-ear roof or scalloped striped awning, all local strokes.
-  tear(c,-19,-25,38,30,shop?'#fff3d8':'#fce1df','#b59a7e',525);
-  if(shop){
-    tear(c,-22,-33,44,12,'#fffaf0','#b59a7e',526);
-    for(let i=0;i<4;i++){
-      c.fillStyle='#f4aba4';c.fillRect(-20+i*11,-32,5,10);
-      wobblyBlob(c,-17+i*11,-20,5,3,i%2?'#fffaf0':'#f4aba4','#b59a7e',527+i,'oval',.6);
-    }
-    wobblyLine(c,7,-39,7,-46,'#b59a7e',1.5,532,.2);
-    tear(c,1,-43,12,10,'#f4d9a8','#b59a7e',533);
-    for(let i=0;i<3;i++)wobblyBlob(c,4+i*3,-36,1,1,'#8c6a4a',null,534+i);
-  }else{
-    c.beginPath();c.moveTo(-24,-25);c.lineTo(-15,-44);c.lineTo(-7,-36);c.quadraticCurveTo(0,-41,8,-36);c.lineTo(16,-44);c.lineTo(24,-25);c.closePath();c.fillStyle='#efb4b5';c.fill();c.strokeStyle='#b59a7e';c.lineWidth=1.3;c.stroke();
-    wobblyBlob(c,0,-27,7,4,'#ffc7cd','#b59a7e',537,'oval',.7);
-    for(const dx of [-2,2])wobblyBlob(c,dx,-27,1,1,'#b59a7e',null,538);
+function titleSunlight(c,t,{height=400,floorY=209,windowTop=0}={}){
+  const ws=titleWindowScale({floorY,windowTop}),top=floorY-12-104*ws;
+  c.save();c.fillStyle='rgba(255, 240, 185, 0.22)';
+  for(const [start,width] of [[133,35],[184,39]]){
+    const x=180+(start-180)*ws/.75,w=width*ws/.75;
+    c.beginPath();c.moveTo(x,top);c.lineTo(x+w,top);
+    c.lineTo(x+w+115,Math.min(height,floorY+170));c.lineTo(x+70,Math.min(height,floorY+170));c.closePath();c.fill();
   }
-  tear(c,-4,-12,9,17,'#e3c7a3','#b59a7e',539);
-  for(const dx of [-12,13]){wobblyBlob(c,dx,-13,4,5,'#e0f0ef','#b59a7e',540+dx,'oval',.7);}
-  c.restore();
-}
-function titleReceiptDoodle(c,kind,seed){
-  if(kind==='coin'){coin(c,0,0,8,P,seed);return;}
-  c.save();c.rotate(-.12);
-  // Tiny boba / coffee cups printed between the bill's ruled lines.
-  tear(c,-9,-8,18,20,kind==='boba'?'#f1d9ad':'#fff8e7',P.soft,seed);
-  wobblyLine(c,-10,-9,10,-9,P.ink,1.4,seed+1,.4);
-  if(kind==='boba'){
-    wobblyLine(c,3,-4,6,-18,P.red,2,seed+2,.3);
-    for(const [i,x,y] of [[0,-4,5],[1,4,5],[2,0,9]])wobblyBlob(c,x,y,1.5,1.5,P.ink,null,seed+3+i);
-  }else{
-    wobblyBlob(c,12,-1,5,6,null,P.soft,seed+3,'oval',1.2);
-    wobblyLine(c,-4,-14,-1,-19,P.soft,1,seed+4,.7);
-    wobblyLine(c,3,-14,6,-20,P.soft,1,seed+5,.7);
+  for(let i=0;i<12;i++){
+    const x=118+(i*47)%205+Math.sin(t*.35+i)*6,y=floorY-102+(i*29)%204+Math.sin(t*.5+i)*7;
+    c.globalAlpha=.38+Math.sin(t*.7+i)*.16;
+    if(i%4===0)star(c,x,y,2.5,'#fffaf0','#e4bd76',900+i);
+    else wobblyBlob(c,x,y,1.5,1.5,'#fffaf0',null,900+i);
   }
   c.restore();
-}
-function titleBillWheel(c,t){
-  const {x,y,r}=TITLE_EARTH;
-  c.save();c.beginPath();c.arc(x,y,r+5,0,TAU);c.strokeStyle='rgba(255,250,230,.75)';c.lineWidth=12;c.shadowColor='#fff0cc';c.shadowBlur=18;c.stroke();c.restore();
-  c.save();c.translate(x,y);c.rotate(-t*.16);
-  // Alternating shallow teeth keep the silhouette circular, like torn receipt paper.
-  c.beginPath();
-  for(let i=0;i<144;i++){
-    const a=-Math.PI/2+i*TAU/144,rr=r-(i%2?3:0)+Math.sin(a*5)*.55;
-    const px=Math.cos(a)*rr,py=Math.sin(a)*rr;
-    i?c.lineTo(px,py):c.moveTo(px,py);
-  }
-  c.closePath();c.fillStyle='#fffdf4';c.fill();c.strokeStyle=P.ink;c.lineWidth=3;c.lineJoin='round';c.stroke();
-  c.beginPath();
-  for(let i=0;i<=96;i++){
-    const a=i*TAU/96,rr=r-10+Math.sin(a*7)*.6;
-    i?c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):c.moveTo(rr,0);
-  }
-  c.closePath();c.strokeStyle='#e8d8b8';c.lineWidth=2;c.stroke();
-  crayonStipple(c,0,0,r-12,r-12,'#e4c3a5',530,110);
-  for(let i=0;i<8;i++){
-    const a=i*TAU/8;c.beginPath();c.arc(0,0,r-19,a+.06,a+.28);c.strokeStyle=i%2?'#ffe5a0':'#f9d0da';c.lineWidth=5;c.stroke();
-  }
-  for(let i=0;i<48;i++){
-    const a=i*TAU/48,co=Math.cos(a),si=Math.sin(a);
-    wobblyLine(c,co*(r-8),si*(r-8),co*(r-14)-si*3,si*(r-14)+co*3,rgba(P.soft,.16),1.2,540+i,.5);
-  }
-  for(const [i,label] of TITLE_BILLS.entries()){
-    c.save();c.rotate(i*TAU/TITLE_BILLS.length);
-    c.save();c.rotate(Math.PI/8);c.setLineDash([3,5]);
-    wobblyLine(c,0,-62,0,-148,'rgba(156,130,102,0.45)',1,600+i,.55);c.restore();
-    txt(c,label,0,-128,15,P.ink,-.025,610+i,'center');
-    for(let row=0;row<2;row++)wobblyLine(c,-25,-111+row*7,25-row*9,-111+row*7,rgba(P.soft,.22),.8,620+i*2+row,.45);
-    if(i%2===1){
-      c.save();c.translate(0,-82);c.rotate(i%3?-.17:.13);
-      c.strokeStyle=P.red;c.lineWidth=1.2;c.strokeRect(-17,-10,34,20);
-      txt(c,i%3?'待还':'急!',0,0,13,P.red,0,640+i,'center');c.restore();
-    }else{
-      c.save();c.translate(0,-83);titleReceiptDoodle(c,i===0?'boba':i===4?'coffee':'coin',650+i*10);c.restore();
-    }
-    c.restore();
-  }
-  // A faint rubber-stamp hub stays in the paper's rotating coordinate system.
-  c.save();c.rotate(-.14);c.globalAlpha=.22;
-  for(const radius of [49,44]){
-    c.beginPath();c.arc(0,0,radius,0,TAU);c.strokeStyle=P.red;c.lineWidth=radius===49?2:1;c.stroke();
-  }
-  txt(c,'月底账单 · PAID?',0,-4,11,P.red,0,700,'center');
-  wobblyLine(c,-26,10,26,10,P.red,1,701,.5);star(c,0,25,6,P.red,P.red,702);
-  c.restore();c.restore();
-}
-function titleDust(c,runner,t){
-  // Dust stays on the horizon when its runner hops.
-  const ground=TITLE_EARTH.y-Math.sqrt(TITLE_EARTH.r**2-(runner.x-TITLE_EARTH.x)**2);
-  for(let i=0;i<(runner.kind==='pink'?2:1);i++){
-    const drift=(t*2+i*.4)%1;
-    c.save();c.globalAlpha=.5-drift*.25;
-    wobblyBlob(c,runner.x-25-i*11-drift*8,ground-1-drift*4,5+drift*3,3+drift*2,'#fffdf6','#cbb99a',710+i,'oval',.9);
-    c.restore();
-  }
 }
 function titleCoinBurst(c,pose,reducedMotion){
   const age=reducedMotion?.35:pose.age;
@@ -342,14 +266,23 @@ function titleRunnerReaction(c,pose,reducedMotion){
     }
   }
 }
-export function drawTitleArt(c,time=0,reducedMotion=false,pokes={},width=300){
-  const t=reducedMotion?0:time,previousBoil=boil;boil=Math.floor(t*7);c.save();
+// Injecting the room painter keeps homeArt -> doodleStage a one-way dependency.
+// Legacy callers without a model/painter still get a complete furnished starter room.
+export function drawTitleArt(c,time=0,reducedMotion=false,pokes={},width=300,model=null,roomDraw=null,layout={height:400,floorY:209,castY:0}){
+  const t=reducedMotion?0:time,previousBoil=boil;boil=0;c.save();
   try{
     c.scale(width/TITLE_ART.width,width/TITLE_ART.width);
-    titleSky(c,t);titleBillWheel(c,t);
+    if(roomDraw)roomDraw(c,model,{...layout,title:true});else drawCozyRoom(c,layout);
+    titleSunlight(c,t,layout);
+    boil=Math.floor(t*7);
+    c.translate(0,layout.castY);
     const poses=TITLE_RUNNERS.map(r=>titleRunnerPose(r,time,reducedMotion,pokes));
-    for(const runner of TITLE_RUNNERS)titleDust(c,runner,t);
-    for(const pose of poses)titleRunner(c,pose,t);
+    for(const runner of TITLE_RUNNERS)wobblyBlob(c,runner.x,runner.y+27,runner.r*.83,6,'rgba(92,53,34,0.14)',null,710+runner.x);
+    for(const pose of [...poses].sort((a,b)=>a.y-b.y))titleRunner(c,pose,t);
+    if(poses.every(p=>p.age===null)){
+      heart(c,55,244+Math.sin(t*.8)*4,4,'#efb4b5',910);
+      txt(c,'Zzz',300,211+Math.sin(t*.6)*3,11,'#9c7b58',-.08,911,'center');
+    }
     for(const pose of poses)titleRunnerReaction(c,pose,reducedMotion);
   }finally{c.restore();boil=previousBoil;}
 }

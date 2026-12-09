@@ -1,4 +1,4 @@
-import { doodle, drawMergePig, drawHamster } from './doodleStage.js';
+import { doodle, drawMergePig, drawHamster, drawCozyRoom } from './doodleStage.js';
 const {P,tear,txt,wobblyLine:line,wobblyBlob:blob,star,coin,heart}=doodle;
 
 // Logical room coordinates; callers freeze t at zero for reduced motion.
@@ -403,7 +403,16 @@ function drawAbstractFurniture(c,theme,slot){
   }
 }
 
-export function drawRoomShell(c,model){
+export function drawRoomShell(c,model,options={}){
+  if(options.title){
+    const equipped=model?.state?.home?.equipped||{},floorY=options.floorY;
+    drawCozyRoom(c,{...options,
+      wallPaint:equipped.wall?()=>drawWall(c,equipped.wall.split('-')[0],-3,-3,366,floorY+3):null,
+      floorPaint:equipped.floor?()=>drawFloor(c,equipped.floor.split('-')[0],-3,floorY,366,options.height-floorY+3):null});
+    const places={bed:[69,floorY+28,.78],decor:[292,floorY-10,.65],lamp:equipped.lamp==='mansion-lamp'?[61,floorY-60,.8]:[42,floorY-8,.8],major:[285,floorY+32,.8]};
+    for(const slot of ['lamp','decor','bed','major'])if(equipped[slot])drawFurniture(c,equipped[slot],...places[slot]);
+    return;
+  }
   doodle.frame(0);const h=model.state.home;
   c.fillStyle=P.paper;c.fillRect(0,0,360,450);
   // Broad back wall and two narrow side walls open onto a spacious floor.

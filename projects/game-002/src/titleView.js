@@ -1,12 +1,12 @@
 import { resultWon, rankFor, THEMES } from './config.js';
-import { drawTitleArt, TITLE_ART, TITLE_RUNNERS, titleRunnerPose } from './doodleStage.js';
+import { drawTitleArt, TITLE_ART, TITLE_RUNNERS, titleRunnerPose, titleRoomLayout } from './doodleStage.js';
+import { drawRoomShell } from './homeArt.js';
 import { iconSVG } from './icons.js';
 import { titleLogoSVG } from './titleLogo.js';
 
 export function titleCopy(state){
   const stage=state.stage+(state.phase==='settled'&&resultWon(state.result)?1:0);
-  const returning=state.stage>1||state.maxStage>1||state.phase!=='ready'||state.roundPaid||state.total>0;
-  return {badge:`${rankFor(state.stage)} · 第 ${state.stage} 关`,play:returning?'马上开砸！':'开砸！',subtitle:`第 ${stage} 关 · ${THEMES[(stage-1)%THEMES.length].name}`};
+  return {badge:`${rankFor(state.stage)} · 第 ${state.stage} 关`,play:'马上开砸！',subtitle:`第 ${stage} 关 · ${THEMES[(stage-1)%THEMES.length].name}`};
 }
 export const TITLE_CAST=TITLE_RUNNERS;
 export function titleHit(x,y,time=0,reducedMotion=true,pokes={}){return [...TITLE_CAST].reverse().map(p=>titleRunnerPose(p,time,reducedMotion,pokes)).find(p=>Math.hypot(p.x-x,p.y-y)<=p.r)?.kind||null;}
@@ -21,19 +21,15 @@ export class TitleView {
     for(const [id,action] of [['title-settings',settings],['title-roadmap',roadmap],['title-stamina',stamina],['title-play',play],['title-home',home],['title-album',album],['title-welfare',welfare]]){
       $(id).addEventListener('click',()=>{if(this.screen.hidden)return;action?.();});
     }
-    this.canvas.addEventListener('click',e=>{const r=this.canvas.getBoundingClientRect();this.poke(titleHit((e.clientX-r.left)*TITLE_ART.width/r.width,(e.clientY-r.top)*TITLE_ART.height/r.height,performance.now()/1000,!!this.motion?.matches,this.pokes));});
+    this.canvas.addEventListener('click',e=>{const r=this.canvas.getBoundingClientRect();const l=this.layout;if(!l)return;this.poke(titleHit((e.clientX-r.left)*this.logicalWidth/r.width/l.scale,(e.clientY-r.top)*this.logicalHeight/r.height/l.scale-l.castY,performance.now()/1000,!!this.motion?.matches,this.pokes));});
     this.canvas.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.poke(TITLE_CAST[(this.keyPoke??0)%3].kind);this.keyPoke=(this.keyPoke??0)+1;}});
     const dpr=Math.min(2,globalThis.devicePixelRatio||1);this.dpr=dpr;
-    this.canvas.width=TITLE_ART.width*dpr;this.canvas.height=TITLE_ART.height*dpr;this.c=this.canvas.getContext('2d');
-    // Keep the horizon above the controls even on short screens; preserve the hit-map ratio.
-    const fitArt=()=>{
-      const screen=this.screen.getBoundingClientRect(),art=this.canvas.getBoundingClientRect(),ground=this.screen.querySelector('.title-ground').getBoundingClientRect();
-      if(screen.width&&ground.top>art.top)this.canvas.style.width=`${Math.min(screen.width,(ground.top-art.top-16)*TITLE_ART.width/TITLE_ART.height)}px`;
-    };
+    this.c=this.canvas.getContext('2d');
+    const fitArt=()=>{this.frame=-1;this.update(performance.now());};
     if(globalThis.ResizeObserver){
       this.layoutObserver=new globalThis.ResizeObserver(fitArt);
-      for(const el of [this.screen,$('title-heading'),this.screen.querySelector('.title-ground')])this.layoutObserver.observe(el);
-      fitArt();
+      this.layoutObserver.observe(this.screen);
+      const ground=this.screen.querySelector?.('.title-ground');if(ground)this.layoutObserver.observe(ground);
     }
     this.update(0);this.playButton.focus();
   }
@@ -63,10 +59,25 @@ export class TitleView {
     $('title-album-dot').hidden=!this.model.albumAttention;
     $('title-roadmap-dot').hidden=!(this.model.starChestReady||this.model.leaderboardAttention);
     this.updateMusic();
+    const rect=this.canvas.getBoundingClientRect(),width=rect.width||TITLE_ART.width,height=rect.height||TITLE_ART.height;
+    const ground=this.screen.querySelector?.('.title-ground')?.getBoundingClientRect();
+    const dockTop=ground?ground.top-rect.top:height;
+    const layout=titleRoomLayout(width,height,dockTop);
+    // Equipment changes must redraw even when reduced motion has frozen the idle frame.
+    const roomKey=JSON.stringify([width,height,dockTop,s.home.equipped]);
+    if(roomKey!==this.roomKey){this.frame=-1;this.roomKey=roomKey;}
+    this.layout=layout;this.logicalWidth=width;this.logicalHeight=height;
+    if(this.canvas.width!==Math.round(width*this.dpr)||this.canvas.height!==Math.round(height*this.dpr)){
+      this.canvas.width=Math.round(width*this.dpr);this.canvas.height=Math.round(height*this.dpr);
+    }
     const active=Object.values(this.pokes).some(t=>now/1000-t<1.1);
     const frame=this.motion?.matches&&!active?0:Math.floor(now/33);
     if(frame===this.frame)return;this.frame=frame;
-    this.c.save();this.c.scale(this.dpr,this.dpr);this.c.clearRect(0,0,TITLE_ART.width,TITLE_ART.height);
-    drawTitleArt(this.c,now/1000,!!this.motion?.matches,this.pokes,TITLE_ART.width);this.c.restore();
+    this.render(now);
+  }
+  render(now){
+    const {logicalWidth:width,logicalHeight:height,layout}=this;
+    this.c.save();this.c.scale(this.canvas.width/width,this.canvas.height/height);this.c.clearRect(0,0,width,height);
+    drawTitleArt(this.c,now/1000,!!this.motion?.matches,this.pokes,width,this.model,drawRoomShell,layout);this.c.restore();
   }
 }

@@ -17,18 +17,18 @@ const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`);
 const NOW=new Date(2026,11,4,12).getTime();
 
 for(const [platform,draw] of [['H5',drawTitleArt],['WeChat',wxTitleArt]]){
-  test(`V14 ${platform} rolling receipt, complete cast, finite geometry and balanced Canvas`,()=>{
+  test(`V14 ${platform} living room, complete cast, finite geometry and balanced Canvas`,()=>{
     const a=canvasMock().ctx,b=canvasMock().ctx,colors=[];
     Object.defineProperty(a,'fillStyle',{set:v=>colors.push(v),get:()=>colors.at(-1)});
     draw(a,0,false,{},TITLE_ART.width);draw(b,2,false,{},TITLE_ART.width);
-    assert.ok(colors.includes('#fffdf4'));assert.ok(colors.includes('#fffdf6'));
+    assert.ok(colors.includes('#fff1d6'));assert.ok(colors.includes('#fffdf6'));
     for(const color of ['#f295a8','#f4cd58','#f2c98a'])assert.ok(colors.includes(color));
-    assert.notDeepEqual(a.calls,b.calls);assert.ok(b.calls.some(([k,v])=>k==='rotate'&&v===-2*.16),'bill turns counterclockwise');
-    for(const label of ['奶茶 ¥28','房租 ¥2,500'])assert.ok(a.calls.some(([k,v])=>k==='fillText'&&v===label));
-    assert.equal(a.depth,0);assert.equal(b.depth,0);assert.ok(a.calls.some(([k,v])=>k==='fillText'&&v==='¥'));
+    assert.notDeepEqual(a.calls,b.calls);assert.ok(colors.includes('rgba(255, 240, 185, 0.22)'),'sunlight crosses the room');
+    assert.ok(a.calls.some(([k,x,y,w,h])=>k==='fillRect'&&x===0&&y===0&&w===360&&h===400));
+    assert.equal(a.depth,0);assert.equal(b.depth,0);assert.ok(a.calls.some(([k,v])=>k==='fillText'&&v==='Zzz'));
     const legacy=canvasMock().ctx;draw(legacy);assert.ok(legacy.calls.some(([k,x,y])=>k==='scale'&&x===300/360&&y===300/360));
   });
-  test(`V14 ${platform} reduced motion freezes wheel, runners, coins and boiling strokes`,()=>{
+  test(`V14 ${platform} reduced motion freezes room, runners, motes and boiling strokes`,()=>{
     const a=canvasMock().ctx,b=canvasMock().ctx;draw(a,0,true);draw(b,123,true);
     assert.deepEqual(a.calls,b.calls);assert.equal(a.depth,0);assert.equal(b.depth,0);
   });

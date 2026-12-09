@@ -18,14 +18,14 @@ function stage(t,Stage,model){
   const s=new Stage(canvasMock(),{width:360,height:470,dpr:1});s.sync(model.state);t.after(()=>s.destroy());return s;
 }
 for(const [platform,Model,Stage,art] of [['H5',GameModel,DoodleStage,drawTitleArt],['WeChat',WxModel,WxStage,wxArt]]){
-  test(`V15 ${platform} sketchbook receipt horizon and running trio render finite balanced idle frames`,()=>{
+  test(`V15 ${platform} sketchbook room floor and running trio render finite balanced idle frames`,()=>{
     assert.deepEqual(TITLE_ART,{width:360,height:400});assert.deepEqual(TITLE_EARTH,{x:180,y:252,r:162});
     assert.deepEqual(TITLE_RUNNERS.map(r=>r.kind),['pink','gold','hamster']);
     for(const time of [0,2,21,42,63,84]){
       const c=canvasMock().ctx;art(c,time,false,{},360);
-      assert.ok(c.calls.some(([k,x,y])=>k==='translate'&&x===TITLE_EARTH.x&&y===TITLE_EARTH.y));
-      assert.ok(c.calls.some(([k,text])=>k==='fillText'&&text==='月底账单 · PAID?'));
-      assert.ok(c.calls.some(([k,text])=>k==='fillText'&&text==='房租 ¥2,500'));
+      assert.ok(c.calls.some(([k,x,y,w,h])=>k==='fillRect'&&x===0&&y===0&&w===360&&h===400));
+      assert.ok(c.calls.some(([k,text])=>k==='fillText'&&text==='Zzz'));
+      assert.ok(!c.calls.some(([k,text])=>k==='fillText'&&text==='月底账单 · PAID?'));
       assert.equal(c.depth,0);
     }
     const a=canvasMock().ctx,b=canvasMock().ctx;art(a,0,true);art(b,123,true);assert.deepEqual(a.calls,b.calls);
@@ -93,9 +93,9 @@ test('V15 SVG five round path letters wave independently; stamp and stars animat
 });
 test('V15 independent CTA ticket, crescent highlight, coral gradient, ring and single compact title layout',()=>{
   const html=read('index.html'),css=read('styles.css');assert.match(html,/id="title-ticket"[\s\S]*class="cta-ring"[\s\S]*id="title-play"/);
-  assert.match(css,/#title-art\{[^}]*margin:-28px 0 0;flex:none/);assert.doesNotMatch(css,/justify-content:space-between[^}]*\}[^]*\.title-inner h1\{margin:4px 6px/);
+  assert.match(css,/#title-art\{[^}]*position:absolute;inset:0;[^}]*width:100%;height:100%;margin:0/);assert.doesNotMatch(css,/justify-content:space-between[^}]*\}[^]*\.title-inner h1\{margin:4px 6px/);
   assert.match(css,/\.title-play::after\{[^}]*border:1\.4px dashed/);
-  assert.match(css,/\.title-ground\{[^}]*#d8ecc6/);
+  assert.match(css,/\.title-ground\{[^}]*rgba\(92,53,34,\.12\)/);
 });
 test('V15 toast belongs to stage below HUD, and live tutorial has an accessible status',()=>{
   const html=read('index.html'),css=read('styles.css');assert.match(html,/<\/header>\s*<section class="stage"[^>]*>\s*<div class="album-toast" id="toast"/);

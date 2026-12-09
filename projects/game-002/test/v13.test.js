@@ -1,3 +1,4 @@
+import { titleRoomLayout } from '../src/doodleStage.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -51,13 +52,13 @@ test('V13 oink has two warm filtered nasal glides and increasing coin landing pi
 });
 for(const {kind,x,y} of TITLE_CAST)test(`V13 H5 cover poke ${kind}: scaled hit, unlock, sound, does not start round`,async t=>{
   assert.equal(titleHit(x,y),kind);const f=await h5Fixture(t),sounds=[];let unlock=0;t.mock.method(GameAudio.prototype,'unlock',()=>unlock++);t.mock.method(GameAudio.prototype,'play',k=>sounds.push(k));
-  f.el('title-art').dispatch('click',{clientX:x*360/360,clientY:y*470/400});
+  f.el('title-art').dispatch('click',{clientX:x,clientY:y+titleRoomLayout(360,470).castY});
   assert.ok(unlock);assert.ok(sounds.includes(kind==='hamster'?'poke':'oink'));assert.equal(f.el('title-screen').hidden,false);assert.equal(f.state.phase,'ready');assert.equal(f.state.stamina,5);
 });
 test('V13 H5 title music button persists and synchronizes both switches; keyboard cover works',async t=>{
   const f=await h5Fixture(t);f.el('title-music').dispatch('click');assert.equal(f.storage.get('piggy-muted'),'true');assert.match(f.el('mute').innerHTML,/data-icon="muted"/);
   f.el('title-music').dispatch('click');assert.equal(f.storage.get('piggy-muted'),'false');assert.match(f.el('title-music').innerHTML,/data-icon="music"/);
-  assert.match(f.el('title-play').innerHTML,/<b>开砸！<\/b>/);assert.equal(f.el('title-ticket').textContent,'第 1 关 · 涂鸦丛林');
+  assert.match(f.el('title-play').innerHTML,/<b>马上开砸！<\/b>/);assert.equal(f.el('title-ticket').textContent,'第 1 关 · 涂鸦丛林');
   const sounds=[];t.mock.method(GameAudio.prototype,'play',k=>sounds.push(k));f.el('title-art').dispatch('keydown',{key:'Enter'});assert.ok(sounds.includes('oink'));assert.equal(titleHit(0,0),null);
 });
 test('V13 native cover uses all three hit targets and independent music switch',t=>{

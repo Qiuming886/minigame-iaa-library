@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { drawTitleArt, TITLE_ART, TITLE_EARTH, TITLE_RUNNERS, titleRunnerPose, doodle } from '../src/doodleStage.js';
+import { drawTitleArt, TITLE_ART, TITLE_EARTH, TITLE_RUNNERS, titleRunnerPose, titleRoomLayout, doodle } from '../src/doodleStage.js';
 import { drawTitleArt as wxArt, TITLE_EARTH as wxEarth } from '../wechat-minigame/src/doodleStage.js';
 import { titleLogoSVG } from '../src/titleLogo.js';
 import { titleLogoSVG as wxLogo } from '../wechat-minigame/src/titleLogo.js';
@@ -37,7 +37,7 @@ test('V16.1 cast geometry and hit testing follow the trot and hop through their 
   assert.deepEqual(TITLE_ART,{width:360,height:400});
   assert.deepEqual(TITLE_EARTH,{x:180,y:252,r:162});assert.deepEqual(wxEarth,TITLE_EARTH);
   assert.ok(Object.isFrozen(TITLE_ART)&&Object.isFrozen(TITLE_EARTH)&&Object.isFrozen(TITLE_RUNNERS));
-  assert.deepEqual(TITLE_RUNNERS,[{kind:'pink',x:156,y:68,r:34},{kind:'gold',x:224,y:74,r:36},{kind:'hamster',x:96,y:96,r:28}]);
+  assert.deepEqual(TITLE_RUNNERS,[{kind:'pink',x:173,y:274,r:34},{kind:'gold',x:272,y:260,r:36},{kind:'hamster',x:81,y:284,r:28}]);
   for(const r of TITLE_RUNNERS)for(const reduced of [false,true]){
     for(const age of [-.01,0,.1,.3,.8,1.099,1.1,2]){
       const p=titleRunnerPose(r,age,reduced,{[r.kind]:0});
@@ -54,26 +54,21 @@ test('V16.1 cast geometry and hit testing follow the trot and hop through their 
 });
 
 for(const [platform,draw] of [['H5',drawTitleArt],['WeChat',wxArt]]){
-  test(`V16.1 ${platform} receipt wheel, sky and running trio draw with finite balanced Canvas state`,()=>{
+  test(`V16.1 ${platform} warm room and resident trio draw with finite balanced Canvas state`,()=>{
     for(const time of [0,.1,.3,.7,1.099,1.1,123])for(const reduced of [false,true]){
       const c=recording();draw(c,time,reduced,{pink:0,hamster:0,gold:0},360);
       assert.equal(c.depth,0);
-      for(const color of ['#fffdf4','#fffdf6','#e8d8b8','#f295a8','#f2c98a','#f4cd58','#f7dc83'])assert.ok(hasPaint(c,color),color);
-      for(const label of ['奶茶 ¥28','房租 ¥2,500','宵夜 ¥68','外卖 ¥45','咖啡 ¥32','花呗 ¥888','猫粮 ¥120','水电 ¥160','月底账单 · PAID?','急!','待还'])assert.ok(hasText(c,label),label);
+      for(const color of ['#fff1d6','#fffdf6','#ddc6a2','#f295a8','#f2c98a','#f4cd58','rgba(92,53,34,0.14)'])assert.ok(hasPaint(c,color),color);
+      assert.ok(hasPaint(c,'rgba(255, 240, 185, 0.22)'));assert.ok(!hasText(c,'月底账单 · PAID?'));
     }
   });
-  test(`V16.1 ${platform} serrated paper and its eight entries rotate counterclockwise beneath the runners`,()=>{
+  test(`V22 ${platform} complete starter room paints before grounded residents`,()=>{
     for(const time of [0,1,4,123]){
       const c=recording();draw(c,time,false,{},360);
-      const origin=c.calls.findIndex(([op,x,y])=>op==='translate'&&x===180&&y===252);
-      assert.deepEqual(c.calls[origin+1],['rotate',-time*.16]);
-      const edge=c.calls.slice(origin+3,origin+147);
-      assert.equal(edge.length,144);assert.equal(edge[0][0],'moveTo');
-      assert.ok(edge.slice(1).every(([op])=>op==='lineTo'));
-      const radii=edge.map(([,x,y])=>Math.hypot(x,y));
-      for(let i=0;i<radii.length;i++)assert.ok(Math.abs(radii[i]-(i%2?159:162))<.6);
-      assert.ok(c.calls.some(([op,method,color,,width])=>op==='paint'&&method==='stroke'&&color==='#2b2420'&&width===3));
-      assert.equal(c.calls.filter(([op,method,color])=>op==='paint'&&method==='stroke'&&color==='rgba(156,130,102,0.45)').length,8);
+      const origin=c.calls.findIndex(([op,x,y,w,h])=>op==='fillRect'&&x===0&&y===0&&w===360&&h===400);
+      assert.ok(origin>=0);
+      assert.ok(hasPaint(c,'#c4d9be'),'cozy rug');assert.ok(hasPaint(c,'#d59c7d'),'potted plant');
+      assert.equal(c.calls.filter(([op,method,color])=>op==='paint'&&method==='fill'&&color==='rgba(92,53,34,0.14)').length,3);
       for(const r of TITLE_RUNNERS){
         const pose=titleRunnerPose(r,time);
         assert.ok(c.calls.some(([op,x,y],i)=>i>origin&&op==='translate'&&x===pose.x&&y===pose.y),r.kind);
@@ -117,7 +112,7 @@ test('V16 H5 pointer and keyboard smash play hit + oink, reset reactions, and pr
   t.mock.method(GameAudio.prototype,'play',k=>sounds.push(k));
   const poke=TitleView.prototype.poke;t.mock.method(TitleView.prototype,'poke',function(kind){title=this;return poke.call(this,kind);});
   const before=JSON.stringify(f.state);
-  f.el('title-art').dispatch('click',{clientX:156,clientY:68*470/400});assert.deepEqual(sounds,['hit','oink']);
+  f.el('title-art').dispatch('click',{clientX:173,clientY:274+titleRoomLayout(360,470).castY});assert.deepEqual(sounds,['hit','oink']);
   title.pokes.pink=-10;sounds.length=0;
   f.el('title-art').dispatch('keydown',{key:'Enter'});assert.deepEqual(sounds,['hit','oink']);assert.ok(title.pokes.pink>=0);
   assert.equal(JSON.stringify(f.state),before);assert.equal(f.el('title-screen').hidden,false);
@@ -140,15 +135,15 @@ for(const [width,height] of [[320,568],[375,667],[390,844]])for(const reducedMot
       app.update(.3);
     }
     assert.deepEqual(sounds,['hit','oink','poke','oink']);assert.equal(app.model.save(),before);
-    assert.equal(app.c.depth,0);assert.ok(app.c.calls.some(([op,,color])=>op==='addColorStop'&&color==='#d7effb'));
+    assert.equal(app.c.depth,0);assert.ok(app.c.calls.some(([op,,color])=>op==='addColorStop'&&color==='rgba(92,53,34,0.12)'));
   });
 }
 
-test('V16.1 H5 pastel sky, native meadow, accessible description and generated modules are synced',()=>{
+test('V16.1 H5 full-bleed room, native floor, accessible description and generated modules are synced',()=>{
   const css=read('styles.css'),html=read('index.html'),ui=read('wechat-minigame/wxUI.js');
-  assert.match(css,/linear-gradient\(180deg,#d7effb 0%,#eaf6fc 30%,#fff3e4 62%,#dff0cf 100%\)/);
-  assert.match(css,/\.title-ground\{[^}]*#d8ecc6/);
-  assert.match(html,/aria-label="布丁仓鼠、粉猪和皇冠金猪在滚动账单上奔跑；戳小猪跳跃爆金币，逗仓鼠冒爱心/);
-  assert.match(ui,/#d7effb/);
+  assert.match(css,/#title-art\{[^}]*position:absolute;inset:0;[^}]*width:100%;height:100%/);
+  assert.match(css,/\.title-ground\{[^}]*rgba\(92,53,34,\.12\)/);
+  assert.match(html,/aria-label="布丁仓鼠、粉猪和皇冠金猪在阳光涂鸦小屋的木地板上散步；戳小猪跳跃爆金币，逗仓鼠冒爱心/);
+  assert.match(ui,/a.model,drawRoomShell,layout/);
   for(const file of ['doodleStage','titleLogo','titleView'])assert.equal(read(`src/${file}.js`),read(`wechat-minigame/src/${file}.js`));
 });

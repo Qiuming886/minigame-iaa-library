@@ -1,3 +1,4 @@
+import { TitleView } from '../src/titleView.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -82,7 +83,7 @@ test('V12.2 encounter records visible pigs before a kill, ignores hidden/baby/ph
   assert.deepEqual(new GameModel(m.save(),()=>.99,now).state.album,['pink','freezer','ghost']);
 });
 
-for(const [phase,result,stage,label] of [['ready',null,1,'开砸！'],['playing',null,1,'马上开砸！'],['settled',true,4,'马上开砸！'],['settled',false,4,'马上开砸！'],['ready',null,8,'马上开砸！']]){
+for(const [phase,result,stage,label] of [['ready',null,1,'马上开砸！'],['playing',null,1,'马上开砸！'],['settled',true,4,'马上开砸！'],['settled',false,4,'马上开砸！'],['ready',null,8,'马上开砸！']]){
   test(`V12.2 title copy: ${phase}/${result}/stage ${stage}`,()=>{
     assert.equal(titleCopy({phase,result,stage,maxStage:stage}).play,label);
   });
@@ -90,7 +91,7 @@ for(const [phase,result,stage,label] of [['ready',null,1,'开砸！'],['playing'
 
 test('V12.2 H5 initial cover remains until an explicit entry, primary unlocks audio and does not double-spend stamina',async t=>{
   const f=await h5Fixture(t);let unlocks=0;t.mock.method(GameAudio.prototype,'unlock',()=>unlocks++);
-  assert.equal(f.el('title-screen').hidden,false);assert.match(f.el('title-play').innerHTML,/<b>开砸！<\/b>/);assert.equal(f.el('title-art').width,360);
+  assert.equal(f.el('title-screen').hidden,false);assert.match(f.el('title-play').innerHTML,/<b>马上开砸！<\/b>/);assert.equal(f.el('title-art').width,360);
   f.el('home-open').dispatch('click');assert.equal(f.el('home-modal').hidden,true);assert.equal(f.el('title-screen').hidden,false);f.el('home-close').dispatch('click');
   f.el('shock').dispatch('click');assert.equal(f.state.phase,'ready');assert.equal(f.el('title-screen').hidden,false);
   const stamina=f.state.stamina;f.el('title-play').dispatch('click');f.finishTransition();assert.equal(f.el('title-screen').hidden,true);assert.ok(unlocks>0);assert.equal(f.state.stamina,stamina);
@@ -198,8 +199,9 @@ test('V12.2 H5 markup/CSS provide paper cover, 360×400 full-globe art, scrollab
 
 
 test('V12.2 H5 reduced-motion and background stop cover repainting; normal motion resumes',async t=>{
-  const f=await h5Fixture(t),c=f.el('title-art').getContext('2d');let paints=0;
-  c.clearRect=()=>{};t.mock.method(c,'clearRect',(...args)=>{if(args[2]===360&&args[3]===400)paints++;});
+  const f=await h5Fixture(t);let paints=0;
+  const render=TitleView.prototype.render;
+  t.mock.method(TitleView.prototype,'render',function(...args){paints++;return render.apply(this,args);});
   f.media.matches=true;f.frame(1000);f.frame(2000);assert.equal(paints,0);
   f.media.matches=false;f.frame(3000);assert.equal(paints,1);
   document.hidden=true;f.frame(4000);assert.equal(paints,1);
