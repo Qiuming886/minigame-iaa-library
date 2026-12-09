@@ -172,25 +172,49 @@ export function drawCozyRoom(c,{height=400,floorY=209,windowTop=0,wallPaint=null
   c.save();
   c.fillStyle='#fff1d6';c.fillRect(0,0,360,height);
   if(wallPaint)wallPaint();
+  else{
+    c.fillStyle='rgba(255,250,242,0.58)';
+    for(let x=0;x<360;x+=28)c.fillRect(x,0,14,floorY);
+  }
   c.fillStyle='#ddc6a2';c.fillRect(0,floorY,360,height-floorY);
   if(floorPaint)floorPaint();
   else for(let y=floorY+24,row=0;y<height;y+=32,row++){
     wobblyLine(c,0,y,360,y,'#b69d7a',.8,800+row);
     for(let x=30+(row%2)*54;x<360;x+=108)wobblyLine(c,x,y-32,x,y,'#b69d7a',.7,820+row+x);
   }
-  // Cocoa skirting and a sunlit casement below the title's quiet wall area.
+  // Cocoa skirting, cozy bunting flags, mini shelf, and curtained sunlit casement.
   wobblyLine(c,0,floorY,360,floorY,'#a9815c',5,850);
   wobblyLine(c,0,floorY-4,360,floorY-4,'#fffaf0',2,851);
+  // Subtle pastel bunting across upper wall
+  c.save();c.strokeStyle='#b89572';c.lineWidth=1.2;c.beginPath();c.moveTo(0,36);c.quadraticCurveTo(180,62,360,36);c.stroke();
+  const flagColors=['#ffd0dc','#ffe596','#cde6c8'];
+  for(let i=0;i<9;i++){
+    const u=(i+.5)/9,fx=u*360,fy=36+Math.sin(u*Math.PI)*20;
+    c.beginPath();c.moveTo(fx-9,fy);c.lineTo(fx+9,fy);c.lineTo(fx,fy+14);c.closePath();
+    c.fillStyle=flagColors[i%3];c.fill();c.strokeStyle='#9c7b58';c.lineWidth=1;c.stroke();
+  }
+  c.restore();
   const windowScale=titleWindowScale({floorY,windowTop});
+  // Left cozy wall shelf with tiny milk tea & mini golden coin jar
+  const shelfY=floorY-58*windowScale;
+  tear(c,22,shelfY,68,7,'#cba477','#8c6a4a',840);
+  tear(c,34,shelfY-20,16,20,'#f5d5a6','#8c6a4a',841);wobblyLine(c,43,shelfY-28,45,shelfY-19,'#e8735b',2,842);
+  wobblyBlob(c,69,shelfY-11,10,9,'#ffd666','#8c6a4a',843,'oval',1.4);
   c.save();c.translate(180,floorY-12-111*windowScale);c.scale(windowScale/.75,windowScale);c.translate(-180,0);
   const wy=0;
   tear(c,124,wy,112,108,'#fffaf0','#9c7b58',852);
-  tear(c,132,wy+7,96,92,'#d6e6d8','#9c7b58',853);
+  tear(c,132,wy+7,96,92,'#d6eef2','#9c7b58',853);
   wobblyBlob(c,209,wy+25,11,11,'#f4cd58',null,854);
   wobblyBlob(c,159,wy+31,18,5,'#fffdf6',null,855);
   wobblyBlob(c,174,wy+80,42,17,'#a2bea2',null,856);
   wobblyLine(c,180,wy+5,180,wy+101,'#9c7b58',2,857);
   wobblyLine(c,129,wy+53,232,wy+53,'#9c7b58',2,858);
+  // Soft blush curtains framing left & right of window
+  for(const side of [-1,1]){
+    const cx=side<0?124:236;
+    c.beginPath();c.moveTo(cx,wy);c.quadraticCurveTo(cx-side*20,wy+42,cx-side*4,wy+96);c.lineTo(cx,wy+102);c.closePath();
+    c.fillStyle='#ffd8e2';c.fill();c.strokeStyle='#9c7b58';c.lineWidth=1.5;c.stroke();
+  }
   tear(c,119,wy+103,123,8,'#cba477','#9c7b58',859);
   c.restore();
   wobblyBlob(c,185,floorY+81,112,35,'#c4d9be','#9c7b58',860,'oval',1.4);
