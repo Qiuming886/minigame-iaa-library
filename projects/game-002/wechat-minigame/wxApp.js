@@ -52,7 +52,14 @@ export class WxGameApp {
     if(this.modal==='home'){this.syncResidents();if(!this.bath&&!this.reducedMotion)this.residents.forEach(r=>advanceResident(r,dt));}
     if(this.screen==='splash'){this.splashElapsed+=dt;if(this.splashElapsed>=1.5)this.skipSplash();}
     else if(!this.vfx.transitioning&&this.screen==='play'&&!this.modal&&!this.adBusy){
-      if(!this.model.state.events.active)this.guideElapsed+=dt;
+      if(!this.model.state.events.active){
+        this.guideElapsed+=dt;
+        // Hold-to-smash: holding finger on stage automatically smashes pigs/covers every 135ms.
+        const q=this.pointer;
+        if(q&&(q.mode==='smash'||(q.mode==='pending'&&this.now()-(q.startedAt??q.time)>=180))&&this.now()-(q.lastHoldHit??0)>=135){
+          if(this.scene.pick(q.x,q.y-this.stageTop,100)){q.mode='smash';q.lastHoldHit=this.now();this.hitAt(q.x,q.y);}
+        }
+      }
       this.hitstop=Math.max(0,this.hitstop-dt);
       this.handle(this.model.encounterVisiblePigs());
       this.finishEarlyWin();this.handle(this.model.tick(dt));this.finishEarlyWin();
@@ -215,13 +222,14 @@ export class WxGameApp {
   touchStart(event){
     if(this.hidden||this.adBusy||this.vfx.transitioning)return;
     if(this.pointer){
-      if(this.now()-this.pointer.time>2500)this.touchCancel();else return;
+      const staleLimit=this.pointer.mode==='smash'||this.pointer.mode==='pan'?2500:800;
+      if(this.now()-this.pointer.time>staleLimit)this.touchCancel();else return;
     }
     const p=this.point(event);if(!p)return;this.audio.unlock();
     if(this.screen==='splash'){this.skipSplash();return;}
     const candidates=[...this.hits].reverse().filter(r=>contains(r,p.x,p.y));
     const hit=candidates[0]?.id.startsWith('title-poke-')?candidates.filter(r=>r.id.startsWith('title-poke-')).sort((a,b)=>Math.hypot(p.x-a.x-a.w/2,p.y-a.y-a.h/2)-Math.hypot(p.x-b.x-b.w/2,p.y-b.y-b.h/2))[0]:candidates[0];
-    this.pointer={...p,startX:p.x,startY:p.y,time:this.now(),mode:'pending',hit};
+    this.pointer={...p,startX:p.x,startY:p.y,startedAt:this.now(),time:this.now(),lastHoldHit:this.now(),mode:'pending',hit};
     if(hit){this.pointer.mode='button';this.render();return;}
     if(this.screen==='play'&&!this.modal&&this.model.state.events.active){this.pointer.mode='event';this.eventAt(p);return;}
     if(this.modal==='home'&&this.model.state.tutorial.homeWelcomed&&!this.drawer&&this.renameSlot===null){this.pointer.mode='care';this.careAt(p,false);return;}
@@ -238,9 +246,10 @@ export class WxGameApp {
     else if(q.mode==='care')this.careAt(p,true);
     else if(q.mode==='event')this.eventAt(p,q);
     else {
+      // Allow horizontal drag to pan panorama from ANYWHERE on stage (even starting on a pig or bush).
       if(q.mode==='pending'&&distance>10)q.mode='pan';
+      else if(q.mode==='smash'&&distance>18&&Math.abs(p.x-q.startX)>14){q.mode='pan';this.scene.beginPan();}
       if(q.mode==='pan')this.scene.panBy(p.x-q.x,Math.max(.008,(this.now()-q.time)/1000));
-      if(q.mode==='smash')this.hitAt(p.x,p.y);
     }
     Object.assign(q,{x:p.x,y:p.y,time:this.now()});
   }

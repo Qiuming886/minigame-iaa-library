@@ -338,3 +338,18 @@ test('WeChat offscreen sceneCanvas with physical-pixel getBoundingClientRect() s
   f.tap(p.x,p.y+a.stageTop);
   assert.ok(pig.hp<10,'center tap must hit center pig instead of top-left');
 });
+
+test('WeChat supports hold-to-smash and horizontal panning even when touch starts on a pig',t=>{
+  const f=setup(t,{width:390,height:844,ratio:2}),a=f.app;
+  a.skipSplash();a.playFromTitle();a.update(.55);
+  a.model.state.covers=[];a.model.state.pigs=[];
+  const pig=a.model.spawn('gold');Object.assign(pig,{x:0,z:0,hp:10,maxHp:10,status:'running'});a.scene.sync(a.model.state);
+  const p=a.scene.project(0,1.6,0);
+  // Hold on pig: initial hit + automatic hold-to-smash hits while holding still.
+  f.start(p.x,p.y+a.stageTop);const afterFirst=pig.hp;assert.ok(afterFirst<10);
+  f.advance(.16);assert.ok(pig.hp<afterFirst,'holding finger auto-smashes pig');
+  // Swiping horizontally from on top of the pig smoothly switches to panorama pan.
+  const camBefore=a.scene.cameraX;
+  f.move(p.x+60,p.y+a.stageTop);f.move(p.x+110,p.y+a.stageTop);f.end(p.x+110,p.y+a.stageTop);
+  assert.ok(a.scene.cameraX<camBefore,'swiping from a pig pans the panorama');
+});

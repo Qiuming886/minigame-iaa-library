@@ -613,7 +613,7 @@ function drawBackdrop(c,theme,t,grain,cameraX,mars=false){
     for(let i=0;i<15;i++){const x=i*45;c.beginPath();c.moveTo(x,-5);c.lineTo(x+45,-5);c.lineTo(x+45,17);c.quadraticCurveTo(x+22,28,x,17);c.closePath();c.fillStyle=i%2?P.pale:'#d9887c';c.fill();c.strokeStyle=rgba(P.ink,.5);c.lineWidth=1;c.stroke()}
   }
   c.restore();
-  c.globalAlpha=.55;c.fillStyle=c.createPattern(grain,'repeat');c.fillRect(0,0,W,H);c.globalAlpha=1;
+  if(grain){c.globalAlpha=.55;c.fillStyle=grain;c.fillRect(0,0,W,H);c.globalAlpha=1;}
 }
 export const stageChapter = stage => stage >= 13 ? 2 : 1;
 
@@ -795,7 +795,7 @@ export function environmentDarkness(time,reduced=false) {
 }
 export class DoodleStage {
  constructor(canvas, { width, height, dpr } = {}) {
-   this.canvas=canvas;this.c=canvas.getContext('2d');this.state=null;this.time=0;this.weaponTime=0;this.grain=paperGrain(P);this.fragments=[];this.coins=[];this.captures=[];this.impactCues=[];this.visualHits=new Map();
+   this.canvas=canvas;this.c=canvas.getContext('2d');this.state=null;this.time=0;this.weaponTime=0;this.grain=paperGrain(P);this.grainPattern=null;this.backdropCache=null;this.backdropKey='';this.fragments=[];this.coins=[];this.captures=[];this.impactCues=[];this.visualHits=new Map();
    this.explicitSize=Boolean(width&&height);
    this.reduced=!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
    this.camera=new PanoramaCamera(this.reduced);this.resize(width,height,dpr);
@@ -1079,7 +1079,25 @@ export class DoodleStage {
    const c=this.c,theme=THEMES[(state.stage-1)%THEMES.length].id;c.clearRect(0,0,W,H);
    c.save();if(this.shakeTime>0){this.shakeTime=Math.max(0,this.shakeTime-realDt);c.translate(Math.sin(this.time*105)*2*this.shakeTime/.14,Math.cos(this.time*88)*1.5*this.shakeTime/.14);}
    const mars=this.state.stage>=24&&theme==='moon';
-   drawBackdrop(c,theme,this.reduced?0:this.time,this.grain,this.cameraX,mars);
+   if(!this.grainPattern&&this.grain&&typeof c.createPattern==='function')this.grainPattern=c.createPattern(this.grain,'repeat');
+   // Cache static themes onto one offscreen canvas (WORLD_W x H) so 60fps gameplay avoids redrawing 300+ backdrop paths per frame.
+   const canCache=!['carnival','bathhouse','hotpot'].includes(theme)&&typeof globalThis.wx?.createCanvas==='function';
+   if(canCache){
+     const bKey=`${theme}|${mars?1:0}|${Math.round(this.cameraX*.55)}`;
+     if(!this.backdropCache){this.backdropCache=globalThis.wx.createCanvas();this.backdropCache.width=W;this.backdropCache.height=H;}
+     if(this.backdropKey!==`${theme}|${mars?1:0}|${Math.round(this.cameraX)}`){
+       const bc=this.backdropCache.getContext('2d');
+       bc.setTransform(1,0,0,1,0,0);bc.clearRect(0,0,W,H);
+       const prevBoil=boil;boil=0;
+       drawBackdrop(bc,theme,0,null,this.cameraX,mars);
+       boil=prevBoil;
+       this.backdropKey=`${theme}|${mars?1:0}|${Math.round(this.cameraX)}`;
+     }
+     c.drawImage(this.backdropCache,0,0,W,H);
+     if(this.grainPattern){c.globalAlpha=.55;c.fillStyle=this.grainPattern;c.fillRect(0,0,W,H);c.globalAlpha=1;}
+   }else{
+     drawBackdrop(c,theme,this.reduced?0:this.time,this.grainPattern,this.cameraX,mars);
+   }
    drawChapter2Atmosphere(c,state.stage,this.time,this.cameraX,this.reduced);
    this.advanceDebris(dt);
    const waiting=[...this.visualHits.values()].filter(hit=>this.time-hit.time<.075&&!state.pigs.some(p=>p.id===hit.pig.id)).map(hit=>hit.pig);

@@ -129,7 +129,7 @@ export class WxUI {
     a.scene.tutorialVisible=!frozen&&!a.adBusy&&!a.hidden&&!a.vfx.transitioning;
     a.scene.update(frozen?0:dt,s,dt);c.drawImage(a.sceneCanvas,0,a.stageTop,w,a.stageHeight);
     this.hud();this.skills();
-    if(!a.vfx.transitioning)c.drawImage(a.fxCanvas,0,0,w,a.height);
+    if(!a.vfx.transitioning&&(a.vfx.items.length||a.vfx.coins.length||s.fever>0||s.combo>=3))c.drawImage(a.fxCanvas,0,0,w,a.height);
     if(s.phase==='settled'&&!a.celebrationRemaining)this.result();
     if(s.events.active)this.event();
     if(a.modal==='home')this.home();
