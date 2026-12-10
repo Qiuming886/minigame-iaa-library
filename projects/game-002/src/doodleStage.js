@@ -530,8 +530,8 @@ function drawChapterProp(c,k,seed,t){
   }
 }
 // The ground follows the interactive world; the skyline moves at only 55%.
-function drawBackdrop(c,theme,t,grain,cameraX){
-  c.fillStyle=({beach:'#edd8b0',jungle:'#e3dfc4',store:'#eee4d1',nightmarket:'#b5aca2',subway:'#d4e5df',carnival:'#efd2cb',bathhouse:'#dce8df',mahjong:'#c6d9b7',gym:'#e3dfd2',hotpot:'#efcfc0',moon:'#d4d7d4'})[theme]||P.paper;c.fillRect(0,0,W,H);
+function drawBackdrop(c,theme,t,grain,cameraX,mars=false){
+  c.fillStyle=(mars?'#e7b99a':({beach:'#edd8b0',jungle:'#e3dfc4',store:'#eee4d1',nightmarket:'#b5aca2',subway:'#d4e5df',carnival:'#efd2cb',bathhouse:'#dce8df',mahjong:'#c6d9b7',gym:'#e3dfd2',hotpot:'#efcfc0',moon:'#d4d7d4'})[theme])||P.paper;c.fillRect(0,0,W,H);
   c.save();c.translate(-cameraX,0);
   if(['bathhouse','mahjong','gym','hotpot'].includes(theme)){
     for(let y=100;y<H;y+=48)wobblyLine(c,0,y,WORLD_W,y,theme==='mahjong'?'#91b18a':'#c3b89f',1,2800+y,.4);
@@ -541,7 +541,7 @@ function drawBackdrop(c,theme,t,grain,cameraX){
     for(let x=-100;x<WORLD_W;x+=60)wobblyLine(c,x,90,x+130,H,'#99b9b4',1,1800+x,.5);
     for(let x=0;x<WORLD_W;x+=14)wobblyLine(c,x,138,x+7,157,P.gold,5,1900+x,.3);
   }else if(theme==='moon'){
-    for(let i=0;i<18;i++){const x=rand(i+34)*WORLD_W,y=130+rand(i+74)*340;wobblyBlob(c,x,y,10+rand(i+29)*18,4+rand(i+51)*7,'#bbc2c2','#9ca9aa',2000+i,'oval',1);}
+    for(let i=0;i<18;i++){const x=rand(i+34)*WORLD_W,y=130+rand(i+74)*340;wobblyBlob(c,x,y,10+rand(i+29)*18,4+rand(i+51)*7,mars?'#d49371':'#bbc2c2',mars?'#b57252':'#9ca9aa',2000+i,'oval',1);}
   }else if(theme==='nightmarket'){
     for(let i=0;i<45;i++){const x=rand(i+23)*WORLD_W,y=115+rand(i+87)*350;wobblyLine(c,x,y,x+5,y+1,'#958d85',1,2100+i,.5);}
   }else if(theme==='carnival'){
@@ -603,10 +603,11 @@ function drawBackdrop(c,theme,t,grain,cameraX){
       wobblyLine(c,x,yy,x-6,yy-15,'#b1b4a5',1.2,3080+i);wobblyLine(c,x-6,yy-15,x+3,yy-29,'#b1b4a5',1.2,3090+i);
     }
   }else if(theme==='moon'){
-    c.fillStyle='#34465c';c.fillRect(0,0,WORLD_W,96);
-    for(let i=0;i<28;i++)star(c,rand(i+205)*WORLD_W,6+rand(i+275)*77,2+rand(i+299)*3,P.pale,P.pale,2600+i);
-    wobblyBlob(c,415,38,31,31,'#79b3cb',P.pale,2640,'oval',1.5);for(const [x,y] of [[406,24],[424,45],[397,42]])wobblyBlob(c,x,y,10,6,'#9dc7ac',null,2641+x);
-    wobblyLine(c,3,96,WORLD_W,94,'#9ca9aa',2,2649);
+    c.fillStyle=mars?'#4f262e':'#34465c';c.fillRect(0,0,WORLD_W,96);
+    for(let i=0;i<28;i++)star(c,rand(i+205)*WORLD_W,6+rand(i+275)*77,2+rand(i+299)*3,mars?P.gold:P.pale,mars?P.gold:P.pale,2600+i);
+    wobblyBlob(c,415,38,mars?24:31,mars?24:31,'#79b3cb',P.pale,2640,'oval',1.5);for(const [x,y] of [[406,24],[424,45],[397,42]])wobblyBlob(c,x,y,mars?7:10,mars?4:6,'#9dc7ac',null,2641+x);
+    if(mars)wobblyBlob(c,180,34,14,14,'#f4df97',P.pale,2645,'oval',1.2);
+    wobblyLine(c,3,96,WORLD_W,94,mars?'#b57252':'#9ca9aa',2,2649);
   }else{
     for(let i=0;i<9;i++){const x=12+i*74;tear(c,x,8,65,82,'#d7c6a8',rgba(P.ink,.4),980+i);for(let row=0;row<2;row++)for(let col=0;col<4;col++)tear(c,x+5+col*14,20+row*34,10,23,['#c5c9a3','#e7bf9d','#c6d6c3'][col%3],null,1000+i+col);wobblyLine(c,x,49,x+65,49,rgba(P.ink,.3),2,1030+i)}
     for(let i=0;i<15;i++){const x=i*45;c.beginPath();c.moveTo(x,-5);c.lineTo(x+45,-5);c.lineTo(x+45,17);c.quadraticCurveTo(x+22,28,x,17);c.closePath();c.fillStyle=i%2?P.pale:'#d9887c';c.fill();c.strokeStyle=rgba(P.ink,.5);c.lineWidth=1;c.stroke()}
@@ -670,7 +671,7 @@ export function drawChapter2Foreground(c,stage,t,reduced){
   }finally{c.restore();boil=previousBoil;}
 }
 
-function drawForeground(c,theme,t,cameraX){
+function drawForeground(c,theme,t,cameraX,mars=false){
   c.save();c.beginPath();c.rect(0,H-38,64,38);c.rect(W-64,H-38,64,38);c.clip();c.translate(-cameraX*1.25,0);
   // A moving foreground strip is clipped to the two very bottom corners.
   for(let x=-60;x<WORLD_W*1.25+80;x+=90){
@@ -688,7 +689,7 @@ function drawForeground(c,theme,t,cameraX){
     }else if(theme==='carnival'){
       tear(c,-24,-18,48,27,P.pink,P.ink,2740);star(c,0,-4,9,P.gold,P.ink,2741);wobblyLine(c,0,-19,0,13,P.red,2,2742);
     }else if(theme==='moon'){
-      wobblyBlob(c,0,-3,28,19,'#a6b4b9',P.ink,2760);wobblyBlob(c,-6,-6,8,4,'#7e949b',null,2761);star(c,29,-19,6,P.gold,P.ink,2762);
+      wobblyBlob(c,0,-3,28,19,mars?'#c97859':'#a6b4b9',P.ink,2760);wobblyBlob(c,-6,-6,8,4,mars?'#9e5339':'#7e949b',null,2761);star(c,29,-19,6,P.gold,P.ink,2762);
     }else{
       wobblyLine(c,-25,-23,26,-17,P.soft,3,1480);wobblyLine(c,26,-17,21,14,P.soft,3,1481);for(let i=0;i<4;i++)wobblyLine(c,-21+i*13,-20,-18+i*12,8,P.soft,1,1490+i);
     }
@@ -1077,7 +1078,8 @@ export class DoodleStage {
    boil=this.reduced?0:Math.floor((globalThis.performance?.now?.()??Date.now())/142.86)%3;
    const c=this.c,theme=THEMES[(state.stage-1)%THEMES.length].id;c.clearRect(0,0,W,H);
    c.save();if(this.shakeTime>0){this.shakeTime=Math.max(0,this.shakeTime-realDt);c.translate(Math.sin(this.time*105)*2*this.shakeTime/.14,Math.cos(this.time*88)*1.5*this.shakeTime/.14);}
-   drawBackdrop(c,theme,this.reduced?0:this.time,this.grain,this.cameraX);
+   const mars=this.state.stage>=24&&theme==='moon';
+   drawBackdrop(c,theme,this.reduced?0:this.time,this.grain,this.cameraX,mars);
    drawChapter2Atmosphere(c,state.stage,this.time,this.cameraX,this.reduced);
    this.advanceDebris(dt);
    const waiting=[...this.visualHits.values()].filter(hit=>this.time-hit.time<.075&&!state.pigs.some(p=>p.id===hit.pig.id)).map(hit=>hit.pig);
@@ -1109,7 +1111,7 @@ export class DoodleStage {
      wobblyLine(c,22,22,51,53,P.ink,4,1820);txt(c,'回家喽!',0,-40,16,P.red,0,1821,'center');c.restore();
    }
    this.captures=this.captures.filter(n=>n.age<.8);
-   c.restore();drawForeground(c,theme,this.reduced?0:this.time,this.cameraX);
+   c.restore();drawForeground(c,theme,this.reduced?0:this.time,this.cameraX,mars);
    drawChapter2Foreground(c,state.stage,this.time,this.reduced);
    if(this.shockTime>0){this.shockTime-=dt;c.fillStyle=rgba(P.pale,this.shockTime*.3);c.fillRect(0,0,W,H)}
    this.render();
