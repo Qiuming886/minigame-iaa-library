@@ -47,8 +47,9 @@ function recordingCanvas(width=340,height=460) {
 for(let stage=1;stage<=24;stage++)test(`roadmap stage ${stage}: twelve in-bounds stops per chapter, finite geometry, balanced state and one current pig`,()=>{
   const r=recordingCanvas(),p=progress(stage),before=structuredClone(p);
   drawRoadmapMap(r.canvas,p);
-  const labels=r.texts.filter(t=>names.includes(t.text));
-  assert.deepEqual(labels.map(t=>t.text),names);assert.equal(new Set(labels.map(t=>t.position.join(','))).size,12);
+  const expectedNames=stage>=13?[...names.slice(0,11),'火星']:names;
+  const labels=r.texts.filter(t=>expectedNames.includes(t.text));
+  assert.deepEqual(labels.map(t=>t.text),expectedNames);assert.equal(new Set(labels.map(t=>t.position.join(','))).size,12);
   for(const {position:[x,y]} of r.texts)assert.ok(x>=0&&x<=340&&y>=0&&y<=460,`text outside map: ${x},${y}`);
   for(const {path} of r.strokes)for(const point of path)assert.ok(point.every(Number.isFinite));
   const markers=r.texts.filter(t=>t.text==='你在这');assert.equal(markers.length,1);

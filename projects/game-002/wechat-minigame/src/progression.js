@@ -16,7 +16,7 @@ export function roadmapFor(state, chapter = chapterFor(state.stage)) {
     const milestone = [home ? `解锁${home.name}` : '', pig ? `新猪登场：${pig.name}` : '',
       stage === 12 ? '达成财务自由登月！开启暴富篇': stage === 24 ? '火星首付还清！': '',
       stage < 24 ? `还清本章 → 解锁第 ${stage+1} 关${stage < 12 ? '新场景': '进阶账单'}` : '还清本章 → 开启无限冲榜'].filter(Boolean).join('· ');
-    return { ...theme, themeName: theme.name, mapName: MAP_NAMES[i % THEMES.length], ...bill, stage, status, stars: state.stageStars?.[stage] || 0,
+    return { ...theme, themeName: stage === 24 ? '火星基地' : theme.name, mapName: stage === 24 ? '火星' : MAP_NAMES[i % THEMES.length], ...bill, stage, status, stars: state.stageStars?.[stage] || 0,
       statusText: status === 'paid'? '✓ 已还清': status === 'current'? '当前': status === 'open'? '已解锁': '未解锁',
       gift: !!home, giftUnlocked: !!home && highest >= stage, milestone,
       milestoneUnlocked: stage === 12 || stage === 24 ? cleared >= stage : highest >= stage };

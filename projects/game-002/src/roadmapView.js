@@ -28,7 +28,7 @@ function land(c, points, fill, pencil, seed) {
   c.restore();
 }
 
-function drawTerrain(c) {
+function drawTerrain(c, chapter = 0) {
   c.fillStyle = P.paper;c.fillRect(0, 0, MAP_WIDTH, MAP_HEIGHT);
   land(c, [[7,350],[72,345],[163,357],[245,347],[333,355],[331,451],[8,452]], '#dce7bf', '#c4d0a4', 10);
   land(c, [[8,271],[89,278],[167,270],[253,282],[332,274],[333,355],[245,347],[163,357],[72,345],[7,350]], '#f2dfab', '#e0c996', 20);
@@ -81,10 +81,16 @@ function drawTerrain(c) {
   line(c,217,188,240,188,P.ink,3,145);
   for(const x of [217,240])tear(c,x-3,180,6,16,'#849b9a',P.ink,146+x);
 
-  // Moon, craters, stars and a paper rocket in the final blue pencil sky.
-  blob(c,44,45,20,20,'#f4df97',null,150);
-  blob(c,54,38,18,19,SKY,null,151);
-  for(const [x,y,r] of [[32,45,3],[39,59,2],[27,54,1.5]])blob(c,x,y,r,r,'#c4ad77',null,152+x);
+  // Moon (Chapter 1) or Red Mars planet (Chapter 2), stars and a paper rocket in the final sky.
+  if(chapter===1){
+    blob(c,44,45,21,21,'#e47358','#9e3e2b',150,'oval',1.4);
+    for(const [x,y,r] of [[36,40,4],[51,48,3],[41,54,2.2]])blob(c,x,y,r,r,'#c9573e',null,152+x);
+    c.save();c.translate(44,45);c.rotate(-.24);blob(c,0,0,30,6,null,'#f6d479',158,'oval',2);c.restore();
+  }else{
+    blob(c,44,45,20,20,'#f4df97',null,150);
+    blob(c,54,38,18,19,SKY,null,151);
+    for(const [x,y,r] of [[32,45,3],[39,59,2],[27,54,1.5]])blob(c,x,y,r,r,'#c4ad77',null,152+x);
+  }
   for(const [x,y,r] of [[92,25,4],[206,27,4],[315,27,3],[223,76,4],[22,85,3],[119,97,3],[310,109,4]])star(c,x,y,r,P.gold,'#e3cb86',x+y);
   c.save();c.translate(280,62);c.rotate(.4);
   blob(c,0,0,9,22,P.pale,P.ink,160,'pear',1.3);
@@ -155,7 +161,7 @@ export function drawRoadmapMap(canvas, progress) {
   try {
     if(isCanvas)c.setTransform(canvas.width/MAP_WIDTH,0,0,canvas.height/MAP_HEIGHT,0,0);
     c.globalAlpha=1;c.globalCompositeOperation='source-over';c.setLineDash([]);
-    drawTerrain(c);
+    drawTerrain(c,progress.chapter);
     txt(c,progress.chapter === 1 ? '暴富篇 · 冲向火星': '逆袭篇 · 奔向月球',167,46,16,P.pale,0,190,'center');
     txt(c,progress.chapter === 1 ? '还清24关 → 无尽冲榜': '还清12关 → 暴富篇',167,69,12,P.gold,0,191,'center');
     c.lineCap='round';c.lineJoin='round';
