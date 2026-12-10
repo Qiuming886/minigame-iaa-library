@@ -23,7 +23,7 @@ const VIDEO_ACTIONS = new Set(['double-earnings','checkin-double','perk-all','st
 const money=n=>Math.floor(n).toLocaleString('zh-CN');
 
 export class WxUI {
-  constructor(app){this.a=app;this.c=app.c;this.scratchCanvas=null;this.scratchCardRef=null;}
+  constructor(app){this.a=app;this.c=app.c;this.scratchCanvas=null;this.scratchCardRef=null;this.homeShellCanvas=null;this.homeShellKey='';}
   resetScratch(active){
     this.scratchCardRef=active;
     if(!this.scratchCanvas&&typeof this.a.host?.createCanvas==='function'){
@@ -60,16 +60,19 @@ export class WxUI {
     c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetY=0;
     this.rounded(x,y,w,h,modal?[18,20,17,19]:radius,fill,modal?UI.ink:stroke,modal?2.5:lineWidth);c.restore();
   }
-  button(id,label,x,y,w,h,action,{disabled=false,fill=UI.tint,size=15,icon=null,plain=false}={}){
+  button(id,label,x,y,w,h,action,{disabled=false,onDisabled=null,fill=UI.tint,size=15,icon=null,plain=false}={}){
     const a=this.a,c=this.c,pressed=!disabled&&a.pointer?.hit?.id===id&&!a.pointer.cancelled;
+    const denyAge=a.denyFlash?.id===id?a.elapsed-a.denyFlash.at:99,denying=denyAge>=0&&denyAge<.38;
+    const shakeX=denying&&!a.reducedMotion?Math.sin(denyAge*52)*5*(1-denyAge/.38):0;
+    x+=shakeX;
     const title=id.startsWith('title-'),primary=PRIMARY_ACTIONS.has(id),video=VIDEO_ACTIONS.has(id);
     const card=/^(upgrade-|perk-|nest-\d|furniture-)/.test(id)&&id!=='perk-all',close=['close','drawer-close','rename-cancel'].includes(id);
-    const danger=id==='reset',lip=primary?UI.primaryShadow:video?UI.goldShadow:'rgba(92,61,40,.14)';
+    const danger=id==='reset'||denying,lip=primary?UI.primaryShadow:video?UI.goldShadow:'rgba(92,61,40,.14)';
     if(primary||video)fill=primary?UI.primary:UI.gold;
     else if(danger)fill='#fdf0ee';
     else if(card&&fill===UI.tint&&!id.startsWith('furniture-'))fill=UI.card;
     const dy=pressed?3:0,radius=close?22:primary||video||id.startsWith('perk-')?14:12;
-    c.save();if(disabled)c.globalAlpha*=.52;
+    c.save();if(disabled&&!denying)c.globalAlpha*=.52;
     if(id==='stamina'){
       this.rounded(x,y+5,w,34,17,pressed?UI.tint:UI.paper,UI.border,1.5);
     }else if(title){
@@ -101,7 +104,8 @@ export class WxUI {
       const color=title?P.ink:primary?UI.paper:danger?UI.danger:disabled?UI.soft:i&&id.startsWith('upgrade-')?'#c9493b':i?UI.soft:UI.ink;
       this.text(part,groupCenter?textX:(perk?x+56:x+w/2+(icon?11:0)),y+dy+h/2+(i-(parts.length-1)/2)*18,i?12:size,color,perk?'left':'center',w-(perk?72:icon?35:10),title?700:i?700:primary||video||perk?900:800);
     });c.restore();
-    if(!disabled)a.hits.push({id,x,y,w,h,action:()=>{if(!['title-play','next'].includes(id))a.audio.play('uiClick');action();}});
+    if(!disabled)a.hits.push({id,x:x-shakeX,y,w,h,action:()=>{if(!['title-play','next'].includes(id))a.audio.play('uiClick');action();}});
+    else if(onDisabled)a.hits.push({id,x:x-shakeX,y,w,h,action:onDisabled});
   }
   bar(x,y,w,value,total,fill=UI.primary){
     this.rounded(x,y,w,9,4.5,UI.tint,UI.border,1);
@@ -377,8 +381,8 @@ export class WxUI {
     SKILLS.forEach((spec,i)=>this.skillCard(spec,i,x+i%2*(cw+8),actionY+130+Math.floor(i/2)*49,cw,44));
   }
   skillCard(spec,index,x,y,w,h){
-    const a=this.a,c=this.c,level=a.model.state.skills[spec.id],cost=a.model.skillCost(spec.id),disabled=level>=spec.max||a.model.state.wallet<cost;
-    this.button('upgrade-'+spec.id,'',x,y,w,h,()=>a.upgrade(spec.id),{disabled,fill:UI.card});
+    const a=this.a,c=this.c,level=a.model.state.skills[spec.id],cost=a.model.skillCost(spec.id),maxed=level>=spec.max,disabled=maxed||a.model.state.wallet<cost;
+    this.button('upgrade-'+spec.id,'',x,y,w,h,()=>a.upgrade(spec.id),{disabled,fill:UI.card,onDisabled:()=>a.deny('upgrade-'+spec.id,maxed?'该技能已满级！':`金币不足！还差 ¥${money(cost-a.model.state.wallet)}`)});
     const age=a.elapsed-(a.lastUpgrade?.at??-10),upgraded=a.lastUpgrade?.id===spec.id;
     const entrance=Math.max(0,Math.min(1,(a.resultElapsed-index*.035)/.35));
     const scale=a.reducedMotion?1:upgraded&&age<.34?1+.12*Math.sin(age/.34*Math.PI):.88+.12*entrance+.05*Math.sin(entrance*Math.PI);
@@ -515,11 +519,27 @@ export class WxUI {
     const scaleX=w/346,scaleY=Math.max(scaleX,(a.height-roomTop)/425);
     const rx=-7*scaleX,drawY=roomTop-12*scaleY;
     a.hits=[];this.c.fillStyle=UI.paper;this.c.fillRect(0,0,w,a.height);
-    a.roomRect={x:rx,y:roomTop,w:360*scaleX,h:roomBoxH,scale:scaleX};
+    a.roomRect={x:rx,y:roomTop,w:360*scaleX,h:roomBoxH,scale:scaleX,drawY,scaleY};
     this.c.save();this.c.beginPath();this.c.rect(0,roomTop,w,a.height-roomTop);this.c.clip();
-    this.c.save();this.c.translate(rx,drawY);this.c.scale(scaleX,scaleY);drawRoomShell(this.c,a.model);this.c.restore();
-    // Draw residents, poops, and care VFX at uniform scale so characters stay round while aligned to the full-bleed floor.
+    // Cache static room shell (wall, floor, window, equipped furniture) onto an offscreen canvas so Home runs at 60fps.
+    const shellKey=JSON.stringify(s.home.equipped)+'|'+(a.model.setProgress('forest').complete?1:0)+'|'+a.dpr;
+    if(!this.homeShellCanvas&&typeof a.host?.createCanvas==='function')this.homeShellCanvas=a.host.createCanvas();
+    if(this.homeShellCanvas){
+      if(this.homeShellKey!==shellKey){
+        const sd=Math.min(2,a.dpr||1);
+        this.homeShellCanvas.width=Math.round(360*sd);this.homeShellCanvas.height=Math.round(450*sd);
+        const sc=this.homeShellCanvas.getContext('2d');
+        sc.setTransform(sd,0,0,sd,0,0);sc.clearRect(0,0,360,450);
+        drawRoomShell(sc,a.model);
+        this.homeShellKey=shellKey;
+      }
+      this.c.drawImage(this.homeShellCanvas,rx,drawY,360*scaleX,450*scaleY);
+    }else{
+      this.c.save();this.c.translate(rx,drawY);this.c.scale(scaleX,scaleY);drawRoomShell(this.c,a.model);this.c.restore();
+    }
+    // Draw poops BEFORE bathtub & residents so poops sit on the floor behind the tub (never floating on top).
     const mapY=y=>drawY+y*scaleY;
+    for(const p of s.home.care.poops){this.c.save();this.c.translate(rx+p.x*scaleX,mapY(p.y));this.c.scale(scaleX,scaleX);drawPoop(this.c,0,0,a.elapsed,p.id+1500);this.c.restore();}
     a.syncResidents();
     if(a.bath){this.c.save();this.c.translate(rx+180*scaleX,mapY(344));this.c.scale(scaleX,scaleX);drawBathtubBack(this.c,0,0,a.elapsed);this.c.restore();}
     const residents=[...a.residents].sort((r,t)=>Number(r.dragging)-Number(t.dragging)||r.y-t.y);
@@ -545,11 +565,20 @@ export class WxUI {
       if(s.home.care.clean<85)drawDirtMarks(this.c,0,0,index+1600,Math.min(1,(85-s.home.care.clean)/40),a.elapsed);
       this.c.restore();
     });
-    if(a.bath){this.c.save();this.c.translate(rx+180*scaleX,mapY(344));this.c.scale(scaleX,scaleX);drawBathtubFront(this.c,0,0,a.elapsed);this.c.restore();}
-    for(const p of s.home.care.poops){this.c.save();this.c.translate(rx+p.x*scaleX,mapY(p.y));this.c.scale(scaleX,scaleX);drawPoop(this.c,0,0,a.elapsed,p.id+1500);this.c.restore();}
+    if(a.bath){
+      this.c.save();this.c.translate(rx+180*scaleX,mapY(344));this.c.scale(scaleX,scaleX);drawBathtubFront(this.c,0,0,a.elapsed);this.c.restore();
+      // Live bath progress bar floating right above the bathtub so player sees exact rubs remaining.
+      const cleanVal=Math.round(s.home.care.clean),leftHits=Math.max(0,Math.ceil((100-cleanVal)/15));
+      const bwBath=186,bhBath=34,bxBath=rx+180*scaleX-bwBath/2,byBath=Math.max(roomTop+8,mapY(258)-bhBath);
+      this.rounded(bxBath,byBath+2,bwBath,bhBath,14,'rgba(92,61,40,.16)');
+      this.rounded(bxBath,byBath,bwBath,bhBath,14,'rgba(255,253,246,.96)',UI.ink,1.6);
+      this.text(leftHits>0?`搓泡泡 ${cleanVal}% · 还需 ${leftHits} 下`:'洗白白啦！',bxBath+bwBath/2,byBath+11,11,UI.ink,'center',bwBath-14);
+      this.rounded(bxBath+12,byBath+21,bwBath-24,8,4,'#e4eef2');
+      if(cleanVal>0)this.rounded(bxBath+12,byBath+21,Math.max(8,(bwBath-24)*cleanVal/100),8,4,'#6ec4dd');
+    }
     for(const b of a.bubbles){this.c.save();this.c.translate(rx+b.x*scaleX,mapY(b.y)-b.age*20*scaleX);this.c.scale(scaleX,scaleX);drawBathBubble(this.c,0,0,8+b.age*12,1-b.age/.9);this.c.restore();}
     for(const sweep of a.sweeps){this.c.save();this.c.translate(rx+sweep.x*scaleX,mapY(sweep.y));this.c.scale(scaleX,scaleX);drawBroomSweep(this.c,0,0,sweep.age/.8);this.c.restore();}
-    if(a.snack){this.c.save();this.c.translate(rx+180*scaleX,mapY(318));this.c.scale(scaleX,scaleX);drawSnack(this.c,a.snack.kind,0,0,a.snack.age/2.4);this.c.restore();}
+    if(a.snack){this.c.save();this.c.translate(rx+180*scaleX,mapY(318));this.c.scale(scaleX,scaleX);drawSnack(this.c,a.snack.kind,0,0,a.snack.age/4.2);this.c.restore();}
     this.c.restore();
     // Top header bar floating cleanly above the full-width room.
     this.c.fillStyle=UI.paper;this.c.fillRect(0,0,w,top+74);
@@ -657,7 +686,7 @@ export class WxUI {
       a.hits.push({id,x:cx,y:navY,w:navSize,h:navSize,action:()=>{a.audio.play('uiClick');fn();}});
     };
     drawCircleNav('nest','pig',nestX,()=>a.openHomeDrawer('nest'));
-    drawCircleNav('shop','home',shopX,()=>a.openHomeDrawer('shop'));
+    drawCircleNav('shop','roller',shopX,()=>a.openHomeDrawer('shop'));
     const canRent=a.model.homeClaimable>=1;
     // Hero jelly pill for rent collection (coin icon + amount, zero wordy clutter).
     {
@@ -767,7 +796,8 @@ export class WxUI {
         if(level){drawIcon(this.c,'pen',x+cw-25,yy+1,20);a.hits.push({id:'rename-'+i,x:x+cw-44,y:yy-8,w:44,h:44,action:()=>a.openRename(i)});}
       });
       this.text('同级二合一 · 10% 闪光房租 ×1.5',w/2,y+273,13,UI.soft,'center');
-      this.button('adopt',`领养奶猪 ¥${money(a.model.adoptionCost)}`,22,y+296,w-44,50,()=>a.adopt(),{fill:UI.tint,disabled:!a.model.state.home.nest.includes(0)||a.model.state.wallet<a.model.adoptionCost});
+      const nestFull=!a.model.state.home.nest.includes(0),adoptCost=a.model.adoptionCost;
+      this.button('adopt',`领养奶猪 ¥${money(adoptCost)}`,22,y+296,w-44,50,()=>a.adopt(),{fill:UI.tint,disabled:nestFull||a.model.state.wallet<adoptCost,onDisabled:()=>a.deny('adopt',nestFull?'猪窝已满！先合成两只同级猪':`金币不足！还差 ¥${money(adoptCost-a.model.state.wallet)}`)});
     }else{
       this.text(`新品预告：${COMING_SOON_THEMES.map(theme=>theme.name).join(' · ')}（敬请期待）`,w/2,y+h-14,10,UI.soft,'center',w-40);
       this.button('theme-prev','‹',16,y+56,44,44,()=>{a.themeIndex=(a.themeIndex+5)%6;});
@@ -778,7 +808,7 @@ export class WxUI {
       this.button('theme-next','›',w-60,y+56,44,44,()=>{a.themeIndex=(a.themeIndex+1)%6;});
       const cw=(w-40)/2,ch=(h-120-36)/3;
       a.furnitureItems.forEach((item,i)=>{const x=16+i%2*(cw+8),yy=y+112+Math.floor(i/2)*(ch+6),owned=a.model.state.home.ownedItems.includes(item.id),equipped=a.model.state.home.equipped[item.slot]===item.id,locked=!owned&&!themeOpen;
-        this.button('furniture-'+item.id,'',x,yy,cw,ch,()=>a.furniture(item.id),{disabled:!owned&&(!themeOpen||a.model.state.wallet<item.price),fill:equipped?UI.mint:locked?UI.tint:UI.card});
+        this.button('furniture-'+item.id,'',x,yy,cw,ch,()=>a.furniture(item.id),{disabled:!owned&&(!themeOpen||a.model.state.wallet<item.price),fill:equipped?UI.mint:locked?UI.tint:UI.card,onDisabled:()=>a.deny('furniture-'+item.id,locked?`还清第 ${theme.unlockStage-1} 关解锁「${theme.name}」`:`金币不足！还差 ¥${money(item.price-a.model.state.wallet)}`)});
         if(locked){this.c.save();this.c.globalAlpha=.38;drawFurniture(this.c,item.id,x+25,yy+ch/2,.28);this.c.restore();drawIcon(this.c,'lock',x+16,yy+ch/2-9,18);}
         else drawFurniture(this.c,item.id,x+25,yy+ch/2,.28);
         this.text(item.name,x+48,yy+18,12,locked?UI.soft:UI.ink,'left',cw-54);

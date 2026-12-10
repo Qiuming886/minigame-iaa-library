@@ -870,7 +870,8 @@ export class DoodleStage {
    for(const {kind,o} of objects){
      const pt=spot(o.x,o.z),d=kind==='cover'?coverScale(o):depthScale(o.z);
      if(kind==='pig'){
-       const bodyY=pt.y-pigLift(o.type)*d-(o.air>0?Math.sin((1-o.air/.85)*Math.PI)*22*d:0),rx=sizeOf(o.type)*d*1.15+pad,ry=sizeOf(o.type)*d*1.1+pad;
+       const s=sizeOf(o.type)*d;
+       const bodyY=pt.y-pigLift(o.type)*d+s*.14-(o.air>0?Math.sin((1-o.air/.85)*Math.PI)*22*d:0),rx=s*1.15+pad,ry=s*1.24+pad;
        if(((x-pt.x)/(rx*radius))**2+((y-bodyY)/(ry*radius))**2<1)return {kind,id:o.id};
      }else{
        const b=coverBounds(o);

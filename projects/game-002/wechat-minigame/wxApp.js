@@ -1,4 +1,4 @@
-import { createResident, advanceResident, beginResidentDrag, moveResidentDrag, endResidentDrag } from './src/homeResidents.js';
+import { createResident, advanceResident, beginResidentDrag, moveResidentDrag, endResidentDrag, gatherResidents } from './src/homeResidents.js';
 import { WIN_CELEBRATION_SECONDS } from './src/journey.js';
 import { GameModel, rainY } from './src/model.js';
 import { DoodleStage, HIT_STOP } from './src/doodleStage.js';
@@ -25,7 +25,7 @@ export class WxGameApp {
     this.vfx.reducedMotion=reducedMotion;this.scene.reduced=reducedMotion;this.scene.sync(this.model.state);this.ui=new WxUI(this);this.hits=[];this.screen='splash';this.modal=null;
     this.welfareTab='checkin';this.roadmapTab='route';this.leaderboardPage=0;this.lastVibration=-Infinity;this.roundStarted=this.model.state.phase==='playing';this.settlementTracked=this.model.state.phase==='settled';
     this.splashElapsed=0;this.guideElapsed=0;this.elapsed=0;this.lastSave=now();this.dirty=false;this.hidden=false;this.adBusy=false;this.destroyed=false;
-    this.residents=[];this.titlePokes={};this.celebrationRemaining=0;this.resultElapsed=0;this.drawer=null;this.themeIndex=0;this.selectedNest=null;this.bath=false;this.bubbles=[];this.sweeps=[];this.snack=null;
+    this.residents=[];this.titlePokes={};this.celebrationRemaining=0;this.resultElapsed=0;this.drawer=null;this.themeIndex=0;this.selectedNest=null;this.bath=false;this.bubbles=[];this.sweeps=[];this.snack=null;this.denyFlash=null;
     this.renameSlot=null;this.roadmapChapter=chapterFor(this.model.state.stage);
     this.pointer=null;this.lastTargets=new Map();this.hitstop=0;this.scratchCells=new Set();this.scratchEvent=null;
     this.requestFrame=requestFrame||globalThis.requestAnimationFrame?.bind(globalThis)||canvas.requestAnimationFrame?.bind(canvas)||(fn=>setTimeout(()=>fn(),16));
@@ -59,7 +59,7 @@ export class WxGameApp {
     }
     for(const b of this.bubbles)b.age+=dt;this.bubbles=this.bubbles.filter(b=>b.age<.9);
     for(const s of this.sweeps)s.age+=dt;this.sweeps=this.sweeps.filter(s=>s.age<.8);
-    if(this.snack){this.snack.age+=dt;if(this.snack.age>2.4)this.snack=null;}
+    if(this.snack){this.snack.age+=dt;if(this.snack.age>4.2)this.snack=null;}
     if(this.now()-this.lastSave>=4000){this.model.recoverStamina(this.now());this.model.accrueHome(this.now());if(this.dirty||this.screen==='play'||this.modal==='home')this.save();else this.lastSave=this.now();}
     this.audio.setMode(this.screen!=='play'||this.modal||this.model.state.phase==='settled'?'chill':this.model.state.fever>0||this.model.state.fury>0||this.model.state.time<6?'rush':'play');
     this.render(this.adBusy?0:dt);
@@ -101,6 +101,8 @@ export class WxGameApp {
     this.model.markHomeUnlockSeen();this.touchCancel();this.modal=null;this.save();
     if(goHome)this.open('home',true);else this.render();
   }
+  deny(id,message){this.denyFlash={id,at:this.elapsed};this.audio.play('miss');this.vibrate('light');this.notice(message);}
+  roomCoords(p){const r=this.roomRect;return {x:(p.x-r.x)/r.scale,y:(p.y-(r.drawY??r.y))/(r.scaleY??r.scale)};}
   save(sync=false){this.lastSave=this.now();this.dirty=false;const data=this.model.save();const ok=sync?this.storage.write(data):this.storage.writeAsync(data);if(!ok)this.notice('存档暂存失败，请保留本次游戏');return ok;}
   notice(text,duration=2400){this.toast={text,until:this.now()+duration};if(this.modal==='home')this.homeNotice=text;}
   skipSplash(){if(this.screen!=='splash')return;this.screen='title';this.guideElapsed=0;this.render();}
@@ -232,7 +234,7 @@ export class WxGameApp {
     const p=this.point(event),q=this.pointer;if(!p||!q||this.hidden||this.adBusy)return;
     const distance=Math.hypot(p.x-q.startX,p.y-q.startY);
     if(q.mode==='button'){if(distance>12)q.cancelled=true;}
-    else if(q.mode==='resident'){const r=this.roomRect;moveResidentDrag(this.residentDrag,(p.x-r.x)/r.scale,(p.y-r.y)/r.scale);}
+    else if(q.mode==='resident'){const pt=this.roomCoords(p);moveResidentDrag(this.residentDrag,pt.x,pt.y);}
     else if(q.mode==='care')this.careAt(p,true);
     else if(q.mode==='event')this.eventAt(p,q);
     else {
@@ -375,18 +377,26 @@ export class WxGameApp {
   nextHomeGuide(){if(!this.model.state.tutorial.homeWelcomed)return;if(this.model.state.tutorial.homeGuideStep===0)this.model.advanceHomeGuide();else this.model.markHomeVisited();this.save();this.render();}
   openHomeDrawer(name){if(!this.model.state.tutorial.homeWelcomed)return;this.touchCancel();this.drawer=name;this.bath=false;this.model.markHomeVisited();this.save();}
   scoop(id=null){const r=this.model.scoopPoop(id,this.now());if(r.ok){this.track('home_care',{action:'scoop'});this.sweeps.push({...r,age:0});this.audio.play('scoop');this.notice('地板干净啦 +¥15');this.save();}return r;}
-  feed(kind='apple'){const r=this.model.feedResidents(kind,this.now());this.track('home_care',{action:'feed'});this.snack={kind,age:0};this.audio.play('eat');this.notice('开饭啦！');this.save();return r;}
+  feed(kind='apple'){const r=this.model.feedResidents(kind,this.now());this.track('home_care',{action:'feed'});this.snack={kind,age:0};this.syncResidents();gatherResidents(this.residents,180,318);this.audio.play('eat');this.notice('开饭啦！小猪们马上冲过来！');this.save();return r;}
   careAt(p,moving){
     if(!this.roomRect||!contains(this.roomRect,p.x,p.y))return;
-    const x=(p.x-this.roomRect.x)/this.roomRect.scale,y=(p.y-this.roomRect.y)/this.roomRect.scale;
-    if(this.bath&&this.residents.some(r=>Math.hypot(x-(r.drawX??r.x),y-(r.drawY??r.y))<38)){
-      if(this.now()-(this.lastScrub??-Infinity)<100)return;
-      this.lastScrub=this.now();this.model.batheResidents(7,this.now());this.track('home_care',{action:'bath'});this.bubbles.push({x,y,age:0});this.audio.play('bubble');this.save();return;
+    const {x,y}=this.roomCoords(p);
+    if(this.bath&&(Math.hypot(x-180,y-332)<92||this.residents.some(r=>Math.hypot(x-(r.drawX??r.x),y-(r.drawY??r.y))<48))){
+      if(moving&&this.now()-(this.lastScrub??-Infinity)<140)return;
+      if(!moving&&this.now()-(this.lastScrub??-Infinity)<70)return;
+      this.lastScrub=this.now();this.model.batheResidents(15,this.now());this.track('home_care',{action:'bath'});
+      this.bubbles.push({x,y,age:0},{x:x+(Math.random()-.5)*24,y:y-8,age:0});
+      this.audio.play('bubble');this.vibrate('light');
+      if(this.model.state.home.care.clean>=100){
+        this.bath=false;this.audio.play('jackpot');this.audio.play('oink');
+        this.notice('洗白白啦！开心房租 ×1.3！');
+      }
+      this.save();return;
     }
     if(moving)return;
-    const poop=this.model.state.home.care.poops.find(p=>Math.hypot(p.x-x,p.y-y)<27);
+    const poop=this.model.state.home.care.poops.find(p=>Math.hypot(p.x-x,p.y-y)<28);
     if(poop){this.scoop(poop.id);return;}
-    const resident=[...this.residents].reverse().find(r=>Math.hypot(x-(r.drawX??r.x),y-(r.drawY??r.y))<30);
+    const resident=[...this.residents].reverse().find(r=>Math.hypot(x-(r.drawX??r.x),y-(r.drawY??r.y))<38);
     if(resident){
       this.residentDrag=beginResidentDrag(resident,x,y);if(this.pointer)this.pointer.mode='resident';
       this.audio.play(resident.hamster?'poke':'oink',resident.kind);

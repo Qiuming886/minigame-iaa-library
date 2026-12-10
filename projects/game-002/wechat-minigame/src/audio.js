@@ -386,7 +386,7 @@ export class GameAudio {
       this.tone(185,.22,'sine',.045,0,[295,215]);this.noise(.10,.018,460,.02);
     }
     if(kind==='poke'){const f=combo==='hamster'?880:240;this.tone(f,.11,'sine',.075,0,f*1.4);this.tone(f*1.3,.1,'sine',.035,.075,f*.85);}
-    if(kind==='bubble'){this.tone(420,.14,'sine',.09,0,820);this.tone(580,.11,'sine',.055,.065,980);this.tone(330,.12,'sine',.05,.12,680);this.noise(.065,.02,2600,.01,'highpass');this.noise(.16,.042,720,.025,'bandpass');}
+    if(kind==='bubble'){const d=this.ctx?.state==='running'?[1,1.08,.94,1.12][(this.bubbleStep=(this.bubbleStep??-1)+1)%4]:1;this.tone(420*d,.14,'sine',.09,0,820*d);this.tone(580*d,.11,'sine',.055,.065,980*d);this.tone(330*d,.12,'sine',.05,.12,680*d);this.noise(.065,.02,2600,.01,'highpass');this.noise(.16,.042,720,.025,'bandpass');}
     if(kind==='scoop'){this.noise(.15,.055,1800,0,'highpass');[1047,1568].forEach((f,i)=>this.tone(f,.18,'sine',.075,.055+i*.075));}
     if(kind==='eat'){for(const delay of [0,.13])this.noise(.065,.055,1250,delay,'bandpass');this.tone(330,.15,'triangle',.075,.035,220);}
   }

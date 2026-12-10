@@ -50,6 +50,17 @@ export function moveResidentDrag(d,x,y){
   d.resident.x=Math.max(22,Math.min(338,x+d.dx));d.resident.y=Math.max(100,Math.min(420,y+d.dy));
   d.resident.drawX=d.resident.x;d.resident.drawY=d.resident.y-12;
 }
+export function gatherResidents(residents,tx=180,ty=318){
+  if(!Array.isArray(residents))return;
+  const n=residents.length;
+  residents.forEach((r,i)=>{
+    if(r.dragging)return;
+    const spread=n>1?(i-(n-1)/2)*34:0;
+    r.from={x:r.x,y:r.y};
+    r.target={x:Math.max(40,Math.min(320,tx+spread)),y:Math.max(200,Math.min(390,ty+(i%2?10:-6)))};
+    r.state='walk';r.nextState='play';r.elapsed=0;r.duration=0.68;r.furniture=null;r.heart=3.2;
+  });
+}
 export function endResidentDrag(d,equipped={},cancelled=false){
   if(!d)return null;const r=d.resident;
   if(cancelled||!d.moved){Object.assign(r,d.before);r.dragging=false;return null;}

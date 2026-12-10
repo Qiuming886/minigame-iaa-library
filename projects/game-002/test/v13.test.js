@@ -111,7 +111,7 @@ test('V13 keyboard can place selected pig on bed, sofa and decor without draggin
 });
 for(const kind of ['pig','hamster'])test(`V13 native ${kind} drag retains positions on furniture and draws layered bath/towels`,t=>{
   const f=native(t),a=f.app;a.playFromTitle();a.update(.55);a.model.state.maxStage=2;a.model.state.tutorial.homeWelcomed=true;a.model.markHomeVisited();a.open('home');Object.assign(a.model.state.home.equipped,{major:'forest-major',decor:'forest-decor'});
-  const r=a.residents.find(r=>r.kind===kind),rect=a.roomRect,point=(x,y)=>[rect.x+x*rect.scale,rect.y+y*rect.scale];
+  const r=a.residents.find(r=>r.kind===kind),rect=a.roomRect,point=(x,y)=>[rect.x+x*rect.scale,(rect.drawY??rect.y)+y*(rect.scaleY??rect.scale)];
   for(const [slot,x,y]of [['bed',86,254],['major',264,265],['decor',293,167]]){
     Object.assign(r,{x:175,y:340,drawX:175,drawY:340});f.start(...point(175,340));f.move(...point(x,y));f.end(...point(x,y));assert.equal(r.furniture,slot);a.update(.1);assert.equal(a.residents.find(p=>p.id===r.id),r);
   }

@@ -165,8 +165,9 @@ test('Native check-in popup claims once; completed video doubles and cancelled v
 
 test('Home touch scoops poop, bath scrubs residents, feeds, collects rent and opens eight-slot merging',t=>{
   const f=setup(t),a=f.app;a.skipSplash();a.playFromTitle();a.update(.55);f.click('back-title');a.model.state.maxStage=2;a.model.state.tutorial.homeWelcomed=true;a.model.markHomeVisited();f.click('title-home');const p=a.model.state.home.care.poops[0],r=a.roomRect;
-  f.tap(r.x+p.x*r.scale,r.y+p.y*r.scale);assert.equal(a.model.state.home.care.poops.length,0);assert.equal(a.model.state.home.care.scoopCount,1);assert.ok(a.sweeps.length);
-  a.model.state.home.care.clean=10;f.click('bath');const resident=a.residents[0];f.start(r.x+resident.drawX*r.scale,r.y+resident.drawY*r.scale);f.advance(.12);f.move(r.x+(resident.drawX+4)*r.scale,r.y+resident.drawY*r.scale);f.end(r.x+resident.drawX*r.scale,r.y+resident.drawY*r.scale);assert.ok(a.model.state.home.care.clean>23.99);assert.ok(a.bubbles.length);
+  const rp=(x,y)=>[r.x+x*r.scale,(r.drawY??r.y)+y*(r.scaleY??r.scale)];
+  f.tap(...rp(p.x,p.y));assert.equal(a.model.state.home.care.poops.length,0);assert.equal(a.model.state.home.care.scoopCount,1);assert.ok(a.sweeps.length);
+  a.model.state.home.care.clean=10;f.click('bath');const resident=a.residents[0];f.start(...rp(resident.drawX,resident.drawY));f.advance(.16);f.move(...rp(resident.drawX+4,resident.drawY));f.end(...rp(resident.drawX,resident.drawY));assert.ok(a.model.state.home.care.clean>23.99);assert.ok(a.bubbles.length);
   a.model.state.home.care.hunger=20;f.click('feed');assert.ok(Math.abs(a.model.state.home.care.hunger-48)<.01);assert.ok(a.snack);
   a.model.state.home.bank=200;f.click('rent');assert.equal(a.model.state.home.bank,0);
   a.model.state.home.nest=[1,1,0,0,0,0,0,0];f.click('nest');assert.equal(a.hits.filter(h=>/^nest-\d/.test(h.id)).length,8);f.click('nest-0');f.click('nest-1');assert.equal(a.model.state.home.nest[1],2);assert.equal(a.model.state.home.nest[0],0);
